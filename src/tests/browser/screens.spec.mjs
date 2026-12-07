@@ -115,7 +115,7 @@ test('about screen, keyboard only: open from the start screen, every item, an ex
   await expect(panel.locator('[data-item="privacy"]')).toContainText('The game collects nothing.');
   await expect(panel.getByTestId('about-game-version')).toHaveText('Game version 1.0.0');
   await expect(panel.getByTestId('about-harness-version')).toHaveText('Kit version 0.0.1');
-  await expect(panel.locator('details.licence summary')).toHaveText(['itch-io-fixture-kit: Apache-2.0', '@codercowboy/console-kit: Apache-2.0', 'fakecore 0.0.1: Apache-2.0', 'Press Start 2P font: SIL Open Font License 1.1']);
+  await expect(panel.locator('details.licence summary')).toHaveText(['itch-io-fixture-kit: Apache-2.0', '@jbaker-code/itch-io-console-kit: Apache-2.0', 'fakecore 0.0.1: Apache-2.0', 'Press Start 2P font: SIL Open Font License 1.1']);
   const links = await panel.locator('a').evaluateAll((els) => els.map((a) => ({ href: a.href, target: a.target, rel: a.rel })));
   expect(links).toEqual([{ href: 'https://example.invalid/itch-io-fixture-kit', target: '_blank', rel: 'noopener' }]);
 

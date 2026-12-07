@@ -1,40 +1,51 @@
-# Alternatives and the wider world
+# Alternatives and design trade-offs
 
-`@codercowboy/console-kit` is the part of my itch.io emulator kits that does not care which console it is wrapping: the browser shell, the single-file build, the itch.io zip, the unsigned Electron apps, the doctor and the CLI factory. It has no emulator in it, so on its own it plays nothing. This is not the only way to put a retro game on itch.io, and if one of the things below fits your problem better, go use that instead. Back to the [README](../README.md).
+Back to [README](../README.md).
 
-> Researched and checked on 2026-12-02. Each external page below was loaded on that date and the one-line descriptions come from what the page said. I left out star counts and download numbers, and I dropped anything I could not load. Projects change names and licences, so look at the page before you rely on a line here.
+`@jbaker-code/itch-io-console-kit` provides the console-agnostic infrastructure for itch.io emulator kits: the browser shell, single-file HTML builder, itch.io zip packager, unsigned Electron apps, doctor checks, and CLI factory. It bundles no emulator and does not play ROMs on its own. Depending on your requirements, one of the tools below may be a better fit.
 
-## 1. The closest analogs
+> Researched and verified on 2026-12-02. Each external page listed below was loaded directly on that date, and descriptions reflect what those pages stated. Star counts and download numbers are omitted, and unreachable pages were excluded. Verify current names and licenses upstream before relying on these summaries.
 
-- **[EmulatorJS](https://emulatorjs.org/)** is an open-source way to run emulated games in a web page by embedding an emulator, built on RetroArch's libretro cores. Its front page says it is easy to embed with a few lines of code. It does not say on that page which consoles it covers or under what licence, so read its repository before you commit. **Pick it instead when:** you want a browser player for many consoles and you are happy with its look and its way of loading ROMs. My kits are one console each, with the ROM folded into one HTML file and a settings walk that is written for that console.
-- **[RetroArch](https://github.com/libretro/RetroArch)** is the reference frontend for the libretro API, and it loads emulators as dynamic libraries called cores. Its repository lists an Emscripten (WebAssembly and JavaScript) platform among its targets, and says it is GPL v3. **Pick it instead when:** you want a full desktop or web frontend with every console under one roof, and you do not need a single small file you can drop on itch.io.
+## 1. Closest alternatives
 
-## 2. Adjacent: single-file bundlers
+- **[EmulatorJS](https://emulatorjs.org/):** Open-source browser emulator frontend built on RetroArch's libretro cores. Its homepage describes embedding via a few lines of code, but does not list supported consoles or its license there (check its repository before adopting).
+  - **Choose it instead when:** You want a multi-console browser player and are satisfied with its UI and ROM-loading flow. Console-kit targets single-console kits that inline the ROM into a standalone HTML file with a console-specific configuration walkthrough.
+- **[RetroArch](https://github.com/libretro/RetroArch):** Reference frontend for the libretro API, loading emulators as dynamic libraries ("cores"). Its repository lists an Emscripten (WebAssembly and JavaScript) target and a GPL v3 license.
+  - **Choose it instead when:** You want a full desktop or web multi-console frontend and do not need a compact single-file HTML build for itch.io.
 
-- **[vite-plugin-singlefile](https://github.com/richardtallent/vite-plugin-singlefile)** inlines all the JavaScript and CSS of a Vite app into one `index.html`. Its README lists limits: single entry points only, lazy-loaded chunks that are not inlined may fail under `file://`, and public-folder assets are not inlined. **Pick it instead when:** you already have a Vite app and want one file out of it. The SDK's inliner is a much smaller thing: a hand-written fold for the SDK's own modules, strict on purpose, and it refuses anything it cannot fold exactly (other bare imports, dynamic `import()`, top-level `await`). It exists because the kit wanted zero runtime dependencies, not because a bundler would be wrong.
+## 2. Single-file bundlers
 
-## 3. Maybe you don't need this at all
+- **[vite-plugin-singlefile](https://github.com/richardtallent/vite-plugin-singlefile):** Inlines all JavaScript and CSS from a Vite application into a single `index.html`. Its README notes three limitations: single entry points only, non-inlined lazy-loaded chunks may fail under `file://`, and `public/` assets are not inlined.
+  - **Choose it instead when:** You already have a Vite project and want single-file output. Console-kit's inliner is a minimal custom bundler that rejects constructs it cannot fold deterministically (unmapped bare imports, dynamic `import()`, top-level `await`) so the package can maintain zero runtime dependencies.
 
-itch.io hosts HTML5 games by itself, and its [HTML5 docs](https://itch.io/docs/creators/html5) say a multi-file game goes up as a ZIP containing an `index.html` and a single-file game can be uploaded as a plain HTML file. The same page lists the limits I build against: 1,000 files, 500 MB extracted, 200 MB for any one extracted file. If you have a web emulator you like, a ZIP of it with your ROM beside it is a legitimate way to ship. You only need this package if you want the one-file build, the identical itch zip and Electron apps from one command, and the doctor that checks them.
+## 3. Direct itch.io HTML5 uploads
 
-## 4. Design choices I weighed
+itch.io hosts HTML5 games natively. According to the [itch.io HTML5 documentation](https://itch.io/docs/creators/html5), multi-file games upload as a ZIP containing `index.html`, and single-file games upload as plain HTML. The platform limits that console-kit validates against are:
 
-These are alternatives to the way the package itself is built. The reasoning is from the planning notes for the project, `dev/20261202-initial-version/plan.md`, and is my own judgment, not something I measured.
+- 1,000 files maximum
+- 500 MB maximum extracted size
+- 200 MB maximum for any single extracted file
 
-- **An npm dependency versus a vendored copy.** The other way to share the shell between kits is to copy it into each kit, or sync a copy with a script. I picked a real npm dependency instead: the kits depend on the package and the inliner folds the SDK's modules out of `node_modules`, across the package boundary. That means no per-kit copy of the shell to drift. The cost is that the inliner had to learn about package names and the `exports` map, and a kit's own tests must link the SDK into `node_modules`.
-- **ROM-header parsing stays in each kit.** I considered a seam on the adapter that would describe a ROM's header, so the doctor could read any console's. I ruled it out on 2026-12-02. The iNES header, the Game Boy header and the Game Gear header differ, and parameterising them would have meant reworking a lot of working code for three consumers. The kit passes in its own `rom.mjs` and `schema.mjs` and the SDK's doctor and config engines call them. The cost is that each kit writes about a screen of header code again.
-- **No emulator in the SDK.** The SDK is Apache-2.0 and bundles no emulator, on purpose. A Game Boy or Game Gear kit may have to use a GPL emulator, and a permissive SDK can sit inside a GPL kit without trouble where the reverse would not work. So the emulator, its licence and its adapter are the kit's. The cost is that the SDK's own tests need a stand-in, the fake console called Fixture Pocket.
-- **The Nintendo DS is out.** Dual screens against a single-canvas shell, touch input, ROMs larger than itch.io's per-file limit allows a base64 inline to carry, and a heavy GPL WebAssembly core. Keeping the DS out is what lets the single-canvas, inlined-ROM design stand. If you need a DS in a browser, use something in section 1.
+If you already have a preferred web emulator, zipping it alongside your ROM is a straightforward way to publish. Console-kit is useful specifically when you want a single-file HTML build, matching itch.io zips and Electron desktop apps from one command, and automated pre-publish validation (`doctor`).
 
-## How this list was compiled / Sources
+## 4. Internal design trade-offs
 
-Researched and checked on 2026-12-02. Star counts omitted. Anything I could not load, I dropped. Pages I actually loaded that day:
+The decisions below come from the initial planning notes (`dev/20261202-initial-version/plan.md`) and reflect engineering judgment rather than formal benchmarks.
+
+- **npm dependency vs. vendored copy:** Sharing the shell by copying or syncing files into each kit risks drift across repositories. Using a standard npm dependency lets the inliner fold SDK modules directly out of `node_modules`. The trade-off is that the inliner must resolve package names through the `exports` map, and kit test suites must link the SDK into `node_modules`.
+- **Per-kit ROM header parsing:** Abstracting ROM header parsing behind an adapter interface was considered and ruled out on 2026-12-02. iNES, Game Boy, and Game Gear headers differ enough that parameterizing them would have required rewriting working code for only three consumers. Each kit supplies its own `rom.mjs` and `schema.mjs` for the SDK's doctor and config engines, at the cost of roughly one screen of header-parsing code per kit.
+- **No bundled emulator:** Keeping the SDK Apache-2.0 with no bundled emulator lets kits with GPL emulators (such as Game Boy or Game Gear cores) depend on it without license conflicts; the reverse would not be compatible. Each kit owns its emulator, license, and adapter. The trade-off is that SDK tests require a synthetic console ("Fixture Pocket").
+- **Excluding the Nintendo DS:** Supporting the DS would conflict with the single-canvas shell and inlined-ROM architecture due to dual screens, touch input, a heavy GPL WebAssembly core, and ROM sizes that exceed itch.io's per-file limit once base64-encoded. For browser-based DS emulation, use one of the projects in section 1.
+
+## Sources
+
+External pages loaded and checked on 2026-12-02 (no search-derived items; community links such as subreddits or Discords were omitted because none were independently verified):
 
 - [emulatorjs.org](https://emulatorjs.org/)
 - [github.com/libretro/RetroArch](https://github.com/libretro/RetroArch)
 - [github.com/richardtallent/vite-plugin-singlefile](https://github.com/richardtallent/vite-plugin-singlefile)
 - [itch.io/docs/creators/html5](https://itch.io/docs/creators/html5)
 
-No search-derived items. I did not look for communities (subreddits, Discords) because I could not confirm any I would stand behind, so there is no communities section. The design-choice section is from the project's own planning notes, not from the web.
+Section 4 is drawn from the project's planning notes rather than external sources.
 
 — Coder Cowboy

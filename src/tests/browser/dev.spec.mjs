@@ -39,7 +39,7 @@ test('dev serve: the unbundled shell boots, starts on a key press and opens the 
     await expect.poll(() => page.evaluate(() => typeof window.__consoleKit), { timeout: LOOP_WAIT_MS }).toBe('object');
     expect(await page.title()).toBe('Fixture Demo (dev)');
     // served unbundled from two trees: the kit's entry and adapter under /kit, the SDK's shell under /sdk (the kit's
-    // `@codercowboy/console-kit/...` import is rewritten to /sdk/...)
+    // `@jbaker-code/itch-io-console-kit/...` import is rewritten to /sdk/...)
     expect(modules, 'served unbundled: the kit entry, its adapter and the SDK\'s boot').toEqual(expect.arrayContaining(['/__console-kit/dev-boot.mjs', '/kit/shell/entry.mjs', '/kit/emulator/fixture-adapter.mjs', '/sdk/shell/boot.mjs']));
     await expect(page.getByTestId('start-title')).toHaveText('Fixture Demo');
     await page.keyboard.press('Space');

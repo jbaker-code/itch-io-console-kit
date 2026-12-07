@@ -1,92 +1,115 @@
 # Testing
 
-Back to the [README](../README.md). Siblings: [source-layout.md](source-layout.md) for where the test files are, [kit-contract.md](kit-contract.md) for `verifyKit`, which is the check a kit adds to its own suite.
+Back to [README](../README.md). Related docs: [source-layout.md](source-layout.md) (test directory structure), [kit-contract.md](kit-contract.md) (`verifyKit` for downstream kit test suites).
 
-Three suites live under `src/tests/`, all run against a fake console called Fixture Pocket (`src/tests/fixtures/console/`, described in the source-layout doc), because the SDK ships no emulator. The counts below were observed on 2026-12-02 in the `03-nes-copy-consume` phase, after its last SDK change, on one VM (Node 26.13, macOS arm64, the screen locked). A kit that depends on this package has its own suites; the NES kit's are in `tmp/nes-kit-copy` and are the worked example.
+Three test suites live under `src/tests/`. Because the SDK bundles no emulator, all SDK tests run against the synthetic Fixture Pocket console (`src/tests/fixtures/console/`, documented in [source-layout.md](source-layout.md)). Baseline counts below were recorded on 2026-12-02 during `03-nes-copy-consume` on a macOS arm64 VM running Node 26.13 with a locked screen, with later updates noted inline. Downstream kits maintain their own test suites (for example, [itch-io-nes-kit](https://github.com/jbaker-code/itch-io-nes-kit)).
 
 ## Status at a glance
 
-| Suite | Command | Observed |
-|---|---|---|
-| Unit | `npm test` | `ℹ tests 528`, `ℹ pass 528`, `ℹ fail 0`, `ℹ skipped 0`, in 49 files, 248 s (documentarian of the Game Gear kit, 2026-12-03, last run of that phase; the builder's earlier run was 143 s) after S1 added `source-audit.test.mjs` and a scratch test in `cleanup-guards.test.mjs`). Before that: 520 in 48 files (test-writer, 2026-12-02), whose two new tests were `itch-title-frame.test.mjs`: `itch verify` check 3 presses Start only after `kit.itch.titleFrame` frames, proved against a fixture ROM (`roms/slow-start.fix`, flag bit 2) with a still title that ignores Start until frame 400. |
-| Browser | `npm run test:browser` | `43 passed (1.0m)` (documentarian of the Game Gear kit, 2026-12-03, after S1; `43 passed (1.1m)` by the test-writer on 2026-12-02), 0 failed. |
-| Electron | `npm run test:electron` | 6 passed, 3 skipped, 0 failed (builder, 2026-12-02, 1.9m; the phase 03 verifier's run was 3.7 min, not re-run by the documentarian). The 3 skips are the zips of the other targets (mac-x64, win-x64, win-arm64): `pretest:electron` builds only the host's, and a zip that is not built skips by name, it is not counted as a pass. |
+| Suite | Command | Last observed result |
+| --- | --- | --- |
+| Unit | `npm test` | `ℹ tests 528`, `ℹ pass 528`, `ℹ fail 0`, `ℹ skipped 0` across 49 files in 248 s (2026-12-03, Game Gear kit documentarian run after S1 added `source-audit.test.mjs` and a scratch audit in `cleanup-guards.test.mjs`; builder's earlier run took 143 s). Previously: 520 tests in 48 files (2026-12-02, test-writer), which added `itch-title-frame.test.mjs` verifying `itch verify` check 3 waits for `kit.itch.titleFrame` frames against `roms/slow-start.fix` (flag bit 2, still title ignoring Start until frame 400). |
+| Browser | `npm run test:browser` | `43 passed (1.0m)`, 0 failed (2026-12-03, Game Gear kit documentarian run after S1; previously `43 passed (1.1m)` by test-writer on 2026-12-02). |
+| Electron | `npm run test:electron` | 6 passed, 3 skipped, 0 failed (2026-12-02, builder run: 1.9m; phase 03 verifier run: 3.7 min; not re-run by documentarian). The 3 skipped tests correspond to unbuilt non-host target zips (`mac-x64`, `win-x64`, `win-arm64`), since `pretest:electron` builds only the host target and missing zips skip explicitly by name. |
 
-The Game Gear kit's own suites, for the same date: unit 129, browser 60, Electron 8 passed and 2 skipped (its `docs/testing.md`). The links in this file were resolved by a script on 2026-12-03 (`dev/20261202-sdk-extract-gb-kit/03-nes-copy-consume/tools/check-links.mjs README.md CLAUDE.md docs/*.md`: 38 links, 0 broken).
+For comparison on 2026-12-03, the Game Gear kit's own test suites reported 129 unit tests, 60 browser tests, and 8 passed / 2 skipped Electron tests (see its `docs/testing.md`). Markdown links were checked on 2026-12-03 with `dev/20261202-sdk-extract-gb-kit/03-nes-copy-consume/tools/check-links.mjs README.md CLAUDE.md docs/*.md` (38 links, 0 broken).
 
 ## Unit suite
 
-```
+```sh
 npm test
 ```
 
-It runs `node --test src/tests/unit/`, which is every `*.test.mjs` there (49 files). Last lines of the run (the Game Gear kit's build phase, 2026-12-03, after S1):
+Runs `node --test src/tests/unit/`, covering all 49 `*.test.mjs` files. Tail output from the 2026-12-03 run after S1:
 
-```
+```text
 ℹ tests 528
 ℹ pass 528
 ℹ fail 0
 ℹ skipped 0
 ```
 
-It is slow (about five minutes) because the CLI and itch tests spawn child processes and drive Chromium. If one test file is what you want, run it directly, for example `node --test src/tests/unit/define-kit.test.mjs`. I did not time individual files.
+A full run takes around 4 to 5 minutes because CLI and itch tests spawn child processes and drive Chromium. To run a single test file (individual file timings were not recorded):
 
-What the unit tests cover, by seam (the test-ledger in the phase folder maps every NES-kit test file to its new home):
-
-- **Shell boundary** (`shell-boundary.test.mjs`, `boot.test.mjs`): a file under `src/shell/` may import only a relative file inside `src/shell/` and `emulator/adapter.mjs` (an allow-list: an unknown bare package such as an emulator's, a `node:` module, a vendored tree, the Node side, a path out of `src/` or a dynamic `import()` all turn it red; it is checked on the real tree and on 13 refused and 6 allowed snippets), only `boot.mjs` touches the real world, and a sync adapter boots in the same tick while an async one is awaited.
-- **Inliner** (`inline.test.mjs`, `single-file.test.mjs`, `assets.test.mjs`): the fold across the package boundary, other bare specifiers refused, the asset blocks, byte-identical output through a symlinked `node_modules`.
-- **CLI factory** (`cli.test.mjs`, `dev-cli.test.mjs`, `itch-cli.test.mjs`, `itch-own-playwright.test.mjs`, `config-cli.test.mjs`, `vendor.test.mjs`): the fixture bin prints help under its own command name and dispatches real verbs.
-- **Kit manifest** (`define-kit.test.mjs`, `load-kit.test.mjs`, `verify-kit.test.mjs`, `package-exports.test.mjs`): every shape check, and that a project depending on the SDK by `file:` can import the boot function, the adapter interface, the build library and the dispatcher factory.
-- **Theme and fold contracts** (`theme-contract.test.mjs`: every `--ui-*` property named when missing; `inline.test.mjs`: top-level `await` refused, `import.meta` kept verbatim; `doctor.test.mjs`: the `config-keymap` ok line uses the kit schema's button count).
-- **The project rules as text** (`cleanup-guards.test.mjs`, `source-audit.test.mjs`): the delete audit and the scratch audit from `src/tests/lib/source-audit.mjs` run over every file under `src/`, and `source-audit.test.mjs` feeds the scratch audit the shapes it must refuse (the NES port verifier's M3 and M4 among them) and the ones the SDK and kits use. Kits import the same helper ([kit-contract.md](kit-contract.md) section 17).
-- **The libraries** behind the commands (config, game folder, doctor, notices, itch zip, Electron app, release, move-aside, icon, png, display, audio, input, storage, loop, fullscreen and the screens).
-
-## The naming check
-
-The neutral-prefix rule has two greps. From the project root, I ran both on 2026-12-02:
-
+```sh
+node --test src/tests/unit/define-kit.test.mjs
 ```
+
+### Coverage by subsystem
+
+(The phase test ledger maps every original NES-kit test file to its current location.)
+
+- **Shell boundary (`shell-boundary.test.mjs`, `boot.test.mjs`):** Verifies that modules in `src/shell/` import only relative files inside `src/shell/` or `emulator/adapter.mjs` (an allow-list rejecting unknown bare packages, `node:` built-ins, vendored code, Node-side SDK modules, paths escaping `src/`, and dynamic `import()`; checked against the real tree plus 13 rejected and 6 allowed snippets). Also confirms only `boot.mjs` touches browser globals, synchronous adapters boot in the same tick, and async adapters are awaited.
+- **Inliner (`inline.test.mjs`, `single-file.test.mjs`, `assets.test.mjs`):** Verifies cross-package module folding, rejection of unmapped bare specifiers, embedded asset blocks, and byte-identical output through symlinked `node_modules`.
+- **CLI factory (`cli.test.mjs`, `dev-cli.test.mjs`, `itch-cli.test.mjs`, `itch-own-playwright.test.mjs`, `config-cli.test.mjs`, `vendor.test.mjs`):** Verifies the fixture CLI displays help under its configured command name and dispatches real suite verbs.
+- **Kit manifest (`define-kit.test.mjs`, `load-kit.test.mjs`, `verify-kit.test.mjs`, `package-exports.test.mjs`):** Verifies manifest validation rules and confirms a downstream `file:` consumer can import `boot`, the adapter contract, build libraries, and `createDispatcher`.
+- **Theme and fold contracts (`theme-contract.test.mjs`, `inline.test.mjs`, `doctor.test.mjs`):** Checks missing `--ui-*` CSS custom property reporting, rejection of top-level `await`, verbatim preservation of `import.meta`, and dynamic button counts in doctor's `config-keymap` output.
+- **Static source audits (`cleanup-guards.test.mjs`, `source-audit.test.mjs`):** Runs `deleteAudit` and `scratchAudit` from `src/tests/lib/source-audit.mjs` across all files in `src/`. `source-audit.test.mjs` verifies both rejected patterns (including the NES port verifier's M3 and M4 cases) and permitted SDK/kit patterns. Downstream kits import the same helper ([kit-contract.md](kit-contract.md) section 17).
+- **Build libraries:** Unit coverage for config, game folder scanning, doctor, notices, itch zip, Electron app packaging, release snapshots, move-aside, icon generation, PNG encoding, display, audio, input, storage, main loop, fullscreen, and UI screens.
+
+## Naming prefix check
+
+To confirm no NES-specific identifiers remain in SDK code, run these two greps from the repository root (last verified 2026-12-02, round 2):
+
+```sh
 grep -rniE 'nes-itch|nesitch|jsnes|nes-harness' src/ package.json
 grep -rnE '\biNES\b|\bNES\b|\.nes\b' src/
 ```
 
-Re-run in round 2 (2026-12-02). The first printed only four test files that assert the old names are gone (`cli.test.mjs`, `shell-boundary.test.mjs`, `vendor.test.mjs`, `package-exports.test.mjs`). The second printed only files under `src/tests/`: the NES pad golden `fixtures/nes-pad.mjs`, a comment in `fixtures/console/src/console.mjs`, and unit and browser specs that use the pad or check that a `.nes` file is refused by a `.fix` kit. Neither printed anything under `src/shell/`, `src/build/`, `src/kit/` or `src/tools/` (I confirmed the second grep over exactly those four folders prints nothing). `grep -c jsnes package-lock.json` printed 0.
+Expected results (observed 2026-12-02):
+
+- First command: matches only four unit tests asserting that legacy names are gone (`cli.test.mjs`, `shell-boundary.test.mjs`, `vendor.test.mjs`, `package-exports.test.mjs`).
+- Second command: matches only files under `src/tests/` — the NES pad golden (`fixtures/nes-pad.mjs`), a comment in `fixtures/console/src/console.mjs`, and tests using that pad or verifying that a `.fix` kit rejects `.nes` files.
+- Neither command produces matches under `src/shell/`, `src/build/`, `src/kit/`, or `src/tools/`.
+- `grep -c jsnes package-lock.json` returns `0`.
 
 ## Browser suite
 
-```
+```sh
 npm run test:browser
 ```
 
-`pretest:browser` first builds the fixture console's single file into `<os.tmpdir()>/itch-io-console-kit/fixture-kit/dist/single-file/fixture-demo.html` and checks Chromium exists (`src/tests/browser/lib/build-fixture.mjs`, `check-chromium.mjs`). Then Playwright (`@playwright/test` 1.65.0, Chromium revision 1254, one worker) opens that file from `file://`. The suite never builds. Specs: `audio boot config dev itch keyboard layout runtime screens wiring`.
+`pretest:browser` builds the fixture single-file HTML into `<os.tmpdir()>/itch-io-console-kit/fixture-kit/dist/single-file/fixture-demo.html` (`src/tests/browser/lib/build-fixture.mjs`) and checks that Chromium is installed (`check-chromium.mjs`). Playwright (`@playwright/test` 1.65.0, Chromium revision 1254, single worker) then runs the specs directly against that file via `file://` without rebuilding.
 
-**Observed (2026-12-02).** Exit 0, `41 passed (1.2m)`; after phase 05 added the two sandboxed-frame tests (`I8-2b` in `itch.spec.mjs`, through `startCrossOrigin({ sandbox })`), `43 passed (33.5s)`. The specs are the ten carried over from the NES kit plus `boot-async.spec.mjs` and `fold.spec.mjs`. `fold.spec` pins the single-file fold in a real Chromium: a native module script with top-level `await` does run, so the refusal is the fold's limit and not the browser's, and `import.meta.url` is the page's address. Waits on a fresh page's first frames carry `LOOP_WAIT_MS` (30 s, `lib/page.mjs`): with the screen locked, Chromium holds the first animation frame back for several seconds, and a default 5 s poll failed a sound page in the NES kit's run.
+Specs: `audio`, `boot`, `config`, `dev`, `itch`, `keyboard`, `layout`, `runtime`, `screens`, `wiring` (the ten ported from the NES kit), plus `boot-async.spec.mjs` and `fold.spec.mjs`.
 
-`lib/page.mjs` imports no `@playwright/test`, on purpose: `itch images` and `itch verify` import it from the kit's Node process, which has the kit's own copy of Playwright, and loading a second copy is refused (`itch-own-playwright.test.mjs` pins it).
+**Observed (2026-12-02):** Exited 0 with `41 passed (1.2m)`, and `43 passed (33.5s)` after phase 05 added two sandboxed-iframe tests (`I8-2b` in `itch.spec.mjs`, via `startCrossOrigin({ sandbox })`). `fold.spec.mjs` verifies in Chromium that native module scripts support top-level `await` (confirming the restriction belongs to the inliner, not the browser) and that `import.meta.url` resolves to the page URL.
 
-Pointing the specs at a kit's own build (so a kit runs the SDK's specs against its ROM): `lib/env.mjs` reads `CONSOLE_KIT_ROOT` (the kit folder), `CONSOLE_KIT_FILE` (its built single file) and `CONSOLE_KIT_SLUG` (the example game's slug, default `fixture-demo`). Scratch and Playwright output go to `os.tmpdir()`, never into the project. No kit runs these specs against its own build yet: the NES kit and the Game Boy kit each have their own specs (their ROMs, pads and shapes), so this path is still **unverified** beyond the fixture.
+Key implementation notes:
+
+- **Locked-screen frame timeout:** First-frame waits use `LOOP_WAIT_MS` (30 s, in `lib/page.mjs`) because Chromium delays the initial animation frame for several seconds when the host screen is locked, causing Playwright's 5 s default poll to fail on healthy pages.
+- **No `@playwright/test` import in `lib/page.mjs`:** `itch images` and `itch verify` import `lib/page.mjs` from the kit's Node process using the kit's own Playwright copy; loading a second copy is forbidden (`itch-own-playwright.test.mjs` enforces this).
+- **Running against a downstream kit's build:** `lib/env.mjs` supports `CONSOLE_KIT_ROOT` (kit directory), `CONSOLE_KIT_FILE` (built single-file HTML), and `CONSOLE_KIT_SLUG` (example game slug, default `fixture-demo`). Scratch files and Playwright output write to `os.tmpdir()`. Because the NES and Game Boy kits maintain their own browser specs for their specific ROMs and pad layouts, running the SDK's browser suite against a second kit remains **unverified** beyond the fixture.
 
 ## Electron suite
 
-```
+```sh
 npm run test:electron
 ```
 
-`pretest:electron` builds the fixture mac-arm64 zip (about 35 s) and the spec drives a built app with Playwright's `_electron`. **Observed (2026-12-02):** `6 passed, 3 skipped (3.7m)`, nothing failed; the three skips are the zips of other targets and show as skipped by name. In the NES kit, built with all four zips, the same spec gave `9 passed (3.9m)`.
+`pretest:electron` builds the fixture's `mac-arm64` zip (roughly 35 s), and the spec launches the packaged app with Playwright's `_electron` driver. **Observed (2026-12-02):** `6 passed, 3 skipped (3.7m)`, 0 failed, with the three unbuilt target zips skipped by name. In the NES kit (with all four target zips built), the same spec reported `9 passed (3.9m)`.
 
-**The locked screen.** In this VM the screen is locked (`CGSSessionScreenIsLocked = Yes`, per the test-writer). Chromium and Electron then deliver no animation frame for about 30 s after a window opens, and Playwright's click waits for two frames before it calls a target stable. That was the earlier `links` flake: the click timed out waiting for stability. The spec now waits for frames to flow first (`animationFramesFlowing`) and leaves the click unchanged, with a 180 s test timeout. The cost is that every Electron launch takes about 30 s here, so the whole suite is about 4 minutes and would be roughly 30 s on an unlocked machine. A slow Electron run in this VM is not a hang. The 30 s per launch matches the per-test times in the log (30.4 s for a launch-and-quit test); a comparison on an unlocked Mac has not been made.
+### Locked-screen VM delay
 
-**Scratch Electron runs leave behind.** Under `<os.tmpdir()>/itch-io-console-kit/`: `electron/` and `electron-tests/`, plus `fixture-kit/`, the scratch copy of the fixture kit. Each run's `electron build` moves the previous zip aside into `<tmpdir>/itch-io-console-kit/fixture-kit/tmp/safe-to-delete/`, about 115 MB per run (measured: the disk went 12 GB free before and after, with the NES kit's own builds in between, so the figure is a ceiling, not a fixed cost). Nothing deletes it, because the project's no-delete rule is enforced by `cleanup-guards.test.mjs`. Clear that folder by hand now and then.
+On a locked macOS VM (`CGSSessionScreenIsLocked = Yes`), Chromium and Electron withhold animation frames for roughly 30 s after opening a window. Playwright's `click()` waits for two animation frames to confirm element stability, which previously caused the `links` test to time out.
 
-## Running a kit's own tests on this package
+The spec now waits for `animationFramesFlowing` before clicking and uses a 180 s test timeout. This adds ~30 s per Electron launch (matching the logged 30.4 s for a launch-and-quit test), bringing the full suite to roughly 4 minutes in a locked VM compared to an estimated ~30 s on an unlocked machine (not yet benchmarked on an unlocked Mac). A slow run in a locked VM is expected and does not indicate a hang.
 
-- Unit tests of a kit: `node --test` over the kit's own `src/tests/unit/`, and one test that calls `verifyKit(kit)` and asserts `[]`.
-- Build the kit's single file, then run the SDK's browser specs against it with `CONSOLE_KIT_ROOT`, `CONSOLE_KIT_FILE` and `CONSOLE_KIT_SLUG` set (**unverified** for a second kit: the test-writer's mutation probes ran mutated builds of the fixture's file through `CONSOLE_KIT_FILE`, which shows the file override works).
-- The SDK exports its test helpers through `"./tests/*"`, so a kit can `import { copyFixtureKit } from '@codercowboy/console-kit/tests/lib/fixture-kit.mjs'`. **Observed** (phase 05): the Game Boy kit imports `startCrossOrigin` from `@codercowboy/console-kit/tests/browser/lib/cross-origin.mjs` in its browser specs and runs the SDK's `check-chromium.mjs` from `pretest:browser`, and both resolve. `startCrossOrigin({ file, sandbox, gameHeaders })` takes a `sandbox` attribute for the framed page (`''` is the strictest, `null` writes none) and extra response headers for the game page; `cross-origin-helper.test.mjs` covers it over plain HTTP and the two `I8-2b` browser tests use it.
-- The scratch and delete rules: run `scratchAudit` and `deleteAudit` from `@codercowboy/console-kit/tests/lib/source-audit.mjs` over the kit's own `src/`, `scripts/` and `bin/` ([kit-contract.md](kit-contract.md) section 17). **Observed** (2026-12-03): the Game Gear kit's `scratch-rule.test.mjs` does, and it goes red on the NES port verifier's M3 and M4 mutations in a scratch copy.
-- A test that builds or runs the CLI should copy the kit to `os.tmpdir()` and link the SDK into its `node_modules` (what `copyFixtureKit` does), so the repo never collects `dist/` or `tmp/` output.
-- Tests that boot Chromium need Playwright's Chromium in the cache (`~/Library/Caches/ms-playwright/chromium-1254` on this Mac). The doctor's `playwright-chromium` check says whether it is there.
+### Leftover scratch files
 
-## Scratch and disk
+Electron test runs write under `<os.tmpdir()>/itch-io-console-kit/` (`electron/`, `electron-tests/`, and `fixture-kit/`). Each `electron build` moves the prior zip to `<tmpdir>/itch-io-console-kit/fixture-kit/tmp/safe-to-delete/` (up to ~115 MB per run; disk free space measured 12 GB before and after with NES kit builds in between, making 115 MB an upper bound rather than a fixed increment). Because `cleanup-guards.test.mjs` prohibits automatic deletion, clear that directory manually when reclaiming disk space.
 
-Test scratch lives under `<os.tmpdir()>/itch-io-console-kit/` (`fixture-kits/`, `fixture-kit/`, `browser-tests/`, and a folder per tool or test file). The folder is named after the project folder by `scratchRoot` in `src/build/scratch-root.mjs` (a kit running its own tools gets its own name), and a copy of a kit made under the temp dir shares the scratch root of the folder it lives in. Nothing deletes a folder it was not given. Check `df -g /` before a full run, the VM has limited headroom (`df -g /` showed 12 GB available at the end of the 2026-12-02 runs, and desktop-app builds are the big consumers).
+## Testing a downstream kit
+
+- **Kit unit tests:** Run `node --test` over the kit's `src/tests/unit/`, including a test asserting `await verifyKit(kit)` returns `[]`.
+- **SDK browser specs against a kit build:** Build the kit's single file and run the SDK browser specs with `CONSOLE_KIT_ROOT`, `CONSOLE_KIT_FILE`, and `CONSOLE_KIT_SLUG` set. (**Unverified** for a second kit, though mutation tests confirmed `CONSOLE_KIT_FILE` overrides work against mutated fixture builds.)
+- **Imported test helpers (`./tests/*`):** Kits can import SDK helpers such as `copyFixtureKit` (`@jbaker-code/itch-io-console-kit/tests/lib/fixture-kit.mjs`). **Observed (phase 05):** The Game Boy kit imports `startCrossOrigin` from `@jbaker-code/itch-io-console-kit/tests/browser/lib/cross-origin.mjs` and runs `check-chromium.mjs` from `pretest:browser`. `startCrossOrigin({ file, sandbox, gameHeaders })` sets the iframe `sandbox` attribute (`''` for strictest, `null` to omit) and extra HTTP response headers on the game response; covered by `cross-origin-helper.test.mjs` and the `I8-2b` browser tests.
+- **Source audits:** Run `scratchAudit` and `deleteAudit` from `@jbaker-code/itch-io-console-kit/tests/lib/source-audit.mjs` over the kit's `src/`, `scripts/`, and `bin/` ([kit-contract.md](kit-contract.md) section 17). **Observed (2026-12-03):** The Game Gear kit's `scratch-rule.test.mjs` runs both audits and catches the NES port verifier's M3 and M4 mutations in a scratch copy.
+- **Isolating build tests:** Tests that build artifacts or invoke the CLI should copy the kit into `os.tmpdir()` and symlink the SDK into `node_modules` (as `copyFixtureKit` does) so the repository does not accumulate `dist/` or `tmp/` files.
+- **Playwright Chromium cache:** Browser tests require Playwright's Chromium binary (`~/Library/Caches/ms-playwright/chromium-1254` on macOS). Run `doctor` (`playwright-chromium` check) to verify availability.
+
+## Scratch directories and disk usage
+
+Test scratch lives under `<os.tmpdir()>/itch-io-console-kit/` (`fixture-kits/`, `fixture-kit/`, `browser-tests/`, and per-tool/per-test subdirectories). `scratchRoot` in `src/build/scratch-root.mjs` derives the subdirectory name from the project folder name (each downstream kit gets its own directory, and a kit copied inside the temp dir shares the scratch root of its containing folder). No test deletes a directory it did not create.
+
+Check `df -g /` before running full suites on constrained VMs (12 GB remained free at the end of the 2026-12-02 runs; Electron builds consume the most space).

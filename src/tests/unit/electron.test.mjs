@@ -28,7 +28,7 @@ import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
 import { copyFixtureKit } from '../lib/fixture-kit.mjs';
 import { scratchRoot } from '../../build/scratch-root.mjs';
 
-// the fixture kit, copied (a few KB, node_modules/@codercowboy/console-kit linked to this repo): the CLI runs in it and
+// the fixture kit, copied (a few KB, node_modules/@jbaker-code/itch-io-console-kit linked to this repo): the CLI runs in it and
 // the single file it builds goes to its dist/, never into the repo
 const copy = await copyFixtureKit();
 const kit = copy.kit;

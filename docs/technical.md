@@ -1,12 +1,17 @@
-# @codercowboy/console-kit: technical details
+# @jbaker-code/itch-io-console-kit: technical architecture
 
-Back to the [README](../README.md). Siblings: [kit-contract.md](kit-contract.md) (the shapes), [source-layout.md](source-layout.md) (the tree), [testing.md](testing.md) (the suites).
+Back to [README](../README.md). Related docs: [kit-contract.md](kit-contract.md) (interface shapes), [source-layout.md](source-layout.md) (directory tree), [testing.md](testing.md) (test suites).
 
-This is the deep dive: why the package is cut where it is and how the pieces meet. If you only want to build a kit, the contract doc is enough. Claude wrote the code and I directed it, so some of the oddities below are "that is how the NES kit did it and I did not redesign it". Where a line says **observed** I ran it, where it says **read** I got it from the code and did not run it.
+This document explains how the package boundaries are drawn and how its components interact. If you only want to implement a console kit, [kit-contract.md](kit-contract.md) is sufficient. Some structural quirks reflect conventions carried over from the original NES kit (authored with Claude). Statements marked **observed** were verified by running the code; statements marked **read** were verified by reading the source without executing that path.
 
-## The 10,000-foot view
+## Overview
 
-A console kit wraps one ROM in one emulator and produces three things from a single `build`: one HTML file, an itch.io zip, and unsigned Electron apps. About five-sixths of that work does not depend on the console, so it lives here. The SDK knows the shell, the build, the CLI and the doctor. The kit knows the emulator, the config schema, the ROM header, the theme, the controller drawing and the legal wording. Everything the kit knows reaches the SDK in one of exactly two ways: an object handed to `boot()` in the page, or the kit manifest handed to the Node engines.
+A console kit wraps a ROM and an emulator to produce three outputs from a single `build`: a standalone HTML file, an itch.io zip archive, and unsigned Electron desktop apps. Roughly five-sixths of that machinery is console-agnostic and lives in this package.
+
+- **SDK responsibilities:** Browser shell, single-file bundler, CLI framework, doctor checks, packagers, and dev server.
+- **Kit responsibilities:** Emulator and adapter, config schema, ROM header parser, theme stylesheet, controller diagram geometry, and legal/about text.
+
+All console-specific data enters the SDK through two boundaries: an options object passed to `boot()` in the browser, or the kit manifest passed to Node build libraries.
 
 ```mermaid
 flowchart LR
@@ -15,7 +20,7 @@ flowchart LR
     E[src/shell/entry.mjs]
     B[bin/command]
   end
-  subgraph sdk[@codercowboy/console-kit]
+  subgraph sdk[@jbaker-code/itch-io-console-kit]
     D[tools/dispatcher.mjs]
     R[tools/*/router]
     L[build/ libraries]
@@ -31,91 +36,207 @@ flowchart LR
 
 ## Components and roles
 
-| Part | Runs | Job |
-|---|---|---|
-| Kit manifest (`kit.mjs`) | Node | One plain object with every per-console fact. `defineKit` validates and freezes it. |
-| Entry (`shell/entry.mjs`) | Browser | Calls `boot()` with the adapter factory, aspects, pad and default theme. |
-| `boot.mjs` | Browser | Reads the inlined config, texts and ROM, makes the adapter, wires display, loop, audio, input, screens, fullscreen, storage. The only module that touches the document. |
-| Inliner (`build/inline.mjs`) | Node | Folds the entry's import graph into one script, expands the page template. |
-| Dispatcher (`tools/dispatcher.mjs`) | Node | Picks a suite and spawns its router as a child process. |
-| Routers (`tools/<suite>/`) | Node | Parse arguments, load the kit, call the build libraries. |
-| Build libraries (`build/`) | Node | The actual work: config, doctor, notices, itch zip, Electron app, dev server. |
+| Component | Runtime | Responsibility |
+| --- | --- | --- |
+| Kit manifest (`kit.mjs`) | Node | Plain object defining every console-specific fact; validated and frozen by `defineKit`. |
+| Page entry (`shell/entry.mjs`) | Browser | Calls `boot()` with the adapter factory, display aspects, pad geometry, and default theme. |
+| `boot.mjs` | Browser | Reads inlined config, texts, and ROM; instantiates the adapter; wires display, loop, audio, input, screens, fullscreen, and storage. Sole browser module touching the DOM and globals. |
+| Module inliner (`build/inline.mjs`) | Node | Folds the entry's ES module import graph into a single script body and expands the HTML template. |
+| Dispatcher (`tools/dispatcher.mjs`) | Node | Resolves a suite name and spawns its router as a child process. |
+| Routers (`tools/<suite>/`) | Node | Parse CLI arguments, load the kit manifest, and invoke build libraries. |
+| Build libraries (`build/`) | Node | Core operations: config engine, doctor, legal notices, itch.io zip/images, Electron apps, and dev server. |
 
-The design rule under all of it: **the SDK holds mechanisms, the kit holds facts.** If a module needs a number, a name or a file format, it asks the kit.
+**Design rule:** The SDK implements generic mechanisms while each kit supplies console-specific data. Whenever a module needs a dimension, button name, or file format, it reads it from the kit.
 
 ## Two roots
 
-The NES kit read one `root` for both "my own files" and "the project's files". Once the SDK is a dependency, those are different folders, so everything is split:
+The original NES kit used a single `root` path for both its own code and the user's game files. Once the SDK became a separate package, file resolution split into two independent roots:
 
-- SDK-owned files (the page template, the stylesheets, the font, the Electron shell, the itch frame, the cartridge icon) are found from the SDK's own location: `SDK_ROOT = path.resolve(import.meta.dirname, '../..')` in `src/kit/sdk-paths.mjs`. It never walks `node_modules`. **Observed:** from a scratch project with `"@codercowboy/console-kit": "file:<repo>"`, `npm install` (npm 11.20.0) made a symlink and `sdkVersion()` and `SDK_ROOT` printed the repo's own real path, so a link, a registry install and this repo itself all agree.
-- Kit-owned files (`game/`, `example/`, `dist/`, `tmp/`, `LICENSE`, `NOTICE`, `package.json`, the vendored emulator, kit stylesheets, the entry) are read from `kit.root`, which the manifest supplies.
+- **SDK root:** SDK-owned assets (HTML template, base stylesheets, font, Electron wrapper, itch.io framing page, fallback cartridge icon) resolve relative to `SDK_ROOT = path.resolve(import.meta.dirname, '../..')` in `src/kit/sdk-paths.mjs`. The SDK never walks `node_modules`. **Observed:** In a scratch project depending on `"@jbaker-code/itch-io-console-kit": "file:<repo>"`, `npm install` (npm 11.20.0) created a symlink and both `sdkVersion()` and `SDK_ROOT` resolved to the repository's real path, so symlinks, registry installs, and local runs behave identically.
+- **Kit root:** Kit-owned files (`game/`, `example/`, `dist/`, `tmp/`, `LICENSE`, `NOTICE`, `package.json`, vendored emulator, kit stylesheets, entry module) resolve from `kit.root`, supplied by the manifest.
 
-`src/build/layout.mjs` is where the engines get SDK paths, so there is one place to read.
+Build engines read SDK paths through `src/build/layout.mjs` so path definitions live in one place.
 
-## The kit across a process boundary
+## Cross-process kit loading
 
-Each suite runs as a child process (the shape is copied from claude-tpm's `tpm`: a dumb dispatcher and one router per suite). A child cannot share the manifest object, so the dispatcher passes three environment variables and `loadKit()` in the child imports the manifest file again:
+Each CLI suite runs in its own child process (following the dispatcher-plus-router pattern from `claude-tpm`'s `tpm`). Because a JavaScript manifest object cannot cross a process boundary directly, the dispatcher passes environment variables and the child router imports the manifest via `loadKit()`:
 
-```
+```text
 bin/fixture-itch  ->  createDispatcher({ command, tagline, kitFile, bin })
                       run(argv) -> spawnSync(node, [router, ...rest], env: CONSOLE_KIT_KIT, CONSOLE_KIT_COMMAND, CONSOLE_KIT_BIN)
 router            ->  routerKit() -> loadKit({ env }) -> import(CONSOLE_KIT_KIT) -> defineKit(default export)
 ```
 
-A fourth variable, `CONSOLE_KIT_ROOT`, overrides `kit.root` for the whole run, and `loadKit` sets the frozen kit's `root` to it so every engine agrees. That is how the tests aim the CLI at a scratch copy. A router that needs to run the CLI again (`build all` runs the doctor, icon, single, itch and electron) calls `spawnCli`, which runs `node <CONSOLE_KIT_BIN> ...`; without `CONSOLE_KIT_BIN` it throws a clear message instead of guessing a path. **Observed:** the help menu (exit 0), an unknown suite (exit 2 and the `try <command> --help` line), and a real verb (`doctor`, then `build single`) through the fixture bin all behave as the contract says.
+A fourth environment variable, `CONSOLE_KIT_ROOT`, overrides `kit.root` for the entire invocation. `loadKit()` writes this override onto the frozen kit object so every build engine uses the same root; tests use this to point the CLI at scratch directories.
 
-## The inliner and the fold
+Routers that invoke other CLI verbs (for example, `build all` runs `doctor`, `icon`, `single`, `itch`, and `electron`) call `spawnCli`, which runs `node <CONSOLE_KIT_BIN> ...`. If `CONSOLE_KIT_BIN` is unset, `spawnCli` throws an explicit error rather than guessing a binary path.
 
-The shipped file is one `index.html`. The source is a tree of small ES modules, and `foldModules({ entry, roots, packages, root, read })` turns the tree into one script body:
+**Observed:** Running `--help` (exit 0), an unknown suite (exit 2 with `try <command> --help`), `doctor`, and `build single` through the fixture binary all matched the contract.
 
-- each module becomes an arrow-function scope that returns a frozen namespace of getters, dependencies first, each module exactly once;
-- imports become `const` bindings read from those namespaces;
-- labels in the output are relative to `root`, or `@codercowboy/console-kit/src/<path>` for files under the SDK, so the bytes do not depend on where `node_modules` is.
+## Single-file module inliner
 
-`roots` is the list of folders a folded file may live under (the kit's `src` and the SDK's `src`, passed by the single-file builder). `packages` is `{ '@codercowboy/console-kit': { dir, exports } }`, and a bare specifier is allowed only if its package name is a key, resolved through that package's `exports` map (an exact key or a `*` pattern, string targets only). **Observed**, from a scratch project that depends on this repo by `file:`:
+The single-file output is one standalone `index.html`. `foldModules({ entry, roots, packages, root, read })` converts the ES module graph into a single script body:
 
-```
-import "left-pad" is a bare specifier; the single file can only fold relative imports of files under ./, @codercowboy/console-kit/src/, or the packages @codercowboy/console-kit
-import "@codercowboy/console-kit/kit/nope.mjs": no such file (@codercowboy/console-kit/src/kit/nope.mjs)
+- Each module is wrapped in an arrow function returning a frozen namespace of getters, emitted in dependency order and evaluated once.
+- Imports become `const` bindings reading from those namespaces.
+- Module labels are normalized relative to `root`, or prefixed with `@jbaker-code/itch-io-console-kit/src/<path>` for SDK modules, keeping the output independent of `node_modules` layout.
+
+`roots` lists the directories eligible for folding (the kit's `src` and the SDK's `src`, supplied by `single-file.mjs`). `packages` maps package names to `{ dir, exports }` (specifically `'@jbaker-code/itch-io-console-kit'`). A bare import specifier is permitted only if its package is listed and matches the package's `exports` map (exact keys or `*` patterns with string targets).
+
+**Observed** in a scratch project linked via `file:`:
+
+```text
+import "left-pad" is a bare specifier; the single file can only fold relative imports of files under ./, @jbaker-code/itch-io-console-kit/src/, or the packages @jbaker-code/itch-io-console-kit
+import "@jbaker-code/itch-io-console-kit/kit/nope.mjs": no such file (@jbaker-code/itch-io-console-kit/src/kit/nope.mjs)
 e5.mjs:1: dynamic import("./e3.mjs") is not allowed in the single file (file:// blocks it); use a static import
 ```
 
-The fold also refuses cycles, import attributes, `export let` and `export var`, destructured or multi-declarator `export const`, a named import of a binding the exporting module reassigns, `<!--` in a module, and identifiers starting `__consoleKit` (reserved for the fold). The full list is in the `inline.mjs` header.
+The inliner also rejects import cycles, import attributes, `export let`, `export var`, destructured or multi-declarator `export const`, named imports of bindings reassigned by the exporting module, `<!--` inside a module, and identifiers prefixed with `__consoleKit` (reserved for inliner output). See the header comment in `src/build/inline.mjs` for the complete list.
 
-**Top-level `await` is refused.** Each module is folded into a plain arrow function, where `await` cannot parse, so the fold stops. **Observed** on 2026-12-02: folding a module whose first line is `await 1;` gives `InlineError: src/a.mjs:1: top-level await is not supported in the single file (each module is folded into a plain function); await inside an async function, or start the work from the adapter factory`. An `await` inside an `async` function is fine. (An earlier version of this doc said the fold accepted it and emitted broken code; that was true then and was fixed in this phase, deviation D20.) This matters for WebAssembly: an Emscripten or wasm-bindgen glue module often uses `import.meta.url`, top-level `await` or dynamic `import()`. The way out is the asset mechanism below, or an async `createAdapter`.
+### Top-level `await`
 
-**`import.meta` is supported, with a trap.** The folded code is emitted in a `<script type="module">`, so `import.meta` parses and the fold keeps it as written (**observed**: a module exporting `import.meta.url` folds, and the output still contains `import.meta`). The test-writer observed it run in Chromium (deviation D21): `import.meta.url` is the address of the page, because a folded module has no file of its own, and `import.meta.dirname` and `import.meta.filename` are undefined in a browser. So it is not an error, but a kit must not use it to find files from code that is folded into the page.
+Because each folded module runs inside a non-async arrow function, top-level `await` cannot parse and is rejected. **Observed (2026-12-02):** Folding a module starting with `await 1;` throws:
+
+```text
+InlineError: src/a.mjs:1: top-level await is not supported in the single file (each module is folded into a plain function); await inside an async function, or start the work from the adapter factory
+```
+
+Using `await` inside an `async` function works normally. (An earlier version of this document noted that top-level `await` passed through and emitted invalid code; that bug was fixed under deviation D20.) Because Emscripten and `wasm-bindgen` glue modules frequently rely on top-level `await`, `import.meta.url`, or dynamic `import()`, WebAssembly cores should use `shell.assets` and an async `createAdapter` instead of module folding.
+
+### `import.meta`
+
+Because the folded script is emitted inside `<script type="module">`, `import.meta` is valid syntax and passes through verbatim (**observed** with a module exporting `import.meta.url`). As confirmed in Chromium during test authoring (deviation D21), `import.meta.url` evaluates to the HTML page URL (folded modules have no separate file URL), and `import.meta.dirname` and `import.meta.filename` are `undefined` in browsers. Do not use `import.meta` to resolve file paths inside folded browser code.
 
 ### Embedding scripts and binaries
 
-For a core that ships as a script plus a `.wasm`, folding is the wrong tool. `kit.shell.assets` lists them and `single-file.mjs` writes them into the page as data blocks (a base64 `<script type="text/plain">` for a binary, a classic `<script>` for a script, which runs before the module script). The page reads them back through `createAssets` and hands the reader to `createAdapter({ assets })`. **Observed:** I built the fixture with both kinds listed and the page had the blocks in the order `config, texts, rom, asset-fixture.bin, asset-fixture-glue, module`, `__fixtureGlue` was set by the script block, and `build check` still reported `fresh`. Details and limits are in [kit-contract.md](kit-contract.md) section 9. **Observed with a real core** (phase 05, 2026-12-02): the Game Boy kit lists binjgb's glue (`script`) and wasm (`binary`), and its built page has the blocks in the order `config, texts, rom, console-kit-asset-binjgb-wasm, console-kit-asset-binjgb-glue, module`. The glue sets `Binjgb` on the page, the adapter hands the wasm bytes to its `instantiateWasm` hook, and the page makes no request: it boots from `file://` with the network blocked, and the picture after 300 frames hashes the same in Chromium and in Node. The wasm is about 118 KB as base64, 13 KB for the glue, 538 KB for the whole file. A worked recipe is in [kit-contract.md](kit-contract.md) section 16.
+Emulators distributed as a classic script plus a `.wasm` binary should be declared in `kit.shell.assets` rather than folded. `single-file.mjs` embeds them as data blocks:
 
-## The async boot
+- `binary` assets become base64-encoded `<script type="text/plain">` blocks.
+- `script` assets become classic `<script>` tags executed before the module script.
 
-A WebAssembly emulator needs asynchronous setup, so `createAdapter` and `adapter.load` may both return promises. The catch is that every browser test that reads state right after load assumed the NES's synchronous boot. So `boot()` is an `async` function that awaits **only when it is handed a thenable**: with a synchronous adapter everything up to the first frame runs in the same tick as the call, with an asynchronous one it waits. Callers see `Promise<void>` either way, and `boot` never throws (a failure goes to `#console-kit-error`). On the Node side the same allowance holds (`rom check`, the doctor's boot, `verifyKit` all `await kit.createAdapter()`), and the doctor precomputes the boot into its context so its checks stay synchronous. **Observed** in phase 05: the Game Boy kit's page adapter is async (`createAdapter` returns a promise because binjgb's glue is an `async` function) and it boots in Chromium from `file://`, in an iframe with and without a `sandbox` attribute and in the packaged Electron app. Every Node verb awaited the same factory with no argument: the doctor, `rom check`, `itch verify` and `verifyKit` all ran. The synchronous path is what the fixture and the NES kit use, and both browser suites pass.
+In the browser, `boot()` creates a reader via `createAssets` and passes it to `createAdapter({ assets })`. See [kit-contract.md](kit-contract.md) section 9 for format rules and limits.
 
-## The start screen in a framed page
+- **Observed (fixture):** Building the fixture with both asset kinds emitted blocks in the order `config, texts, rom, asset-fixture.bin, asset-fixture-glue, module`, set `__fixtureGlue` from the script block, and passed `build check` (`fresh`).
+- **Observed (Game Boy kit, phase 05, 2026-12-02):** Listing `binjgb`'s glue (`script`) and wasm (`binary`) emitted blocks in the order `config, texts, rom, console-kit-asset-binjgb-wasm, console-kit-asset-binjgb-glue, module`. The glue exposes `Binjgb` on the page, the adapter passes wasm bytes via `instantiateWasm`, and the page makes zero network requests: it boots from `file://` with networking blocked and produces the same frame-300 hash in Chromium and Node. Sizes: ~118 KB base64 wasm, 13 KB glue, 538 KB total HTML. See [kit-contract.md](kit-contract.md) section 16 for the full pattern.
 
-itch embeds a game in an iframe with a `sandbox` attribute. In a frame like that, Chromium refuses a script's `focus()` until the user has interacted with the page, and writes `Permissions policy violation: focus-without-user-activation is not allowed in this document.` to the console. The start screen used to focus its Start button on boot, so every kit shipped to itch logged that on every load (harmless to play, noisy to anyone reading the console). Found in phase 05 by the sandbox browser test. `start-screen.mjs` now skips `focus()` when `window !== window.top` and `navigator.userActivation.hasBeenActive` is false. A key press still starts the game, because `handleKey` doesn't need a focused button, and a top-level window or a framed one after a click focuses it as before. A unit test covers the three cases (framed with no activation: no focus call, framed after activation: one, top window: one) and the SDK's `I8-2b` browser tests fail with that exact console message without the change. The change reaches the page, so it changed every kit's single-file bytes.
+## Asynchronous boot
 
-## Determinism and not deleting
+WebAssembly emulators require asynchronous initialization, so both `createAdapter` and `adapter.load` may return promises. Existing browser tests written for the synchronous NES core read emulator state immediately after page load, so `boot()` is an `async` function that only `await`s values that are actually thenables:
 
-The single file is deterministic: **observed**, two `build single` runs on the fixture gave the same sha256, and `build check` rebuilds in memory and byte-compares. Zip dates are fixed (the zip listing shows `01-01-2000`). The tools never delete: building over an existing output moves the old file to `tmp/safe-to-delete/<name>-<timestamp>` in the kit (**observed**: the second `build single` printed "the previous file moved to tmp/safe-to-delete/...").
+- Synchronous adapters complete initialization through the first frame in the same tick as `boot()`.
+- Asynchronous adapters wait for `createAdapter` and `adapter.load` to resolve.
 
-## The licence trail
+In both cases, `boot()` returns `Promise<void>` and never rejects; errors are written to `#console-kit-error` and logged. On the Node side, `rom check`, the doctor boot check, and `verifyKit` all `await kit.createAdapter()`. The doctor precomputes the async boot step into its shared context so individual check functions remain synchronous.
 
-The SDK's code is in every single file, and the SDK is Apache-2.0, so its notice travels with every build: `NOTICE.console-kit.txt` in each zip next to the kit's own `LICENSE.txt` and `NOTICE.txt`, an `sdk` entry in the about screen's licence list (the kit, the SDK, the emulator, the font), and the SDK's NOTICE in the HTML licence comment. **Observed:** the fixture's itch zip listed `LICENSE.txt NOTICE.txt NOTICE.console-kit.txt LICENSE.fakecore.txt OFL.txt`. The about-screen entry and the comment I **read** in `shell-texts.mjs`. **Observed** again with the Game Boy kit (phase 05): its itch zip lists `index.html README.txt LICENSE.txt NOTICE.txt NOTICE.console-kit.txt LICENSE.binjgb.txt OFL.txt privacy-policy.txt`, `NOTICE.console-kit.txt` is byte for byte this repo's `NOTICE` (`cmp`), the Mac zip adds `LICENSE.electron.txt` and `LICENSES.chromium.html`, and the page's `console-kit-texts` block has four licence entries (the kit, `sdk`, `binjgb`, the font), so the about-screen entry exists. This was the builder's call (D10), the original plan did not mention it.
+**Observed (phase 05):** The Game Boy kit's async `createAdapter` boots in Chromium from `file://`, inside sandboxed and unsandboxed iframes, and in the packaged Electron app. Every Node CLI verb (`doctor`, `rom check`, `itch verify`, `verifyKit`) succeeded with the zero-argument async factory. The fixture and NES kit continue to pass their browser suites on the synchronous path.
 
-## Dependency breakdown
+## Start screen focus in sandboxed iframes
 
-### Packaged (npm) dependencies
+itch.io embeds HTML5 games inside an iframe with a `sandbox` attribute. In a sandboxed iframe, Chromium blocks programmatic `focus()` prior to user activation and logs:
 
-`dependencies`: none. The shipped HTML has nothing but the kit's own emulator and the SDK's inlined modules. `peerDependencies`, all optional and pinned exactly: `@playwright/test` 1.65.0, `electron` 45.0.0, `electron-builder` 25.1.8. They are also this repo's `devDependencies` (so its own tests run), next to `@codercowboy/claude-tpm` and `jason-code`, which are `file:` paths for the project tooling. `grep -c jsnes package-lock.json` was 0 at hand-off (the builder's run, I did not repeat it).
+```text
+Permissions policy violation: focus-without-user-activation is not allowed in this document.
+```
 
-### Hard platform requirements
+Because the start screen previously called `focus()` on its Start button at boot, every kit deployed to itch.io logged this console violation on load (discovered in phase 05 by the sandbox browser test).
 
-Node 20.11 or newer (`engines`). For the browser suite and the itch images, Chromium from Playwright's cache. For desktop builds, whatever electron-builder needs on that OS. The system `zip` and `unzip` commands: the itch zip is written with `zip -X -j -q` and there is no Node fallback, so a machine without `zip` fails (read from the `itch-zip.mjs` header, I did not remove `zip` to see).
+`src/shell/screens/start-screen.mjs` now skips `focus()` when `window !== window.top` and `navigator.userActivation.hasBeenActive` is `false`. Pressing a key still starts the game because `handleKey` does not require button focus, and top-level pages or framed pages after user interaction still focus the button normally. A unit test covers all three states (framed without activation: 0 calls; framed after activation: 1 call; top-level window: 1 call), and the SDK's `I8-2b` browser tests fail with the exact Chromium error if this guard is removed. Because this changes browser code, it changes the single-file output bytes for all kits.
+
+## Determinism and non-destructive output
+
+Single-file builds are deterministic: **observed** by running `build single` twice on the fixture and confirming identical sha256 hashes. `build check` rebuilds in memory and performs a byte-for-byte comparison. Zip archives use fixed timestamps (`01-01-2000`).
+
+CLI commands never delete prior outputs. Overwriting an existing build artifact moves the old file to `tmp/safe-to-delete/<name>-<timestamp>` inside the kit (**observed** on a second `build single`, which printed `"the previous file moved to tmp/safe-to-delete/..."`).
+
+## License attribution
+
+Because Apache-2.0 SDK code is embedded in every built HTML file, the SDK automatically propagates its notice across all outputs:
+
+- `NOTICE.console-kit.txt` is added to every zip alongside the kit's `LICENSE.txt` and `NOTICE.txt`.
+- An `sdk` entry is added to the about screen's license list (ordered: kit, SDK, emulator, font).
+- The SDK's `NOTICE` text is included in the HTML license comment block.
+
+Verification notes:
+
+- **Observed (fixture):** The itch zip contained `LICENSE.txt NOTICE.txt NOTICE.console-kit.txt LICENSE.fakecore.txt OFL.txt`. The about-screen entry and HTML comment were **read** in `shell-texts.mjs`.
+- **Observed (Game Boy kit, phase 05):** The itch zip contained `index.html README.txt LICENSE.txt NOTICE.txt NOTICE.console-kit.txt LICENSE.binjgb.txt OFL.txt privacy-policy.txt`, with `NOTICE.console-kit.txt` verified byte-identical to this repository's `NOTICE` via `cmp`. The macOS zip also includes `LICENSE.electron.txt` and `LICENSES.chromium.html`, and the embedded `console-kit-texts` block contains all four license entries (kit, `sdk`, `binjgb`, font). This behavior was added during implementation (deviation D10).
+
+## Dependencies and platform requirements
+
+### npm dependencies
+
+- `dependencies`: None. Shipped HTML files contain only the kit's emulator and inlined SDK modules.
+- `peerDependencies` (all optional, pinned exactly): `@playwright/test` `1.65.0`, `electron` `45.0.0`, `electron-builder` `25.1.8`. `doctor` reports missing tools. When developing with a `file:`-linked SDK, `itch images` and `itch verify` may resolve Playwright from the SDK's `node_modules` instead of the kit's, potentially resulting in two copies.
+- `devDependencies`: Includes those same three packages for running SDK tests. Local repository tooling (`@codercowboy/claude-tpm` and `jason-code`) is opt-in via `npm run dev:tools` rather than declared in `devDependencies`. `grep -c jsnes package-lock.json` returned `0` at hand-off (builder's run).
+
+### Platform requirements
+
+- macOS host with Node.js 20.11 or newer (`engines.node`).
+- Playwright's Chromium binary cache (for browser tests and `itch images`).
+- Platform tooling required by `electron-builder` (for desktop builds).
+- System `zip` and `unzip` binaries: `itch zip` shells out to `zip -X -j -q` with no Node fallback, so builds fail if `zip` is unavailable (**read** from `src/build/itch-zip.mjs` header).
+
+## Minimal kit bootstrap and local development
+
+To install from GitHub in a downstream kit:
+
+```sh
+npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.git
+```
+
+When co-developing a kit against a local checkout of this repository, depend on it via a local path instead (`"@jbaker-code/itch-io-console-kit": "file:../itch-io-console-kit"` in `package.json`, then `npm install`). npm 11.20 creates a symlink, and the SDK resolves its own files from its real path so the symlink works cleanly.
+
+The two minimal entry files every kit writes:
+
+**Browser entry (`src/shell/entry.mjs`):**
+
+```js
+import { boot } from '@jbaker-code/itch-io-console-kit/shell/boot.mjs';
+import { createAdapter } from '../emulator/my-adapter.mjs';
+import { DISPLAY, PAD, THEME_DEFAULT } from '../console.mjs';
+boot({ createAdapter, aspects: DISPLAY.aspects, pad: PAD, defaultTheme: THEME_DEFAULT });
+```
+
+**CLI binary (`bin/<command>`):**
+
+```js
+#!/usr/bin/env node
+import path from 'node:path';
+import { createDispatcher } from '@jbaker-code/itch-io-console-kit/tools/dispatcher.mjs';
+const d = createDispatcher({
+  command: 'fixture-itch',
+  tagline: 'wrap a Fixture Pocket ROM; build the itch.io zip and desktop apps',
+  kitFile: path.resolve(import.meta.dirname, '../src/kit.mjs'),
+  bin: import.meta.filename,
+});
+process.exitCode = d.run(process.argv.slice(2));
+```
+
+For multi-file or WebAssembly emulators, list non-module files under `shell.assets` and split the adapter so the browser reads embedded assets while Node reads from disk (see [kit-contract.md](kit-contract.md) section 16).
+
+## Running the fixture example
+
+`src/tests/fixtures/console/` is the minimal worked example of a complete kit. Copy it to a temporary directory so the repository stays clean, link the SDK, and run the CLI:
+
+```sh
+cp -R src/tests/fixtures/console /tmp/fixture-kit
+mkdir -p /tmp/fixture-kit/node_modules/@jbaker-code
+ln -s "$PWD" /tmp/fixture-kit/node_modules/@jbaker-code/itch-io-console-kit
+cd /tmp/fixture-kit
+node bin/fixture-itch --help          # the suite menu, exit 0
+node bin/fixture-itch doctor          # 29 ok, 0 warnings, 0 errors. All clear.
+node bin/fixture-itch build single    # wrote dist/single-file/fixture-demo.html (286606 bytes, 21 modules, ROM game.fix)
+node bin/fixture-itch build check     # fresh  dist/single-file/fixture-demo.html: matches a rebuild from example/
+node bin/fixture-itch itch zip        # dist/itch-io/fixture-demo-html5.zip: index.html, README.txt, the license files, privacy-policy.txt
+node bin/fixture-itch rom check       # boots game.fix headless, writes PNGs, "ran 240 frames with no emulator error"
+```
+
+These commands were re-verified on 2026-12-02 after phase 05 changes. The byte count (`286606` bytes; previously `285811` before the phase 05 start-screen change) will vary if the fixture or shell changes. Output is deterministic: repeated builds produced identical sha256 hashes (`19ddf33f...02b0`). Passing an unknown suite exits with code `2` (`fixture-itch: unknown suite 'nope' (try fixture-itch --help)`).
 
 ## Built with
 
-[Node.js](https://nodejs.org) and its built-in `node:test` runner, [Playwright](https://playwright.dev) for the browser and Electron suites, [Claude Code](https://claude.com/claude-code) for the writing, and the NES kit's tree as the starting material. The font is [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) under the SIL OFL.
+- [Node.js](https://nodejs.org) and its built-in `node:test` runner
+- [Playwright](https://playwright.dev) for browser and Electron test suites
+- [Claude Code](https://claude.com/claude-code) for implementation and documentation
+- [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL OFL)
+- Extracted from the original NES kit codebase

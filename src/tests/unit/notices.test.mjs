@@ -98,7 +98,7 @@ test('licence files: the kit\'s five first (the SDK\'s NOTICE among them), in or
   assert.match(fs.readFileSync(itch.licenceFiles[0].source, 'utf8'), /Apache License/);
   assert.match(fs.readFileSync(itch.licenceFiles[1].source, 'utf8'), /^itch-io-fixture-kit/);
   assert.equal(itch.licenceFiles[2].source, path.join(SDK_ROOT, 'NOTICE'), 'the SDK\'s own NOTICE travels with the SDK code in every zip');
-  assert.match(fs.readFileSync(itch.licenceFiles[2].source, 'utf8'), /^@codercowboy\/console-kit/);
+  assert.match(fs.readFileSync(itch.licenceFiles[2].source, 'utf8'), /^@jbaker-code\/itch-io-console-kit/);
   assert.match(fs.readFileSync(itch.licenceFiles[3].source, 'utf8'), /fakecore stand-in licence/);
   assert.match(fs.readFileSync(itch.licenceFiles[4].source, 'utf8'), /SIL OPEN FONT LICENSE/i);
   assert.equal(itch.licenceFiles[4].source, path.join(SDK_ROOT, 'src/assets/fonts/OFL.txt'), 'the font licence is the SDK\'s');

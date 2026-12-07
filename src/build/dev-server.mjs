@@ -19,7 +19,7 @@
  *                           imports the kit's entry module, so it boots the same way served or inlined
  *   /styles/<file>          a stylesheet of the SDK (src/shell/styles/) or of the kit (kit.shell.styleDirs)
  *   /kit/<path>             <kit root>/src/<path> (the kit's entry module and its imports, e.g. /kit/shell/entry.mjs)
- *   /sdk/<path>             <SDK root>/src/<path>: where the kit's `@codercowboy/console-kit/...` imports are sent. The
+ *   /sdk/<path>             <SDK root>/src/<path>: where the kit's `@jbaker-code/itch-io-console-kit/...` imports are sent. The
  *                           server rewrites those specifiers in the kit's .mjs files on the fly (the same exports map
  *                           resolution the inliner uses) and nothing else
  *   /<path>                 the SDK's src/shell/<path> if that file exists, else its src/<path> (that is what makes the
@@ -29,7 +29,7 @@
  *
  * renderDevPage({ root, title, kit }) → string   the page above (exported for the tests).
  * resolveRequest({ root, urlPath, kit }) → { file, rewrite } | null   (exported for the tests)
- * rewriteSdkImports(source) → string   the `@codercowboy/console-kit/…` → `/sdk/…` rewrite (exported for the tests).
+ * rewriteSdkImports(source) → string   the `@jbaker-code/itch-io-console-kit/…` → `/sdk/…` rewrite (exported for the tests).
  */
 
 import fs from 'node:fs';
@@ -123,7 +123,7 @@ function renderDevPage({ root, title, kit }) {
 
 const sdkExports = () => JSON.parse(fs.readFileSync(path.join(SDK_ROOT, 'package.json'), 'utf8')).exports;
 
-// `from '@codercowboy/console-kit/shell/boot.mjs'` (and `import '…'`) → `from '/sdk/shell/boot.mjs'`, through the same exports
+// `from '@jbaker-code/itch-io-console-kit/shell/boot.mjs'` (and `import '…'`) → `from '/sdk/shell/boot.mjs'`, through the same exports
 // map the inliner reads. Only that package; only the quoted specifier of an import or export statement.
 function rewriteSdkImports(source) {
   const exportsMap = sdkExports();

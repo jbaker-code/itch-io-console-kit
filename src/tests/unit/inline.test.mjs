@@ -191,16 +191,16 @@ test('import.meta is allowed (it is not an import statement) and kept verbatim',
 
 // ── across the package boundary (seam 3b) ──
 
-const SDK_PKG = { '@codercowboy/console-kit': { dir: SDK_ROOT, exports: JSON.parse(fs.readFileSync(path.join(SDK_ROOT, 'package.json'), 'utf8')).exports } };
+const SDK_PKG = { '@jbaker-code/itch-io-console-kit': { dir: SDK_ROOT, exports: JSON.parse(fs.readFileSync(path.join(SDK_ROOT, 'package.json'), 'utf8')).exports } };
 
 test('a kit-shaped entry that imports the SDK by its package name folds, with SDK files labelled by package', () => {
   const folded = foldModules({ entry: path.join(FIXTURE_DIR, 'src/shell/entry.mjs'), roots: [path.join(FIXTURE_DIR, 'src'), path.join(SDK_ROOT, 'src')], packages: SDK_PKG, root: FIXTURE_DIR });
-  assert.ok(folded.modules.includes('@codercowboy/console-kit/src/shell/boot.mjs'), folded.modules.join(', '));
-  assert.ok(folded.modules.includes('@codercowboy/console-kit/src/shell/runtime/display.mjs'), 'the SDK\'s own relative imports follow');
+  assert.ok(folded.modules.includes('@jbaker-code/itch-io-console-kit/src/shell/boot.mjs'), folded.modules.join(', '));
+  assert.ok(folded.modules.includes('@jbaker-code/itch-io-console-kit/src/shell/runtime/display.mjs'), 'the SDK\'s own relative imports follow');
   assert.ok(folded.modules.includes('src/emulator/fixture-adapter.mjs'), 'the kit\'s own files are labelled from the kit root');
   assert.equal(folded.modules.at(-1), 'src/shell/entry.mjs');
   assert.equal(new Set(folded.modules).size, folded.modules.length, 'no module twice');
-  assert.ok(folded.modules.indexOf('@codercowboy/console-kit/src/shell/boot.mjs') < folded.modules.indexOf('src/shell/entry.mjs'), 'dependencies first');
+  assert.ok(folded.modules.indexOf('@jbaker-code/itch-io-console-kit/src/shell/boot.mjs') < folded.modules.indexOf('src/shell/entry.mjs'), 'dependencies first');
   assert.doesNotMatch(folded.code, /^\s*(import|export)\s/m, 'no import or export statement survives');
   assert.ok(!folded.code.includes(SDK_ROOT) && !folded.code.includes(FIXTURE_DIR), 'no machine path in the output');
 });
@@ -216,15 +216,15 @@ test('the fold is byte-identical wherever the SDK is reached from: in place, or 
 });
 
 test('refuses: a package subpath its exports map does not list, naming the package', () => {
-  const dir = graph({ 'entry.mjs': "import x from '@codercowboy/console-kit/nope/x.mjs';\n" });
+  const dir = graph({ 'entry.mjs': "import x from '@jbaker-code/itch-io-console-kit/nope/x.mjs';\n" });
   assert.throws(() => foldModules({ entry: path.join(dir, 'entry.mjs'), roots: [dir, path.join(SDK_ROOT, 'src')], packages: SDK_PKG, root: dir }),
-    /entry\.mjs: import "@codercowboy\/console-kit\/nope\/x\.mjs" is not exported by @codercowboy\/console-kit/);
+    /entry\.mjs: import "@jbaker-code\/itch-io-console-kit\/nope\/x\.mjs" is not exported by @jbaker-code\/itch-io-console-kit/);
 });
 
 test('refuses: any other bare specifier, naming the packages that are allowed', () => {
   const dir = graph({ 'entry.mjs': "import x from 'left-pad';\n" });
   assert.throws(() => foldModules({ entry: path.join(dir, 'entry.mjs'), roots: [dir], packages: SDK_PKG, root: dir }),
-    /entry\.mjs: import "left-pad" is a bare specifier; .*or the packages @codercowboy\/console-kit/);
+    /entry\.mjs: import "left-pad" is a bare specifier; .*or the packages @jbaker-code\/itch-io-console-kit/);
   assert.throws(() => foldModules({ entry: path.join(dir, 'entry.mjs'), roots: [dir], root: dir }), /is a bare specifier; the single file can only fold relative imports of files under/);
 });
 

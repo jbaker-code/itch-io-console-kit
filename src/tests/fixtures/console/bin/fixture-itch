@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import path from 'node:path';
-import { createDispatcher } from '@codercowboy/console-kit/tools/dispatcher.mjs';
+import { createDispatcher } from '@jbaker-code/itch-io-console-kit/tools/dispatcher.mjs';
 
 const d = createDispatcher({
   command: 'fixture-itch',

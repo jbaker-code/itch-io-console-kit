@@ -1,6 +1,6 @@
 /**
- * index.mjs — the Node-side barrel: what a kit's tooling imports from '@codercowboy/console-kit'.
- * The browser side is `@codercowboy/console-kit/shell/boot.mjs`; the page never imports this file.
+ * index.mjs — the Node-side barrel: what a kit's tooling imports from '@jbaker-code/itch-io-console-kit'.
+ * The browser side is `@jbaker-code/itch-io-console-kit/shell/boot.mjs`; the page never imports this file.
  */
 export { defineKit, KitError, SDK_REQUIRED_KEYS, SCHEMA_EXPORTS, ROM_EXPORTS } from './kit/define-kit.mjs';
 export { loadKit } from './kit/load-kit.mjs';
