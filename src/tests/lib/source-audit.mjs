@@ -2,7 +2,7 @@
  * source-audit.mjs — test helper: two audits of a project's own JavaScript sources, as text, for the rules the SDK and every
  * kit keep (CLAUDE.md "No rm" and "Scratch goes to the OS temp dir"). The SDK's cleanup-guards.test.mjs runs both over its
  * src/; a kit's own test runs them over its src/, scripts/ and bin/ (import it from
- * `@codercowboy/console-kit/tests/lib/source-audit.mjs`). Pure: reads nothing, deletes nothing; listSources only lists.
+ * `@jbaker-code/itch-io-console-kit/tests/lib/source-audit.mjs`). Pure: reads nothing, deletes nothing; listSources only lists.
  *
  *   deleteAudit(rel, text, { isTest = false, exempt = [] }) → problems[]
  *       What a file may delete. Source files: rmSync(V) only where V is assigned from fs.mkdtempSync earlier in the same file

@@ -157,7 +157,7 @@ test('the allow-list turns red on each way out of the shell: bare emulator packa
     "import { Gb } from 'binjgb';",                         // an unknown bare specifier
     "import NES from 'jsnes';",
     "import 'node:fs';",
-    "import { a } from '@codercowboy/console-kit/shell/boot.mjs';",
+    "import { a } from '@jbaker-code/itch-io-console-kit/shell/boot.mjs';",
     "import { a } from '../../vendor/gambatte/core.js';",
     "import { a } from '../../emulator/gb-adapter.mjs';",
     "import { a } from '../../emulator/jsnes-adapter.mjs';",

@@ -94,8 +94,9 @@ function openRun(dir, { root }) {
 // ---- Electron itself
 
 function electronVersion(root) {
-  const v = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).devDependencies?.electron;
-  if (!/^\d+\.\d+\.\d+$/.test(v ?? '')) throw new PackageError(`package.json devDependencies.electron must be an exact version (E7), got ${JSON.stringify(v)}`);
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const v = pkg.dependencies?.electron ?? pkg.devDependencies?.electron;
+  if (!/^\d+\.\d+\.\d+$/.test(v ?? '')) throw new PackageError(`package.json dependencies.electron or devDependencies.electron must be an exact version (E7), got ${JSON.stringify(v)}`);
   return v;
 }
 
@@ -203,9 +204,9 @@ function assertZipContains(zipFile, expect) {
   return problems;
 }
 
-async function inspectAsar(zipFile, asarPath, { single, version, shellDir = ELECTRON_SHELL_DIR, kit }) {
-  const asar = await importAsar(kit);
-  const dir = fs.mkdtempSync(path.join(scratchDir(kit.root, 'asar'), 'run-'));
+async function inspectAsar(zipFile, asarPath, { single, version, shellDir = ELECTRON_SHELL_DIR, kit, projectRoot = kit.root }) {
+  const asar = await importAsar(kit, { projectRoot });
+  const dir = fs.mkdtempSync(path.join(scratchDir(projectRoot, 'asar'), 'run-'));
   try {
     const file = path.join(dir, 'app.asar');
     fs.writeFileSync(file, readFromZip(zipFile, asarPath));

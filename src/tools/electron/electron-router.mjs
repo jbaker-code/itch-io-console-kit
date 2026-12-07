@@ -54,7 +54,7 @@ import * as pkg from '../../build/electron-package.mjs';
 
 const SUITE = 'electron';
 const DEFAULT_VERB = null;
-const { kit, command, root: ROOT, bin, spawnCli } = await routerKit();   // CONSOLE_KIT_ROOT aims it at a fake project root, for the tests
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, bin, spawnCli } = await routerKit();   // CONSOLE_KIT_ROOT aims it at a fake kit root, CONSOLE_KIT_PROJECT at a user project
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const FLAGS = ['no-zip'];
@@ -62,8 +62,8 @@ const FLAGS = ['no-zip'];
 const out = (s) => process.stdout.write(`${s}\n`);
 const warn = (s) => process.stderr.write(`${command} ${SUITE}: WARNING: ${s}\n`);
 const mb = (n) => `${(n / 1024 ** 2).toFixed(1)} MB`;
-const inProject = (p) => { const r = path.relative(ROOT, p); return !r.startsWith('..') && !path.isAbsolute(r); };
-const shown = (p) => (inProject(p) ? path.relative(ROOT, p) : p);
+const inProject = (p) => { const r = path.relative(PROJECT_ROOT, p); return !r.startsWith('..') && !path.isAbsolute(r); };
+const shown = (p) => (inProject(p) ? path.relative(PROJECT_ROOT, p) : p);
 
 function parseOpts(args, allowed) {
   const opts = {};
@@ -86,19 +86,19 @@ function targetsOf(opts) {
 }
 
 // an older zip moves aside through the one shared mover (never deleted): tmp/safe-to-delete/electron/ or beside it
-const moveAside = (file) => moveAsideTo(file, 'electron', { root: ROOT });
+const moveAside = (file) => moveAsideTo(file, 'electron', { root: PROJECT_ROOT });
 
 // the game folder, its config, and a fresh single file: what every packaging verb needs
 function setup(verb, args, allowed) {
   const { opts, error } = parseOpts(args, allowed);
   if (error) { process.stderr.write(`${command} ${SUITE} ${verb}: ${error}\nusage:\n${VERBS[verb].usage}\n`); return { code: 2 }; }
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: ROOT, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
     const listing = listGameFolder(dir, { kit });
-    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: ROOT });
-    const single = path.join(ROOT, outputNames(config).singleFile);
+    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: KIT_ROOT });
+    const single = path.join(PROJECT_ROOT, outputNames(config).singleFile);
     if (!fs.existsSync(single)) throw new Error(`${shown(single)} does not exist: build it first (${command} build single)`);
-    if (!Buffer.from(buildSingleFile({ root: ROOT, gameDir: dir, kit }).html, 'utf8').equals(fs.readFileSync(single))) {
+    if (!Buffer.from(buildSingleFile({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit }).html, 'utf8').equals(fs.readFileSync(single))) {
       throw new Error(`${shown(single)} is out of date with the source: rebuild it first (${command} build single)`);
     }
     return { opts, dir, listing, config, harnessVersion, single };
@@ -110,7 +110,7 @@ function setup(verb, args, allowed) {
 
 // the game's 1024 icon (the window's icon and the app's), rendered by `<command> build icon` when it is not there yet; null on failure
 function ensureIcon(s) {
-  const icon = path.join(ROOT, iconNames(s.config).electron.file);
+  const icon = path.join(PROJECT_ROOT, iconNames(s.config).electron.file);
   if (!fs.existsSync(icon)) {
     out(`${shown(icon)} is missing: running ${command} build icon first`);
     const r = spawnCli(['build', 'icon', '--game', s.dir], { stdio: 'inherit' });
@@ -127,10 +127,10 @@ function electronStage(args) {
   try {
     let dir;
     if (s.opts.out) dir = path.resolve(process.cwd(), s.opts.out);
-    else dir = path.join(pkg.createRun({ root: ROOT }).dir, 'app');
+    else dir = path.join(pkg.createRun({ root: PROJECT_ROOT }).dir, 'app');
     const icon = ensureIcon(s);
     if (!icon) return 1;
-    const r = stageApp({ root: ROOT, gameDir: s.dir, kit, dir, singleFile: s.single, icon });
+    const r = stageApp({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: s.dir, kit, dir, singleFile: s.single, icon });
     out(`staged ${r.pkg.productName} ${r.pkg.version} in ${shown(r.dir)}: ${r.files.join(', ')}`);
     out(`scheme ${r.pkg.consoleKit.scheme}://app, content ${r.pkg.consoleKit.size.width} x ${r.pkg.consoleKit.size.height} (min ${r.pkg.consoleKit.min.width} x ${r.pkg.consoleKit.min.height})`);
     return 0;
@@ -146,7 +146,7 @@ async function electronBuild(args) {
   const s = setup('build', args, ['game', 'os', 'arch', 'no-zip']);
   if (s.code) return s.code;
   let eb;
-  try { eb = await importFromKit(kit, 'electron-builder'); } catch (err) {
+  try { eb = await importFromKit(kit, 'electron-builder', { projectRoot: PROJECT_ROOT }); } catch (err) {
     process.stderr.write(`${command} ${SUITE} build: needs the electron-builder dev dependency (npm install): ${err.message}\n`);
     return 1;
   }
@@ -154,11 +154,11 @@ async function electronBuild(args) {
   const icon = ensureIcon(s);
   if (!icon) return 1;
   let version;
-  try { version = pkg.electronVersion(ROOT); } catch (err) { process.stderr.write(`${command} ${SUITE} build: ${err.message}\n`); return 1; }
-  const runFolder = pkg.createRun({ root: ROOT, removeOnSuccess: true });   // the module removes it itself when this process exits 0
+  try { version = pkg.electronVersion(KIT_ROOT); } catch (err) { process.stderr.write(`${command} ${SUITE} build: ${err.message}\n`); return 1; }
+  const runFolder = pkg.createRun({ root: PROJECT_ROOT, removeOnSuccess: true });   // the module removes it itself when this process exits 0
   out(`run folder ${runFolder.dir}`);
   const appDir = path.join(runFolder.dir, 'app');
-  stageApp({ root: ROOT, gameDir: s.dir, kit, dir: appDir, singleFile: s.single, icon });
+  stageApp({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: s.dir, kit, dir: appDir, singleFile: s.single, icon });
   const copyright = /<[^<>]+>/.test(s.config.copyright) ? undefined : s.config.copyright;
   const built = [];
   const skipped = [];
@@ -210,7 +210,7 @@ async function electronZip(args) {
   let runFolder;
   let built;
   try {
-    runFolder = pkg.openRun(path.resolve(process.cwd(), s.opts.run), { root: ROOT });
+    runFolder = pkg.openRun(path.resolve(process.cwd(), s.opts.run), { root: PROJECT_ROOT });
     built = JSON.parse(fs.readFileSync(path.join(runFolder.dir, 'run.json'), 'utf8')).built;
   } catch (err) { process.stderr.write(`${command} ${SUITE} zip: ${err.message}\n`); return 1; }
   const want = targetsOf(s.opts);
@@ -222,21 +222,21 @@ async function electronZip(args) {
 }
 
 async function zipRun({ s, runFolder, built }) {
-  const distDir = path.join(ROOT, 'dist/electron');
+  const distDir = path.join(PROJECT_ROOT, 'dist/electron');
   const done = [];
   for (const b of built) {
     const label = `${b.os} ${b.arch}`;
     try {
       for (const f of pkg.olderZips(distDir, s.config, b.os, b.arch, kit)) out(`moved the older ${f} to ${shown(moveAside(path.join(distDir, f)))}`);   // only this arch's: the other arch's zip stays
-      const plan = pkg.planZip({ root: ROOT, gameDir: s.dir, kit, config: s.config, harnessVersion: s.harnessVersion, listing: s.listing, os: b.os, arch: b.arch });
+      const plan = pkg.planZip({ root: KIT_ROOT, gameDir: s.dir, kit, config: s.config, harnessVersion: s.harnessVersion, listing: s.listing, os: b.os, arch: b.arch });
       const stageDir = path.join(runFolder.dir, `stage-${b.os}-${b.arch}`);
       const { folder, notes } = pkg.assembleFolder({ plan, app: b.app, stageDir, electronZip: b.distZip });
       for (const n of notes) warn(`${label}: ${n}`);
       const tmpZip = path.join(runFolder.dir, plan.zipName);
       pkg.zipFolder(b.os, folder, tmpZip);
-      const problems = [...pkg.assertZipContains(tmpZip, plan.expect), ...await pkg.inspectAsar(tmpZip, plan.asar, { single: s.single, version: s.config.version, kit })];
+      const problems = [...pkg.assertZipContains(tmpZip, plan.expect), ...await pkg.inspectAsar(tmpZip, plan.asar, { single: s.single, version: s.config.version, kit, projectRoot: PROJECT_ROOT })];
       if (problems.length) throw new Error(`${plan.zipName} is not right:\n  ${problems.join('\n  ')}`);
-      const dest = path.join(ROOT, plan.zipRel);
+      const dest = path.join(PROJECT_ROOT, plan.zipRel);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(tmpZip, `${dest}.partial`);
       fs.renameSync(`${dest}.partial`, dest);
@@ -268,11 +268,11 @@ function electronTest(args) {
     game = m[1] ?? args[++i];
     if (!game) { process.stderr.write(`${command} ${SUITE} test: --game needs a folder\nusage:\n${TEST_USAGE}\n`); return 2; }
   }
-  const pw = resolveFromKit(kit, '@playwright/test/package.json');
+  const pw = resolveFromKit(kit, '@playwright/test/package.json', { projectRoot: PROJECT_ROOT });
   if (!pw) { process.stderr.write(`${command} ${SUITE} test: needs the @playwright/test dev dependency (npm install)\n`); return 1; }
   const cli = path.join(path.dirname(pw.path), 'cli.js');
-  const env = { ...process.env, CONSOLE_KIT_ROOT: ROOT, ...(game ? { CONSOLE_KIT_GAME: path.resolve(process.cwd(), game) } : {}) };
-  const r = spawnSync(process.execPath, [cli, 'test', '--config', sdkPath('src/tests/electron/playwright.config.mjs'), ...rest], { stdio: 'inherit', cwd: ROOT, env });
+  const env = { ...process.env, CONSOLE_KIT_ROOT: KIT_ROOT, ...(PROJECT_ROOT !== KIT_ROOT ? { CONSOLE_KIT_PROJECT: PROJECT_ROOT } : {}), ...(game ? { CONSOLE_KIT_GAME: path.resolve(process.cwd(), game) } : {}) };
+  const r = spawnSync(process.execPath, [cli, 'test', '--config', sdkPath('src/tests/electron/playwright.config.mjs'), ...rest], { stdio: 'inherit', cwd: PROJECT_ROOT, env });
   if (r.error) { process.stderr.write(`${command} ${SUITE} test: ${r.error.message}\n`); return 1; }
   return r.status ?? 1;
 }

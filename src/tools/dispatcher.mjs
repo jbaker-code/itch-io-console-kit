@@ -8,10 +8,15 @@
  *   kitFile   ABSOLUTE path of the kit manifest (<kit>/src/kit.mjs), handed to every router.
  *   suites    { name: [router path relative to this folder, one-line blurb] }; a kit may add a suite or drop one.
  *   bin       absolute path of the kit's bin file, for routers that re-invoke the CLI (build all, build itch, ...).
- *   run(argv) → exit code. argv is the arguments after the command (process.argv.slice(2)). No arguments, `help`, `--help` or
- *             `-h` prints the menu and returns 0; an unknown suite prints `<command>: unknown suite '<x>' (try <command>
- *             --help)` to stderr and returns 2; otherwise the suite's router runs as a child process (stdio inherited,
- *             CONSOLE_KIT_KIT, CONSOLE_KIT_COMMAND and CONSOLE_KIT_BIN set in its environment) and its exit code is returned.
+ *   run(argv) → exit code. argv is the arguments after the command (process.argv.slice(2)). An optional `--project <dir>`
+ *             flag (anywhere before `--`, except after `electron test` where Playwright owns `--project`) sets
+ *             CONSOLE_KIT_PROJECT to the resolved folder and is stripped before invoking the router. When neither
+ *             CONSOLE_KIT_PROJECT nor CONSOLE_KIT_ROOT is set and the kit is installed under node_modules (either kitFile
+ *             or process.argv[1] contains a node_modules segment), CONSOLE_KIT_PROJECT defaults to process.cwd().
+ *             No arguments, `help`, `--help` or `-h` prints the menu and returns 0; an unknown suite prints `<command>:
+ *             unknown suite '<x>' (try <command> --help)` to stderr and returns 2; otherwise the suite's router runs as a
+ *             child process (stdio inherited, CONSOLE_KIT_KIT, CONSOLE_KIT_COMMAND and CONSOLE_KIT_BIN set in its
+ *             environment) and its exit code is returned.
  *   help() → the menu text.
  *
  * Dispatch is by child process because each suite is its own program; the kit reaches it across that boundary through
@@ -60,14 +65,45 @@ Flat aliases:
 
   ${command} <suite> --help    list that suite's verbs
   ${command} --help, -h        show this message
+  --project <dir>              run against another project folder (default: cwd when installed in node_modules)
 
 Everything after the suite is passed straight through, e.g.:
   ${command} config get a.b --json
 `;
   }
 
+  function extractProject(argv) {
+    const args = [];
+    let project = null;
+    for (let i = 0; i < argv.length; i++) {
+      const a = argv[i];
+      if (a === '--') { args.push(...argv.slice(i)); break; }
+      // Playwright accepts its own --project flag; leave --project alone once inside `electron test`
+      const inElectronTest = args[0] === 'electron' && args[1] === 'test';
+      if (!inElectronTest && a === '--project') {
+        const v = argv[++i];
+        if (v === undefined || v === '') return { error: `${command}: --project needs a folder` };
+        project = v;
+        continue;
+      }
+      if (!inElectronTest && a.startsWith('--project=')) {
+        const v = a.slice('--project='.length);
+        if (v === '') return { error: `${command}: --project needs a folder` };
+        project = v;
+        continue;
+      }
+      args.push(a);
+    }
+    return { args, project };
+  }
+
   function run(argv) {
-    const args = [...argv];
+    const parsed = extractProject(argv);
+    if (parsed.error) {
+      stderr.write(`${parsed.error}\n`);
+      return 2;
+    }
+    const { args, project } = parsed;
     if (args.length === 0 || ['--help', '-h', 'help'].includes(args[0])) {
       stdout.write(help());
       return 0;
@@ -78,7 +114,13 @@ Everything after the suite is passed straight through, e.g.:
       return 2;
     }
     const router = path.join(import.meta.dirname, suites[suite][0]);
+    const inNodeModules = (p) => typeof p === 'string' && p.split(path.sep).includes('node_modules');
     const env = { ...process.env, CONSOLE_KIT_KIT: kitFile, CONSOLE_KIT_COMMAND: command, CONSOLE_KIT_BIN: bin };
+    if (project !== null) {
+      env.CONSOLE_KIT_PROJECT = path.resolve(project);
+    } else if (!process.env.CONSOLE_KIT_PROJECT && !process.env.CONSOLE_KIT_ROOT && (inNodeModules(kitFile) || inNodeModules(process.argv[1]))) {
+      env.CONSOLE_KIT_PROJECT = process.cwd();
+    }
     const r = spawn(process.execPath, [router, ...args.slice(1)], { stdio: 'inherit', env });
     if (r.error) {
       stderr.write(`${command}: could not run ${suite} router: ${r.error.message}\n`);

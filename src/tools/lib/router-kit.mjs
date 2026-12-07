@@ -2,14 +2,16 @@
  * router-kit.mjs — the prelude every suite router starts with: find the kit the dispatcher handed across the process
  * boundary and give back what a router needs.
  *
- *   const { kit, command, root, bin, spawnCli } = await routerKit();
+ *   const { kit, command, root, projectRoot, bin, spawnCli } = await routerKit();
  *
- *   kit      the validated kit manifest (src/kit/load-kit.mjs); kit.command is the real command name.
- *   command  the CLI's name, for USAGE and error text.
- *   root     the project folder to work on: CONSOLE_KIT_ROOT when set (how the tests aim a router at a scratch copy), else
- *            kit.root. kit.root agrees with it.
- *   bin      the kit's bin file, or null. A router that re-invokes the CLI uses spawnCli(args, opts) → spawnSync result,
- *            which runs `node <bin> …args`. With no bin it throws a readable error instead of guessing a path.
+ *   kit          the validated kit manifest (src/kit/load-kit.mjs); kit.command is the real command name.
+ *   command      the CLI's name, for USAGE and error text.
+ *   root         the kit package folder: CONSOLE_KIT_ROOT when set (how the tests aim a router at a scratch copy), else
+ *                kit.root. kit.root agrees with it.
+ *   projectRoot  the user's game project folder (owns game/, dist/, tmp/, releases/): CONSOLE_KIT_PROJECT when set,
+ *                else cwd when the kit lives under node_modules, else kit.root.
+ *   bin          the kit's bin file, or null. A router that re-invokes the CLI uses spawnCli(args, opts) → spawnSync result,
+ *                which runs `node <bin> …args`. With no bin it throws a readable error instead of guessing a path.
  *
  * A bad or missing kit manifest throws (the process ends with exit 1 and the message). Run through the dispatcher the environment is always set; a router run on its own (a test) sets CONSOLE_KIT_KIT.
  */
@@ -25,10 +27,11 @@ async function routerKit({ env = process.env } = {}) {
     err.stack = err.message;
     throw err;
   }
-  const { kit, command, root, bin } = loaded;
+  const { kit, command, root, projectRoot, bin } = loaded;
+  const projectEnv = process.env.CONSOLE_KIT_PROJECT || projectRoot !== root ? { CONSOLE_KIT_PROJECT: projectRoot } : {};
   const spawnCli = (args, opts = {}) => {
     if (!bin) throw new Error(`${command}: this router was started without CONSOLE_KIT_BIN, so it cannot run the ${command} command again; run it through ${command}`);
-    return spawnSync(process.execPath, [bin, ...args], { env: { ...process.env, ...(opts.env ?? {}) }, ...opts, ...(opts.env ? { env: { ...process.env, ...opts.env } } : {}) });
+    return spawnSync(process.execPath, [bin, ...args], { ...opts, env: { ...process.env, ...projectEnv, ...(opts.env ?? {}) } });
   };
-  return { kit, command, root, bin, spawnCli };
+  return { kit, command, root, projectRoot, bin, spawnCli };
 }

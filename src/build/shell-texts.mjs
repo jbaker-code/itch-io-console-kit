@@ -97,7 +97,7 @@ function collectTexts({ root, gameDir, listing, config = {}, kit }) {
   const ev = emulatorVersion(root, kit);
   const licences = [
     { id: 'harness', name: kit.kitName, licence: kit.licence, file: 'NOTICE, LICENSE', text: harnessText },
-    { id: 'sdk', name: '@codercowboy/console-kit', licence: 'Apache-2.0', file: 'NOTICE, LICENSE', text: sdkText },
+    { id: 'sdk', name: '@jbaker-code/itch-io-console-kit', licence: 'Apache-2.0', file: 'NOTICE, LICENSE', text: sdkText },
     { id: kit.emulator.id, name: `${kit.emulator.name}${ev ? ` ${ev}` : ''}`, licence: kit.emulator.licence, file: kit.emulator.licenceFile, text: read(path.join(root, kit.emulator.licenceFile)) },
     { id: 'font', name: `${FONT_NAME} font`, licence: 'SIL Open Font License 1.1', file: 'OFL.txt', text: read(FONT_LICENCE) },
   ];
@@ -129,7 +129,7 @@ function licenceComment({ root, kit }) {
     `==== ${kit.kitName} NOTICE ====`,
     notice.trim(),
     '',
-    '==== @codercowboy/console-kit NOTICE ====',
+    '==== @jbaker-code/itch-io-console-kit NOTICE ====',
     sdkNotice.trim(),
     '',
     `==== ${kit.emulator.name}${ev ? ` ${ev}` : ''} LICENSE ====`,

@@ -43,7 +43,7 @@ import { checkVersions } from '../../build/version-check.mjs';
 
 const SUITE = "config";
 const DEFAULT_VERB = "walk";
-const { kit, command, root: ROOT } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT } = await routerKit();
 const { loadConfig, getKey, setKey, parseValue, validateConfig, serializeConfig, diffConfigs } = configFor(kit);
 const { walkConfig, flaggedKeys } = walkFor(kit);
 const { KEYS, KEY_INDEX, defaultsObject } = kit.schema;
@@ -68,11 +68,11 @@ function parseArgs(verb, args, { values = [], bools = [] }) {
 const one = (o, name) => (o[name] ? o[name].at(-1) : null);
 
 function readFolder(opts) {
-  return resolveGameFolder({ cwd: process.cwd(), root: ROOT, game: one(opts, 'game'), kit }).dir;
+  return resolveGameFolder({ cwd: process.cwd(), root: KIT_ROOT, projectRoot: PROJECT_ROOT, game: one(opts, 'game'), kit }).dir;
 }
 function writeFolder(opts) {
   if (one(opts, 'game')) return readFolder(opts);
-  return path.join(ROOT, 'game');
+  return path.join(PROJECT_ROOT, 'game');
 }
 
 function readRaw(dir) {
@@ -115,7 +115,7 @@ function get(args) {
   const opts = parseArgs('get', args, { values: ['game', 'target'], bools: ['json'] });
   if (opts._.length !== 1) throw new UsageError(`${command} ${SUITE} get: give one key, e.g. config get display.aspect`);
   const key = opts._[0];
-  const { config } = loadConfig(readFolder(opts), { target: one(opts, 'target'), harnessRoot: ROOT });
+  const { config } = loadConfig(readFolder(opts), { target: one(opts, 'target'), harnessRoot: KIT_ROOT });
   const v = getKey(config, key);
   if (v === undefined) {
     process.stderr.write(`${command} ${SUITE} get: unknown key "${key}" (${command} config schema lists them)\n`);
@@ -178,12 +178,12 @@ function schema(args) {
 
 function docs(args) {
   const opts = parseArgs('docs', args, { values: ['out', 'example'] });
-  const out = path.resolve(one(opts, 'out') ?? path.join(ROOT, 'docs', 'config-guide.md'));
-  const exampleFile = path.resolve(one(opts, 'example') ?? path.join(ROOT, 'example', CONFIG_FILE));
+  const out = path.resolve(one(opts, 'out') ?? path.join(PROJECT_ROOT, 'docs', 'config-guide.md'));
+  const exampleFile = path.resolve(one(opts, 'example') ?? path.join(KIT_ROOT, 'example', CONFIG_FILE));
   const example = fs.existsSync(exampleFile) ? JSON.parse(fs.readFileSync(exampleFile, 'utf8')) : defaultsObject();
   const problems = validateConfig(example, {});
   if (problems.length) throw new ConfigError(`${exampleFile}: ${problems[0].message}`);
-  const text = renderConfigGuide({ kit, example, exampleFile: path.relative(ROOT, exampleFile).split(path.sep).join('/') });
+  const text = renderConfigGuide({ kit, example, exampleFile: path.relative(KIT_ROOT, exampleFile).split(path.sep).join('/') });
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const same = fs.existsSync(out) && fs.readFileSync(out, 'utf8') === text;
   if (!same) fs.writeFileSync(out, text);
@@ -243,8 +243,8 @@ async function walk(args) {
 async function syncVersion(args) {
   const opts = parseArgs('sync-version', args, { values: ['game', 'root'] });
   const dir = readFolder(opts);
-  const root = one(opts, 'root') ? path.resolve(process.cwd(), one(opts, 'root')) : ROOT;
-  const { config } = loadConfig(dir, { harnessRoot: ROOT });
+  const root = one(opts, 'root') ? path.resolve(process.cwd(), one(opts, 'root')) : PROJECT_ROOT;
+  const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT });
   const r = await checkVersions({ root, config, kit });
   console.log(`game version ${r.version} (${rel(path.join(dir, CONFIG_FILE))})`);
   if (r.found.length === 0) {

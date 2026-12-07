@@ -193,15 +193,15 @@ function check5({ imagesDir, kit }) {
   return bad.length ? fail(bad.map((r) => `${r.name}: ${r.message}`)) : pass(res.map((r) => `${r.name} ${r.message}`));
 }
 
-async function runVerify({ root, gameDir, kit, listing, config, zip, imagesDir, only = null, chromium }) {
+async function runVerify({ root, projectRoot = root, gameDir, kit, listing, config, zip, imagesDir, only = null, chromium }) {
   const want = (n) => !only || only.includes(n);
   const results = [];
   const record = (n, r) => results.push({ n, name: CHECK_NAMES[n], ...r });
-  const scratch = fs.mkdtempSync(path.join(scratchDir(root, 'itch-verify'), 'run-'));
+  const scratch = fs.mkdtempSync(path.join(scratchDir(projectRoot, 'itch-verify'), 'run-'));
   let browser = null;
   try {
     let plan = null;
-    try { plan = planItchZip({ root, gameDir, kit, listing, config }); } catch (err) { plan = { error: err.message }; }
+    try { plan = planItchZip({ root, projectRoot, gameDir, kit, listing, config }); } catch (err) { plan = { error: err.message }; }
     let extracted = null;
     let extractError = null;
     if (fs.existsSync(zip)) {

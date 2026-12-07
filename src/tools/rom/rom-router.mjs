@@ -44,7 +44,7 @@ import { DEFAULT_PRESSES, DEFAULT_HOLD, RomCheckError, parsePresses, defaultFram
 import { routerKit } from '../lib/router-kit.mjs';
 
 const SUITE = "rom";
-const { kit, command, root: ROOT } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT } = await routerKit();
 const { readHeader, formatSize, RomError } = kit.rom;
 const DEFAULT_VERB = null;
 const ROM_EXT = new RegExp(`(${kit.romExtensions.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`, 'i');
@@ -66,7 +66,7 @@ function info(args) {
   try {
     let file = files[0];
     if (!file) {
-      const { dir } = resolveGameFolder({ cwd: process.cwd(), root: ROOT, game, kit });
+      const { dir } = resolveGameFolder({ cwd: process.cwd(), root: KIT_ROOT, projectRoot: PROJECT_ROOT, game, kit });
       try {
         file = path.join(dir, listGameFolder(dir, { kit }).rom);
       } catch (err) {
@@ -106,7 +106,7 @@ function info(args) {
 // The ROM file named on the command line, or the one in the game folder the build would use.
 function pickRom(file, game) {
   if (file) return path.resolve(file);
-  const { dir } = resolveGameFolder({ cwd: process.cwd(), root: ROOT, game, kit });
+  const { dir } = resolveGameFolder({ cwd: process.cwd(), root: KIT_ROOT, projectRoot: PROJECT_ROOT, game, kit });
   try {
     return path.join(dir, listGameFolder(dir, { kit }).rom);
   } catch (err) {
@@ -117,7 +117,7 @@ function pickRom(file, game) {
 
 function emulatorLabel() {
   if (!kit.emulator.versionFile) return kit.emulator.name;
-  try { return `${kit.emulator.name} ${JSON.parse(fs.readFileSync(path.join(ROOT, kit.emulator.versionFile), 'utf8')).version}`; } catch { return `${kit.emulator.name} (unknown version)`; }
+  try { return `${kit.emulator.name} ${JSON.parse(fs.readFileSync(path.join(KIT_ROOT, kit.emulator.versionFile), 'utf8')).version}`; } catch { return `${kit.emulator.name} (unknown version)`; }
 }
 
 // Moves earlier frame-*.png out of `out` (never deletes them) through the shared mover: into
@@ -128,7 +128,7 @@ function moveAsideOld(out, slug) {
   if (old.length === 0) return null;
   const stamp = stampNow();
   let aside = null;
-  for (const f of old) aside = path.dirname(moveAsideTo(path.join(out, f), `rom-check/${slug}-${stamp}`, { root: ROOT, stamp }));
+  for (const f of old) aside = path.dirname(moveAsideTo(path.join(out, f), `rom-check/${slug}-${stamp}`, { root: PROJECT_ROOT, stamp }));
   return aside;
 }
 
@@ -176,7 +176,7 @@ async function check(args) {
   }
   const shown = path.relative(process.cwd(), file) || file;
   const slug = slugify(path.basename(file).replace(ROM_EXT, ''));
-  const out = opts.out ? path.resolve(opts.out) : path.join(ROOT, 'tmp/rom-check', slug);
+  const out = opts.out ? path.resolve(opts.out) : path.join(PROJECT_ROOT, 'tmp/rom-check', slug);
 
   console.log(`rom       ${shown}`);
   const emulator = emulatorLabel();
@@ -204,7 +204,7 @@ async function check(args) {
   }
 
   // PNGs into scratch under os.tmpdir()/<project folder>/rom-check/ first, then copied into the output folder
-  const scratch = fs.mkdtempSync(path.join(scratchDir(ROOT, 'rom-check'), 'run-'));
+  const scratch = fs.mkdtempSync(path.join(scratchDir(PROJECT_ROOT, 'rom-check'), 'run-'));
   try {
     const names = [];
     for (const s of shots) {

@@ -40,18 +40,19 @@ import { appPackage } from '../../build/electron-app.mjs';
 import { place, FRAME } from '../../electron/window-state.js';
 import { scratchRoot, scratchDir } from '../../build/scratch-root.mjs';
 
-const ROOT = process.env.CONSOLE_KIT_ROOT ? path.resolve(process.env.CONSOLE_KIT_ROOT) : path.join(scratchRoot(SDK_ROOT), 'fixture-kit');
-const { kit } = await loadKit({ kitFile: path.join(ROOT, 'src/kit.mjs'), root: ROOT });
+const KIT_ROOT = process.env.CONSOLE_KIT_ROOT ? path.resolve(process.env.CONSOLE_KIT_ROOT) : path.join(scratchRoot(SDK_ROOT), 'fixture-kit');
+const PROJECT_ROOT = process.env.CONSOLE_KIT_PROJECT ? path.resolve(process.env.CONSOLE_KIT_PROJECT) : KIT_ROOT;
+const { kit } = await loadKit({ kitFile: path.join(KIT_ROOT, 'src/kit.mjs'), root: KIT_ROOT, projectRoot: PROJECT_ROOT });
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const REPO_URL = kit.repoUrl;
 // the same folder the build picks (game/ when it holds a ROM, else example/); CONSOLE_KIT_GAME=<dir> (`<command> electron test --game <dir>`) names another
-const GAME = resolveGameFolder({ cwd: ROOT, root: ROOT, kit, game: process.env.CONSOLE_KIT_GAME || null }).dir;
-const { config, harnessVersion } = loadConfig(GAME, { harnessRoot: ROOT });
+const GAME = resolveGameFolder({ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process.env.CONSOLE_KIT_GAME || null }).dir;
+const { config, harnessVersion } = loadConfig(GAME, { harnessRoot: KIT_ROOT });
 const LISTING = listGameFolder(GAME, { kit });
 const D = config.desktop;
-const SINGLE = path.join(ROOT, outputNames(config).singleFile);
-const DIST = process.env.CONSOLE_KIT_ELECTRON_DIST ? path.resolve(process.env.CONSOLE_KIT_ELECTRON_DIST) : path.join(ROOT, 'dist/electron');
+const SINGLE = path.join(PROJECT_ROOT, outputNames(config).singleFile);
+const DIST = process.env.CONSOLE_KIT_ELECTRON_DIST ? path.resolve(process.env.CONSOLE_KIT_ELECTRON_DIST) : path.join(PROJECT_ROOT, 'dist/electron');
 const zipOf = (os_, arch) => path.join(DIST, path.basename(outputNames(config, { os: os_, arch }).desktopZip));
 const HOST = { os: 'mac', arch: process.arch };
 const UI_KEY = `console-kit:${config.slug}:ui:v1`;
@@ -60,7 +61,7 @@ const VOLUME = config.shell.volume;   // the kit schema's default master gain
 
 const TMP = fs.realpathSync(os.tmpdir());
 const mine = [];
-const scratch = (name) => { const d = fs.mkdtempSync(path.join(scratchDir(ROOT, 'electron-tests'), `${name}-`)); mine.push(d); return d; };
+const scratch = (name) => { const d = fs.mkdtempSync(path.join(scratchDir(PROJECT_ROOT, 'electron-tests'), `${name}-`)); mine.push(d); return d; };
 
 let EXE = null;
 test.beforeAll(() => {
@@ -242,11 +243,11 @@ for (const t of DESKTOP_TARGETS) {
   test(`zip ${t.os}-${t.arch}: one folder, the app, app.asar, README.txt and every licence file`, async () => {
     const zip = zipOf(t.os, t.arch);
     test.skip(!fs.existsSync(zip), `${path.basename(zip)} not built (${kit.command} electron build --os ${t.os}): SKIPPED, NOT PASSED`);
-    const plan = planZip({ root: ROOT, gameDir: GAME, kit, config, harnessVersion, listing: LISTING, os: t.os, arch: t.arch });
+    const plan = planZip({ root: KIT_ROOT, gameDir: GAME, kit, config, harnessVersion, listing: LISTING, os: t.os, arch: t.arch });
     expect(assertZipContains(zip, plan.expect)).toEqual([]);
-    expect(await inspectAsar(zip, plan.asar, { single: SINGLE, version: config.version, kit })).toEqual([]);
+    expect(await inspectAsar(zip, plan.asar, { single: SINGLE, version: config.version, kit, projectRoot: PROJECT_ROOT })).toEqual([]);
     const readme = readFromZip(zip, `${plan.folder}/README.txt`).toString('utf8');
-    expect(readme).toBe(buildNotices({ root: ROOT, gameDir: GAME, listing: LISTING, config, harnessVersion, target: 'electron', os: t.os, arch: t.arch, kit }).readme);
+    expect(readme).toBe(buildNotices({ root: KIT_ROOT, gameDir: GAME, listing: LISTING, config, harnessVersion, target: 'electron', os: t.os, arch: t.arch, kit }).readme);
     if (t.os === 'mac') {
       expect(readme).toContain('System Settings -> Privacy & Security');
       expect(readme).toContain('Open Anyway');

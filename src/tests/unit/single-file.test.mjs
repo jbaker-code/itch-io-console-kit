@@ -65,11 +65,11 @@ test('the page: doctype, then the banner, tokens gone, CSS, config, ROM and one 
   assert.equal(html.match(/<script type="module">/g).length, 1, 'one module script');
   assert.equal(html.match(/<canvas id="console-kit-screen"/g).length, 1);
   const p = parts(html);
-  assert.match(p.style, /\/\* ── @codercowboy\/console-kit\/src\/shell\/styles\/base\.css \*\/\n/);
+  assert.match(p.style, /\/\* ── @jbaker-code\/itch-io-console-kit\/src\/shell\/styles\/base\.css \*\/\n/);
   assert.equal(built.outFile, 'dist/single-file/fixture-demo.html');
   assert.equal(built.romFile, 'game.fix');
   assert.equal(built.modules.at(-1), 'src/shell/entry.mjs');
-  assert.ok(built.modules.includes('@codercowboy/console-kit/src/shell/boot.mjs'), 'the SDK\'s boot is folded in, labelled by package');
+  assert.ok(built.modules.includes('@jbaker-code/itch-io-console-kit/src/shell/boot.mjs'), 'the SDK\'s boot is folded in, labelled by package');
   assert.doesNotMatch(html, /id="console-kit-asset-/, 'no asset blocks when the kit lists no assets');
 });
 
@@ -107,7 +107,7 @@ test('banner: written and read back; a page without one parses to null', () => {
 
 const headers = (style) => [...style.matchAll(/\/\* ── (.*?) \*\//g)].map((m) => m[1]);
 const SDK_SHEETS = fs.readdirSync(path.join(SDK_ROOT, 'src/shell/styles')).filter((f) => f.endsWith('.css'));
-const sdkLabel = (f) => `@codercowboy/console-kit/src/shell/styles/${f}`;
+const sdkLabel = (f) => `@jbaker-code/itch-io-console-kit/src/shell/styles/${f}`;
 
 test('CSS: the SDK\'s sheets and the kit\'s together, base.css first, then themes, then the rest by name; "</style" refused', () => {
   const root = tmpDir();
@@ -129,7 +129,7 @@ test('CSS: a kit sheet named like an SDK sheet is an error naming both', () => {
   const dir = path.join(root, 'kitstyles');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'about.css'), 'a{}');
-  assert.throws(() => collectCss(root, { ...kit, shell: { ...kit.shell, styleDirs: ['kitstyles'] } }), /stylesheet about\.css exists twice \(@codercowboy\/console-kit\/src\/shell\/styles\/about\.css and kitstyles\/about\.css\)/);
+  assert.throws(() => collectCss(root, { ...kit, shell: { ...kit.shell, styleDirs: ['kitstyles'] } }), /stylesheet about\.css exists twice \(@jbaker-code\/itch-io-console-kit\/src\/shell\/styles\/about\.css and kitstyles\/about\.css\)/);
 });
 
 test('CSS url(): a relative path into the SDK\'s or the kit\'s src/assets/ is inlined as a data: URL; anything else is refused', () => {
@@ -148,7 +148,7 @@ test('CSS url(): a relative path into the SDK\'s or the kit\'s src/assets/ is in
     ['a { background: url(https://x.example/a.png); }', /is not allowed/],
     ['a { background: url(//x.example/a.png); }', /is not allowed/],
     ['a { background: url(/a.png); }', /is not allowed/],
-    ['a { background: url(../../../secret.ttf); }', /points outside @codercowboy\/console-kit\/src\/assets\/ or src\/assets\//],
+    ['a { background: url(../../../secret.ttf); }', /points outside @jbaker-code\/itch-io-console-kit\/src\/assets\/ or src\/assets\//],
     ['a { background: url(../src/assets/fonts/missing.ttf); }', /no such file/],
     ['a { background: url(../src/assets/fonts/f.exe); }', /file type the build does not inline/],
   ]) {

@@ -40,6 +40,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { resolveGameFolder, listGameFolder, GameFolderError } from './game-folder.mjs';
 import { configFor, CONFIG_FILE } from './config.mjs';
 import { importFromKit } from '../kit/kit-require.mjs';
@@ -218,7 +219,7 @@ const checks = Object.freeze([
     describe: 'the game folder is found (--game, game/ or example/)',
     run(ctx) {
       if (ctx.gameError || !ctx.game) return fail(ctx.gameError?.message ?? 'no game folder found');
-      const how = { flag: 'from --game', game: 'game/ has a ROM', example: 'game/ has no ROM, using the example' }[ctx.game.source] ?? ctx.game.source;
+      const how = { flag: 'from --game', game: ctx.listing?.rom ? 'game/ has a ROM' : 'game/', example: 'game/ has no ROM, using the example' }[ctx.game.source] ?? ctx.game.source;
       return ok(`${ctx.game.dir} (${how})`);
     },
   },
@@ -228,7 +229,10 @@ const checks = Object.freeze([
     run(ctx) {
       if (!ctx.game) return skip('no game folder');
       const l = ctx.listing;
-      if (!l) return fail(ctx.listingError?.message ?? 'the folder could not be listed');
+      if (!l) {
+        const hint = ctx.game.source === 'game' ? ['put a ROM in game/, or pass --game <dir>'] : undefined;
+        return fail(ctx.listingError?.message ?? 'the folder could not be listed', hint);
+      }
       const picked = ['rom', 'config', 'privacy', 'about', 'icon', 'itchListing'].filter((r) => l[r]).length;
       return ok(`${plural(picked, 'file')} picked up, ${plural(l.passThrough.length, 'file')} ride along, ${plural(l.ignored.length, 'file')} ignored`);
     },
@@ -241,7 +245,11 @@ const checks = Object.freeze([
     run(ctx) {
       if (!ctx.game) return skip('no game folder');
       const bad = listingProblems(ctx, ['no-rom', 'two-roms', 'rom-missing']);
-      if (bad.length) return fail(bad[0].message, bad.length > 1 ? problemLines(bad.slice(1)) : undefined);
+      if (bad.length) {
+        const extra = problemLines(bad.slice(1));
+        if (bad[0].code === 'no-rom') extra.push('put a ROM in game/, or pass --game <dir>');
+        return fail(bad[0].message, extra.length ? extra : undefined);
+      }
       if (!ctx.listing?.rom) return skip('the folder was not listed');
       return ok(ctx.listing.rom);
     },
@@ -622,20 +630,46 @@ function readPackage(root) {
   try { return JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')); } catch { return {}; }
 }
 
-function missingDevDeps(root, pkg) {
+function canResolveFrom(roots, name) {
+  for (const dir of roots) {
+    if (!dir) continue;
+    if (fs.existsSync(path.join(dir, 'node_modules', name, 'package.json'))) return true;
+    const req = createRequire(path.join(dir, 'package.json'));
+    try { req.resolve(`${name}/package.json`); return true; } catch { /* package.json may not be exported */ }
+    try { req.resolve(name); return true; } catch { /* not resolvable from this root */ }
+  }
+  return false;
+}
+
+function missingDevDeps(root, pkg, projectRoot = root) {
+  const external = path.resolve(projectRoot) !== path.resolve(root);
+  const searchRoots = external ? [projectRoot, root] : [root];
+  const wanted = [];
+  for (const [name, spec] of Object.entries(pkg.dependencies ?? {})) wanted.push([name, spec]);
+  if (external) {
+    // In an external ROM repo, check required peerDependencies too, but never the kit's own devDependencies
+    for (const [name, spec] of Object.entries(pkg.peerDependencies ?? {})) {
+      if (!pkg.peerDependenciesMeta?.[name]?.optional) wanted.push([name, spec]);
+    }
+  } else {
+    for (const [name, spec] of Object.entries(pkg.devDependencies ?? {})) wanted.push([name, spec]);
+  }
+  const seen = new Set();
   const missing = [];
   // `file:` dependencies are the author's own tooling links, not something a build needs
-  for (const [name, spec] of Object.entries(pkg.devDependencies ?? {})) {
+  for (const [name, spec] of wanted) {
+    if (seen.has(name)) continue;
+    seen.add(name);
     if (String(spec).startsWith('file:')) continue;
-    if (!fs.existsSync(path.join(root, 'node_modules', name, 'package.json'))) missing.push(name);
+    if (!canResolveFrom(searchRoots, name)) missing.push(name);
   }
   return missing;
 }
 
 // where Playwright keeps the Chromium for the @playwright/test this project pins; null when Playwright itself is missing
-async function findChromium(root, kit) {
+async function findChromium(root, kit, { projectRoot = root } = {}) {
   try {
-    const { chromium } = await importFromKit({ ...kit, root }, '@playwright/test');
+    const { chromium } = await importFromKit({ ...kit, root }, '@playwright/test', { projectRoot });
     const exe = chromium.executablePath();
     return { chromiumPath: exe || null, chromiumFound: Boolean(exe) && fs.existsSync(exe) };
   } catch { return { chromiumPath: null, chromiumFound: false }; }
@@ -646,17 +680,17 @@ function readText(dir, file) {
   try { return { file, text: fs.readFileSync(path.join(dir, file), 'utf8') }; } catch { return null; }
 }
 
-async function gatherContext({ root, cwd = process.cwd(), game = null, node = process.versions.node, kit, createAdapter = kit.createAdapter, freeDisk = freeBytes, chromium = findChromium } = {}) {
+async function gatherContext({ root, projectRoot = root, cwd = process.cwd(), game = null, node = process.versions.node, kit, createAdapter = kit.createAdapter, freeDisk = freeBytes, chromium = findChromium } = {}) {
   const pkg = readPackage(root);
   // build scratch goes to os.tmpdir(), so that is the disk that has to have room (the project folder may be a share)
   let scratchDir = os.tmpdir();   // source-audit: allow (measures the free disk where scratch goes; nothing is written here)
   try { scratchDir = fs.realpathSync(scratchDir); } catch { /* keep the unresolved path */ }
   const ctx = {
-    cwd, root, node,
+    cwd, root, projectRoot, node,
     nodeFloor: String(pkg.engines?.node ?? '>=20.11').replace(/^[^\d]*/, ''),
     freeDiskBytes: freeDisk(scratchDir), freeDiskDir: scratchDir,
-    depsMissing: missingDevDeps(root, pkg),
-    ...(await chromium(root, kit)),
+    depsMissing: missingDevDeps(root, pkg, projectRoot),
+    ...(await chromium(root, kit, { projectRoot })),
     game: null, gameError: null, listing: null, listingError: null,
     config: null, configError: null, configRaw: null,
     romFile: null, romBytes: null, header: null, romError: null,
@@ -666,7 +700,7 @@ async function gatherContext({ root, cwd = process.cwd(), game = null, node = pr
     createAdapter,
   };
   try {
-    ctx.game = resolveGameFolder({ cwd, root, game, kit });
+    ctx.game = resolveGameFolder({ cwd, root, projectRoot, game, kit });
   } catch (err) {
     if (!(err instanceof GameFolderError)) throw err;
     ctx.gameError = err;
@@ -720,8 +754,8 @@ async function gatherContext({ root, cwd = process.cwd(), game = null, node = pr
   return ctx;
 }
 
-async function doctorReport({ root, cwd = process.cwd(), game = null, json = false, only = null, node, createAdapter, freeDisk, chromium, kit } = {}) {
-  const ctx = await gatherContext({ root, cwd, game, kit, ...(node ? { node } : {}), ...(createAdapter ? { createAdapter } : {}), ...(freeDisk ? { freeDisk } : {}), ...(chromium ? { chromium } : {}) });
+async function doctorReport({ root, projectRoot = root, cwd = process.cwd(), game = null, json = false, only = null, node, createAdapter, freeDisk, chromium, kit } = {}) {
+  const ctx = await gatherContext({ root, projectRoot, cwd, game, kit, ...(node ? { node } : {}), ...(createAdapter ? { createAdapter } : {}), ...(freeDisk ? { freeDisk } : {}), ...(chromium ? { chromium } : {}) });
   const outcome = runDoctor(ctx, { only });
   const text = json ? `${JSON.stringify(doctorJson(ctx, outcome), null, 2)}\n` : renderDoctor(ctx, outcome);
   return { code: outcome.errors.length ? 1 : 0, text, outcome, ctx };

@@ -28,7 +28,7 @@ import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
 import { copyFixtureKit } from '../lib/fixture-kit.mjs';
 import { scratchRoot } from '../../build/scratch-root.mjs';
 
-// the fixture kit, copied (a few KB, node_modules/@codercowboy/console-kit linked to this repo): the CLI runs in it and
+// the fixture kit, copied (a few KB, node_modules/@jbaker-code/itch-io-console-kit linked to this repo): the CLI runs in it and
 // the single file it builds goes to its dist/, never into the repo
 const copy = await copyFixtureKit();
 const kit = copy.kit;
@@ -542,8 +542,8 @@ test('electron test: --game <dir> becomes CONSOLE_KIT_GAME (made absolute) and i
 
 test('the electron suite takes its game from CONSOLE_KIT_GAME, else the folder the build picks (game/ with a ROM, else example/)', () => {
   const spec = fs.readFileSync(path.join(SDK_ROOT, 'src/tests/electron/electron.spec.mjs'), 'utf8');
-  assert.match(spec, /resolveGameFolder\(\{ cwd: ROOT, root: ROOT, kit, game: process\.env\.CONSOLE_KIT_GAME \|\| null \}\)/);
-  assert.doesNotMatch(spec, /path\.join\(ROOT, 'example'\)/, 'the suite no longer hard-codes example/');
+  assert.match(spec, /resolveGameFolder\(\{ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process\.env\.CONSOLE_KIT_GAME \|\| null \}\)/);
+  assert.doesNotMatch(spec, /path\.join\((?:ROOT|KIT_ROOT|PROJECT_ROOT), 'example'\)/, 'the suite no longer hard-codes example/');
 });
 
 test('the desktop app sets no Content-Security-Policy, so a WebAssembly core (binjgb) can compile; if one is ever added it must allow wasm-unsafe-eval', () => {

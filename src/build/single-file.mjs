@@ -160,26 +160,27 @@ function sdkPackages() {
   return { [SDK_NAME]: { dir: SDK_ROOT, exports: JSON.parse(fs.readFileSync(path.join(SDK_ROOT, 'package.json'), 'utf8')).exports } };
 }
 
-function pageData({ root, gameDir, kit }) {
+function pageData({ root, projectRoot = root, gameDir, kit }) {
   const absRoot = path.resolve(root);
-  const absGame = path.resolve(absRoot, gameDir);
+  const absProject = path.resolve(projectRoot);
+  const absGame = path.resolve(absProject, gameDir);
   const listing = listGameFolder(absGame, { kit });
   const { config, harnessVersion } = configFor(kit).loadConfig(absGame, { harnessRoot: absRoot });
   const romBytes = fs.readFileSync(path.join(absGame, listing.rom));
   const texts = collectTexts({ root: absRoot, gameDir: absGame, listing, config, kit });
   const { desktop, ...shellConfig } = config;   // the desktop app's identity is the Electron shell's business, not the page's
-  return { config: { ...shellConfig, harness: { version: harnessVersion, name: kit.kitName, repoUrl: kit.repoUrl } }, romBytes, texts, listing, harnessVersion, absGame, absRoot };
+  return { config: { ...shellConfig, harness: { version: harnessVersion, name: kit.kitName, repoUrl: kit.repoUrl } }, romBytes, texts, listing, harnessVersion, absGame, absRoot, absProject };
 }
 
-function buildSingleFile({ root, gameDir, kit }) {
-  const { config, romBytes, texts, listing, harnessVersion, absGame, absRoot } = pageData({ root, gameDir, kit });
+function buildSingleFile({ root, projectRoot = root, gameDir, kit }) {
+  const { config, romBytes, texts, listing, harnessVersion, absGame, absRoot, absProject } = pageData({ root, projectRoot, gameDir, kit });
   const { code, modules } = foldModules({
     entry: path.join(absRoot, kit.shell.entry),
     roots: [path.join(absRoot, 'src'), SDK_SRC],
     packages: sdkPackages(),
     root: absRoot,
   });
-  const gameRel = toPosix(path.relative(absRoot, absGame)) || '.';
+  const gameRel = toPosix(path.relative(absProject, absGame)) || '.';
   const banner = bannerFor({ gameRel, slug: config.slug, version: config.version, harnessVersion });
   const template = fs.readFileSync(SHELL_TEMPLATE, 'utf8');
   const html = expandTemplate({

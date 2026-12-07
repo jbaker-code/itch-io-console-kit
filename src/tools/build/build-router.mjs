@@ -53,7 +53,7 @@ import { routerKit } from '../lib/router-kit.mjs';
 
 const SUITE = "build";
 const DEFAULT_VERB = null;
-const { kit, command, root: ROOT, spawnCli } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli } = await routerKit();
 const { loadConfig } = configFor(kit);
 
 // build all: the doctor first (its report is printed in full, errors stop here with exit 1), then every stage in
@@ -62,14 +62,14 @@ async function buildAll(args) {
   const { opts, error } = parseOpts(args, ['game', 'os']);
   if (error) { process.stderr.write(`${command} ${SUITE} all: ${error}\nusage:\n${ALL_USAGE}\n`); return 2; }
   if (opts.os && !['mac', 'win', 'all'].includes(opts.os)) { process.stderr.write(`${command} ${SUITE} all: --os is mac, win or all, not ${opts.os}\n`); return 2; }
-  const report = await doctorReport({ kit, root: ROOT, cwd: process.cwd(), game: opts.game ?? null });
+  const report = await doctorReport({ kit, root: KIT_ROOT, projectRoot: PROJECT_ROOT, cwd: process.cwd(), game: opts.game ?? null });
   process.stdout.write(report.text);
   if (report.code !== 0) {
     process.stderr.write(`${command} ${SUITE} all: the doctor found errors, nothing was built\n`);
     return report.code;
   }
   const { code } = runBuildAll({
-    root: ROOT, command, game: opts.game ?? null, os: opts.os ?? hostOs(), hasListing: gameHasListing(opts.game ?? null), doctorText: report.text,
+    root: PROJECT_ROOT, command, game: opts.game ?? null, os: opts.os ?? hostOs(), hasListing: gameHasListing(opts.game ?? null), doctorText: report.text,
     freeBytes: () => pkgFree(os.tmpdir()),   // source-audit: allow (the free disk where scratch goes)
     spawn: (step, fd) => spawnCli(step.args, { stdio: ['ignore', fd, fd], cwd: process.cwd() }),
     out: (s) => process.stdout.write(`${s}\n`), err: (s) => process.stderr.write(`${command} ${SUITE} all: ${s}\n`),
@@ -79,7 +79,7 @@ async function buildAll(args) {
 
 // A game folder without itch-listing.md is only a doctor warning, so the build goes on without the itch page text.
 function gameHasListing(game) {
-  const { dir } = resolveGameFolder({ cwd: process.cwd(), game, root: ROOT, kit });
+  const { dir } = resolveGameFolder({ cwd: process.cwd(), game, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
   return listGameFolder(dir, { kit }).itchListing != null;
 }
 
@@ -97,10 +97,10 @@ function parseOpts(args, allowed) {
   return { opts };
 }
 
-const inProject = (p) => { const r = path.relative(ROOT, p); return !r.startsWith('..') && !path.isAbsolute(r); };
+const inProject = (p) => { const r = path.relative(PROJECT_ROOT, p); return !r.startsWith('..') && !path.isAbsolute(r); };
 
 // an older output moves aside through the one shared mover (never deleted): tmp/safe-to-delete/<bucket>/ or beside it
-const moveAside = (file, bucket = 'single-file') => moveAsideTo(file, bucket, { root: ROOT });
+const moveAside = (file, bucket = 'single-file') => moveAsideTo(file, bucket, { root: PROJECT_ROOT });
 
 const pkgFree = (dir) => { const st = fs.statfsSync(dir); return st.bavail * st.bsize; };
 
@@ -112,7 +112,7 @@ const SINGLE_USAGE = `  ${command} build single [--game <dir>] [--out <dir>]   #
 async function buildSingle(args) {
   const { opts, error } = parseOpts(args, ['game', 'out']);
   if (error) { process.stderr.write(`${command} ${SUITE} single: ${error}\nusage:\n${SINGLE_USAGE}\n`); return 2; }
-  const report = await doctorReport({ kit, root: ROOT, cwd: process.cwd(), game: opts.game ?? null });
+  const report = await doctorReport({ kit, root: KIT_ROOT, projectRoot: PROJECT_ROOT, cwd: process.cwd(), game: opts.game ?? null });
   if (report.code !== 0) {
     process.stdout.write(report.text);
     process.stderr.write(`${command} ${SUITE} single: the doctor found errors, nothing was built\n`);
@@ -122,14 +122,14 @@ async function buildSingle(args) {
   process.stdout.write(`doctor: no errors${warnings ? `, ${warnings} warning${warnings === 1 ? '' : 's'} (${command} doctor shows them)` : ''}\n`);
   let built;
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: ROOT, kit });
-    built = buildSingleFile({ root: ROOT, gameDir: dir, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
+    built = buildSingleFile({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit });
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} single: ${err.message}\n`);
     return 1;
   }
-  const outFile = opts.out ? path.resolve(process.cwd(), opts.out, path.basename(built.outFile)) : path.join(ROOT, built.outFile);
-  const shown = inProject(outFile) ? path.relative(ROOT, outFile) : outFile;
+  const outFile = opts.out ? path.resolve(process.cwd(), opts.out, path.basename(built.outFile)) : path.join(PROJECT_ROOT, built.outFile);
+  const shown = inProject(outFile) ? path.relative(PROJECT_ROOT, outFile) : outFile;
   const bytes = Buffer.from(built.html, 'utf8');
   if (fs.existsSync(outFile) && fs.readFileSync(outFile).equals(bytes)) {
     process.stdout.write(`unchanged ${shown} (${bytes.length} bytes, ${built.modules.length} modules)\n`);
@@ -139,7 +139,7 @@ async function buildSingle(args) {
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, bytes);
   process.stdout.write(`wrote ${shown} (${bytes.length} bytes, ${built.modules.length} modules, ROM ${built.romFile})\n`);
-  if (aside) process.stdout.write(`the previous file moved to ${inProject(aside) ? path.relative(ROOT, aside) : aside}\n`);
+  if (aside) process.stdout.write(`the previous file moved to ${inProject(aside) ? path.relative(PROJECT_ROOT, aside) : aside}\n`);
   return 0;
 }
 
@@ -149,9 +149,9 @@ const CHECK_USAGE = `  ${command} build check [--dist <dir>]   # rebuild each di
 function buildCheck(args) {
   const { opts, error } = parseOpts(args, ['dist']);
   if (error) { process.stderr.write(`${command} ${SUITE} check: ${error}\nusage:\n${CHECK_USAGE}\n`); return 2; }
-  const distDir = opts.dist ? path.resolve(process.cwd(), opts.dist) : path.join(ROOT, 'dist/single-file');
-  const results = checkSingleFiles({ root: ROOT, distDir, kit });
-  const shownDir = inProject(distDir) ? path.relative(ROOT, distDir) : distDir;
+  const distDir = opts.dist ? path.resolve(process.cwd(), opts.dist) : path.join(PROJECT_ROOT, 'dist/single-file');
+  const results = checkSingleFiles({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, distDir, kit });
+  const shownDir = inProject(distDir) ? path.relative(PROJECT_ROOT, distDir) : distDir;
   if (results.length === 0) {
     // the committed file is the artifact (L7): a missing or emptied folder is a failure, not "nothing to do"
     process.stderr.write(`build check: no single file in ${shownDir}${fs.existsSync(distDir) ? '' : ' (the folder does not exist)'}; build one with ${command} build single\n`);
@@ -176,17 +176,17 @@ async function buildIcon(args) {
   if (error) { process.stderr.write(`${command} ${SUITE} icon: ${error}\nusage:\n${ICON_USAGE}\n`); return 2; }
   let plan;
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: ROOT, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
     const listing = listGameFolder(dir, { kit });
-    const { config } = loadConfig(dir, { harnessRoot: ROOT });
-    plan = { ...planIcons({ root: ROOT, gameDir: dir, kit, listing, config }), dir };
+    const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT });
+    plan = { ...planIcons({ root: KIT_ROOT, gameDir: dir, kit, listing, config }), dir };
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} icon: ${err.message}\n`);
     return 1;
   }
   let chromium;
   try {
-    ({ chromium } = await importFromKit(kit, '@playwright/test'));
+    ({ chromium } = await importFromKit(kit, '@playwright/test', { projectRoot: PROJECT_ROOT }));
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} icon: needs the @playwright/test dev dependency (npm install): ${err.message}\n`);
     return 1;
@@ -198,16 +198,16 @@ async function buildIcon(args) {
     process.stderr.write(`${command} ${SUITE} icon: the render failed: ${err.message}\n`);
     return 1;
   }
-  process.stdout.write(`icon source: ${path.relative(ROOT, plan.source.file)} (${plan.source.kind === 'fallback' ? "the kit's fallback, the game has no icon" : plan.source.kind})\n`);
+  process.stdout.write(`icon source: ${inProject(plan.source.file) ? path.relative(PROJECT_ROOT, plan.source.file) : path.relative(KIT_ROOT, plan.source.file)} (${plan.source.kind === 'fallback' ? "the kit's fallback, the game has no icon" : plan.source.kind})\n`);
   for (const r of rendered) {
-    const out = path.join(ROOT, r.file);
+    const out = path.join(PROJECT_ROOT, r.file);
     if (fs.existsSync(out) && fs.readFileSync(out).equals(r.bytes)) {
       process.stdout.write(`unchanged ${r.file} (${r.size} x ${r.size}, ${r.bytes.length} bytes)\n`);
       continue;
     }
     if (fs.existsSync(out)) {
       const aside = moveAside(out, 'icon');
-      process.stdout.write(`the previous ${r.file} moved to ${inProject(aside) ? path.relative(ROOT, aside) : aside}\n`);
+      process.stdout.write(`the previous ${r.file} moved to ${inProject(aside) ? path.relative(PROJECT_ROOT, aside) : aside}\n`);
     }
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, r.bytes);

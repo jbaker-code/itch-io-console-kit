@@ -42,13 +42,13 @@ const LIMITS = Object.freeze({ files: 1000, totalBytes: 500 * 1024 * 1024, fileB
 // every staged file gets this modification time, so a second run gives byte-identical zips (L5)
 const STAGE_TIME = new Date('2000-01-01T12:00:00Z');
 
-function planItchZip({ root, gameDir, kit, listing = listGameFolder(gameDir, { kit }), config: given = null, singleFile: givenSingle = null }) {
+function planItchZip({ root, projectRoot = root, gameDir, kit, listing = listGameFolder(gameDir, { kit }), config: given = null, singleFile: givenSingle = null }) {
   const { loadConfig } = configFor(kit);
   const { config, harnessVersion } = given ? { config: given, harnessVersion: loadConfig(gameDir, { harnessRoot: root }).harnessVersion } : loadConfig(gameDir, { harnessRoot: root });
   const names = namesFor(kit).outputNames(config);
-  const singleFile = givenSingle ?? path.join(root, names.singleFile);
+  const singleFile = givenSingle ?? path.join(projectRoot, names.singleFile);
   if (!fs.existsSync(singleFile)) throw new ItchZipError(`${givenSingle ?? names.singleFile} does not exist: build it first (${kit.command} build single)`);
-  const fresh = Buffer.from(buildSingleFile({ root, gameDir, kit }).html, 'utf8');
+  const fresh = Buffer.from(buildSingleFile({ root, projectRoot, gameDir, kit }).html, 'utf8');
   if (!fresh.equals(fs.readFileSync(singleFile))) throw new ItchZipError(`${givenSingle ?? names.singleFile} is out of date with the source: rebuild it first (${kit.command} build single)`);
   const notices = buildNotices({ root, gameDir, listing, config, harnessVersion, target: 'itch', kit });
   if (notices.collisions.length) throw new ItchZipError(`the game folder has file(s) the zip writes itself: ${notices.collisions.join(', ')}`);

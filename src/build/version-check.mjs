@@ -38,13 +38,13 @@ function namesOfAnyVersion(dir, template, vars, renderName) {
   return fs.readdirSync(dir).map((f) => ({ f, m: f.match(re) })).filter((x) => x.m).map((x) => ({ file: x.f, version: x.m[1] }));
 }
 
-const importAsar = (kit) => importAsarFromKit(kit);
+const importAsar = (kit, opts) => importAsarFromKit(kit, opts);
 
-async function asarVersion(zipFile, kit) {
+async function asarVersion(zipFile, kit, projectRoot = kit.root) {
   const asarEntry = listZip(zipFile).find((n) => /(^|\/)app\.asar$/.test(n));
   if (!asarEntry) return { error: 'no app.asar in the zip' };
-  const asar = await importAsar(kit);
-  const tmp = fs.mkdtempSync(path.join(scratchDir(kit.root, 'version-check'), 'run-'));
+  const asar = await importAsar(kit, { projectRoot });
+  const tmp = fs.mkdtempSync(path.join(scratchDir(projectRoot, 'version-check'), 'run-'));
   try {
     const file = path.join(tmp, 'app.asar');
     fs.writeFileSync(file, readFromZip(zipFile, asarEntry));
@@ -84,7 +84,7 @@ async function checkVersions({ root, config, kit }) {
     for (const { file, version: nameV } of namesOfAnyVersion(electronDir, config.names.desktopZip, tvars, renderName)) {
       const rel = `dist/electron/${file}`;
       if (nameV !== version) { add(rel, nameV, 'the zip name'); continue; }
-      const r = await asarVersion(path.join(electronDir, file), kit);
+      const r = await asarVersion(path.join(electronDir, file), kit, root);
       add(rel, r.version ?? null, r.error ? `app.asar: ${r.error}` : 'app.asar package.json');
     }
   }

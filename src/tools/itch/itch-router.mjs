@@ -50,7 +50,7 @@ import { LISTING_FILE } from '../../build/shell-texts.mjs';
 
 const SUITE = "itch";
 const DEFAULT_VERB = null;
-const { kit, command, root: ROOT, spawnCli } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli } = await routerKit();
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const OPTS = ['game', 'out', 'zip', 'only'];
@@ -69,11 +69,11 @@ function parseOpts(args, allowed) {
   return { opts };
 }
 
-const inProject = (p) => { const r = path.relative(ROOT, p); return !r.startsWith('..') && !path.isAbsolute(r); };
-const shown = (p) => (inProject(p) ? path.relative(ROOT, p) : p);
+const inProject = (p) => { const r = path.relative(PROJECT_ROOT, p); return !r.startsWith('..') && !path.isAbsolute(r); };
+const shown = (p) => (inProject(p) ? path.relative(PROJECT_ROOT, p) : p);
 
 // an older output moves aside through the one shared mover (never deleted): tmp/safe-to-delete/itch-io/ or beside it
-const moveAside = (file) => moveAsideTo(file, 'itch-io', { root: ROOT });
+const moveAside = (file) => moveAsideTo(file, 'itch-io', { root: PROJECT_ROOT });
 
 // writes bytes to file; identical content is left alone, a different older file moves aside first
 function writeOutput(file, bytes) {
@@ -94,10 +94,10 @@ function setup(verb, args, allowed) {
   const { opts, error } = parseOpts(args, allowed);
   if (error) { process.stderr.write(`${command} ${SUITE} ${verb}: ${error}\nusage:\n${VERBS[verb].usage}\n`); return { code: 2 }; }
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: ROOT, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
     const listing = listGameFolder(dir, { kit });
-    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: ROOT });
-    const outDir = opts.out ? path.resolve(process.cwd(), opts.out) : path.join(ROOT, path.dirname(outputNames(config).itchZip));
+    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: KIT_ROOT });
+    const outDir = opts.out ? path.resolve(process.cwd(), opts.out) : path.join(PROJECT_ROOT, path.dirname(outputNames(config).itchZip));
     return { opts, dir, listing, config, harnessVersion, outDir };
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} ${verb}: ${err.message}\n`);
@@ -110,8 +110,8 @@ function itchZip(args) {
   if (s.code) return s.code;
   try {
     const singleFile = s.opts.single ? path.resolve(process.cwd(), s.opts.single) : undefined;
-    const plan = planItchZip({ root: ROOT, gameDir: s.dir, kit, listing: s.listing, config: s.config, singleFile });
-    const r = writeItchZip({ root: ROOT, plan, outDir: s.outDir, moveAside });
+    const plan = planItchZip({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: s.dir, kit, listing: s.listing, config: s.config, singleFile });
+    const r = writeItchZip({ root: PROJECT_ROOT, plan, outDir: s.outDir, moveAside });
     process.stdout.write(`${r.unchanged ? 'unchanged' : 'zip ->'} ${shown(r.zipFile)} ${r.bytes} bytes (${r.names.length} files, system zip -X -j)\n`);
     for (const n of r.names) process.stdout.write(`  ${n}\n`);
     if (r.aside) process.stdout.write(`the previous zip moved to ${shown(r.aside)}\n`);
@@ -128,22 +128,22 @@ async function itchImages(args) {
   if (s.code) return s.code;
   let chromium;
   try {
-    ({ chromium } = await importFromKit(kit, '@playwright/test'));
+    ({ chromium } = await importFromKit(kit, '@playwright/test', { projectRoot: PROJECT_ROOT }));
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} images: needs the @playwright/test dev dependency (npm install): ${err.message}\n`);
     return 1;
   }
   const names = outputNames(s.config);
-  let faviconFile = path.join(ROOT, iconNames(s.config).favicon.file);
-  const singleFile = s.opts.single ? path.resolve(process.cwd(), s.opts.single) : path.join(ROOT, names.singleFile);
-  const scratch = fs.mkdtempSync(path.join(scratchDir(ROOT, 'itch-images'), 'run-'));
+  let faviconFile = path.join(PROJECT_ROOT, iconNames(s.config).favicon.file);
+  const singleFile = s.opts.single ? path.resolve(process.cwd(), s.opts.single) : path.join(PROJECT_ROOT, names.singleFile);
+  const scratch = fs.mkdtempSync(path.join(scratchDir(PROJECT_ROOT, 'itch-images'), 'run-'));
   try {
     if (!fs.existsSync(faviconFile) && s.opts.out) {
       // --out keeps every write out of dist/: the favicon is drawn into the scratch folder, `build icon` (which
       // would rewrite the shared dist/electron/build/icon.png for this game) is not run
       process.stdout.write(`${shown(faviconFile)} is missing: drawing the favicon into a scratch folder, dist/ is not touched (--out)\n`);
       const { planIcons, renderAll } = await import('../../build/icon.mjs');
-      const plan = planIcons({ root: ROOT, gameDir: s.dir, kit, listing: s.listing, config: s.config });
+      const plan = planIcons({ root: KIT_ROOT, gameDir: s.dir, kit, listing: s.listing, config: s.config });
       const drawn = await renderAll({ plan: { ...plan, outputs: plan.outputs.filter((o) => o.key === 'favicon') }, chromium });
       faviconFile = path.join(scratch, 'favicon-source.png');
       fs.writeFileSync(faviconFile, drawn[0].bytes);
@@ -152,7 +152,7 @@ async function itchImages(args) {
       const r = spawnCli(['build', 'icon', '--game', s.dir], { stdio: 'inherit' });
       if (r.status !== 0) return 1;
     }
-    const { images, problems } = await renderImages({ root: ROOT, config: s.config, kit, chromium, singleFile, faviconFile });
+    const { images, problems } = await renderImages({ root: KIT_ROOT, config: s.config, kit, chromium, singleFile, faviconFile });
     // every image is rendered into the scratch folder first; <out> is only touched when every page was clean
     for (const img of images) fs.writeFileSync(path.join(scratch, img.name), img.bytes);
     if (problems.length) {
@@ -177,7 +177,7 @@ function itchListing(args) {
   if (s.code) return s.code;
   if (s.opts.init) {
     try {
-      const { file } = initListing({ root: ROOT, gameDir: s.dir, config: s.config, kit });
+      const { file } = initListing({ root: PROJECT_ROOT, gameDir: s.dir, config: s.config, kit });
       process.stdout.write(`wrote ${shown(file)}: fill in every <placeholder> left in it (${command} doctor lists them)\n`);
       return 0;
     } catch (err) {
@@ -213,8 +213,8 @@ async function itchVerify(args) {
     if (only.some((n) => !Number.isInteger(n) || n < 1 || n > 5)) { process.stderr.write(`${command} ${SUITE} verify: --only takes numbers 1 to 5\n`); return 2; }
   }
   const zip = s.opts.zip ? path.resolve(process.cwd(), s.opts.zip) : path.join(s.outDir, path.basename(outputNames(s.config).itchZip));
-  const { chromium } = await importFromKit(kit, '@playwright/test');
-  const results = await runVerify({ root: ROOT, gameDir: s.dir, kit, listing: s.listing, config: s.config, zip, imagesDir: s.outDir, only, chromium });
+  const { chromium } = await importFromKit(kit, '@playwright/test', { projectRoot: PROJECT_ROOT });
+  const results = await runVerify({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: s.dir, kit, listing: s.listing, config: s.config, zip, imagesDir: s.outDir, only, chromium });
   process.stdout.write(formatVerify(results));
   return results.every((r) => r.ok) ? 0 : 1;
 }

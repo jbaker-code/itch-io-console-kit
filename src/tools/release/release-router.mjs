@@ -28,7 +28,7 @@ import { planSnapshot, writeSnapshot, ReleaseError } from '../../build/release.m
 
 const SUITE = "release";
 const DEFAULT_VERB = null;
-const { kit, command, root: ROOT } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT } = await routerKit();
 const { loadConfig } = configFor(kit);
 const SNAPSHOT_USAGE = `  ${command} release snapshot [--game <dir>] [--root <dir>]   # copy dist/ into releases/<version>/ with a MANIFEST.txt; refuses to overwrite`;
 
@@ -42,9 +42,9 @@ async function snapshot(args) {
     opts[m[1]] = v;
   }
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: ROOT, kit });
-    const { config } = loadConfig(dir, { harnessRoot: ROOT });
-    const root = opts.root ? path.resolve(process.cwd(), opts.root) : ROOT;
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
+    const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT });
+    const root = opts.root ? path.resolve(process.cwd(), opts.root) : PROJECT_ROOT;
     const plan = planSnapshot({ root, config, kit, hasListing: listGameFolder(dir, { kit }).itchListing != null });
     if (fs.existsSync(plan.dir)) throw new ReleaseError(`${path.relative(root, plan.dir)} already exists: a release is never overwritten (bump the version in build-config.json, or move that folder aside)`);
     const versions = await checkVersions({ root, config, kit });

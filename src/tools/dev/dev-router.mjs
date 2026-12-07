@@ -39,7 +39,7 @@ import { routerKit } from '../lib/router-kit.mjs';
 
 const SUITE = "dev";
 const DEFAULT_VERB = null;
-const { kit, command, root: ROOT } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT } = await routerKit();
 const SHOT_SIZE = { width: 960, height: 720 };
 const SHOT_NAMES = ['01-start.png', '02-game.png', '03-overlay.png', '04-about.png'];
 
@@ -63,7 +63,7 @@ function usageError(verb, message) {
 
 function gameFolder(verb, game) {
   try {
-    return resolveGameFolder({ cwd: process.cwd(), game: game ?? null, root: ROOT, kit }).dir;
+    return resolveGameFolder({ cwd: process.cwd(), game: game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit }).dir;
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} ${verb}: ${err.message}\n`);
     return null;
@@ -79,12 +79,12 @@ async function serve(args) {
   if (!dir) return 1;
   let server;
   try {
-    server = await createDevServer({ root: ROOT, gameDir: dir, kit, port });
+    server = await createDevServer({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit, port });
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} serve: could not listen on port ${port}: ${err.message}\n`);
     return 1;
   }
-  console.log(`${command} dev serve: ${server.url}  (game folder ${path.relative(ROOT, dir) || '.'}, Ctrl-C stops)`);
+  console.log(`${command} dev serve: ${server.url}  (game folder ${path.relative(PROJECT_ROOT, dir) || '.'}, Ctrl-C stops)`);
   return new Promise((resolve) => {
     const stop = () => { server.close().then(() => resolve(0)); };
     process.once('SIGINT', stop);
@@ -101,22 +101,22 @@ async function shots(args) {
   if (error) return usageError('shots', error);
   const dir = gameFolder('shots', opts.game);
   if (!dir) return 1;
-  const out = path.resolve(process.cwd(), opts.out ?? path.join(ROOT, 'tmp', 'shots'));
+  const out = path.resolve(process.cwd(), opts.out ?? path.join(PROJECT_ROOT, 'tmp', 'shots'));
   let built;
   try {
-    built = buildSingleFile({ root: ROOT, gameDir: dir, kit });
+    built = buildSingleFile({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit });
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} shots: the build failed: ${err.message}\n`);
     return 1;
   }
   let chromium;
   try {
-    ({ chromium } = await importFromKit(kit, '@playwright/test'));
+    ({ chromium } = await importFromKit(kit, '@playwright/test', { projectRoot: PROJECT_ROOT }));
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} shots: needs the @playwright/test dev dependency (npm install): ${err.message}\n`);
     return 1;
   }
-  const tmpBase = scratchDir(ROOT, 'dev-shots');
+  const tmpBase = scratchDir(PROJECT_ROOT, 'dev-shots');
   const scratch = fs.mkdtempSync(path.join(tmpBase, 'run-'));
   const page = path.join(scratch, `${built.slug}.html`);
   fs.writeFileSync(page, built.html);
@@ -127,7 +127,7 @@ async function shots(args) {
     const old = fs.readdirSync(out).filter((f) => f.endsWith('.png'));
     if (old.length) {
       const at = stamp();
-      for (const f of old) moveAsideTo(path.join(out, f), `shots/${at}`, { root: ROOT, stamp: at });
+      for (const f of old) moveAsideTo(path.join(out, f), `shots/${at}`, { root: PROJECT_ROOT, stamp: at });
     }
     const config = JSON.parse(built.html.match(/<script type="application\/json" id="console-kit-config">(.*?)<\/script>/s)[1]);
     browser = await chromium.launch();

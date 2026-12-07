@@ -19,7 +19,7 @@
  *                           imports the kit's entry module, so it boots the same way served or inlined
  *   /styles/<file>          a stylesheet of the SDK (src/shell/styles/) or of the kit (kit.shell.styleDirs)
  *   /kit/<path>             <kit root>/src/<path> (the kit's entry module and its imports, e.g. /kit/shell/entry.mjs)
- *   /sdk/<path>             <SDK root>/src/<path>: where the kit's `@codercowboy/console-kit/...` imports are sent. The
+ *   /sdk/<path>             <SDK root>/src/<path>: where the kit's `@jbaker-code/itch-io-console-kit/...` imports are sent. The
  *                           server rewrites those specifiers in the kit's .mjs files on the fly (the same exports map
  *                           resolution the inliner uses) and nothing else
  *   /<path>                 the SDK's src/shell/<path> if that file exists, else its src/<path> (that is what makes the
@@ -29,7 +29,7 @@
  *
  * renderDevPage({ root, title, kit }) → string   the page above (exported for the tests).
  * resolveRequest({ root, urlPath, kit }) → { file, rewrite } | null   (exported for the tests)
- * rewriteSdkImports(source) → string   the `@codercowboy/console-kit/…` → `/sdk/…` rewrite (exported for the tests).
+ * rewriteSdkImports(source) → string   the `@jbaker-code/itch-io-console-kit/…` → `/sdk/…` rewrite (exported for the tests).
  */
 
 import fs from 'node:fs';
@@ -123,7 +123,7 @@ function renderDevPage({ root, title, kit }) {
 
 const sdkExports = () => JSON.parse(fs.readFileSync(path.join(SDK_ROOT, 'package.json'), 'utf8')).exports;
 
-// `from '@codercowboy/console-kit/shell/boot.mjs'` (and `import '…'`) → `from '/sdk/shell/boot.mjs'`, through the same exports
+// `from '@jbaker-code/itch-io-console-kit/shell/boot.mjs'` (and `import '…'`) → `from '/sdk/shell/boot.mjs'`, through the same exports
 // map the inliner reads. Only that package; only the quoted specifier of an import or export statement.
 function rewriteSdkImports(source) {
   const exportsMap = sdkExports();
@@ -173,22 +173,23 @@ function send(res, status, type, body, head) {
   res.end(head ? undefined : body);
 }
 
-function createDevServer({ root, gameDir, kit, port = 0, host = '127.0.0.1' }) {
+function createDevServer({ root, projectRoot = root, gameDir, kit, port = 0, host = '127.0.0.1' }) {
   const absRoot = path.resolve(root);
+  const absProject = path.resolve(projectRoot);
   const server = http.createServer((req, res) => {
     const head = req.method === 'HEAD';
     if (req.method !== 'GET' && !head) { send(res, 405, 'text/plain; charset=utf-8', 'GET or HEAD only\n', head); return; }
     const urlPath = new URL(req.url, 'http://localhost').pathname;
     try {
       if (urlPath === '/' || urlPath === '/index.html') {
-        const { config } = pageData({ root: absRoot, gameDir, kit });
+        const { config } = pageData({ root: absRoot, projectRoot: absProject, gameDir, kit });
         send(res, 200, TYPES['.html'], renderDevPage({ root: absRoot, title: config.title, kit }), head);
       } else if (urlPath === '/config.json') {
-        send(res, 200, TYPES['.json'], JSON.stringify(pageData({ root: absRoot, gameDir, kit }).config), head);
+        send(res, 200, TYPES['.json'], JSON.stringify(pageData({ root: absRoot, projectRoot: absProject, gameDir, kit }).config), head);
       } else if (urlPath === '/texts.json') {
-        send(res, 200, TYPES['.json'], JSON.stringify(pageData({ root: absRoot, gameDir, kit }).texts), head);
+        send(res, 200, TYPES['.json'], JSON.stringify(pageData({ root: absRoot, projectRoot: absProject, gameDir, kit }).texts), head);
       } else if (urlPath === '/rom') {
-        send(res, 200, 'application/octet-stream', pageData({ root: absRoot, gameDir, kit }).romBytes, head);
+        send(res, 200, 'application/octet-stream', pageData({ root: absRoot, projectRoot: absProject, gameDir, kit }).romBytes, head);
       } else if (urlPath === '/__console-kit/assets.json') {
         send(res, 200, TYPES['.json'], JSON.stringify(kit.shell.assets.map((a) => ({ name: a.name, kind: a.kind }))), head);
       } else if (urlPath.startsWith('/__console-kit/asset/')) {

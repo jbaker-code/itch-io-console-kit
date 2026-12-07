@@ -13,6 +13,6 @@ import path from 'node:path';
 export { SDK_ROOT, SDK_NAME, sdkPath, sdkVersion };
 
 const SDK_ROOT = path.resolve(import.meta.dirname, '../..');
-const SDK_NAME = '@codercowboy/console-kit';
+const SDK_NAME = '@jbaker-code/itch-io-console-kit';
 const sdkPath = (...parts) => path.join(SDK_ROOT, ...parts);
 const sdkVersion = () => JSON.parse(fs.readFileSync(sdkPath('package.json'), 'utf8')).version;

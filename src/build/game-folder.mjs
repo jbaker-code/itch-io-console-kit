@@ -1,9 +1,11 @@
 /**
  * game-folder.mjs — find the game folder and sort its files by the contract in game/README.md.
  *
- * resolveGameFolder({ cwd, game, root, kit }) → { dir, source }
- *   `--game <dir>` wins (resolved against cwd, must be a folder; an empty value or a file is an error, never a silent fallback); else <root>/game/ if it holds a ROM (one of kit.romExtensions);
- *   else <root>/example/. `root` is the kit folder and defaults to cwd. source: 'flag' | 'game' | 'example'.
+ * resolveGameFolder({ cwd, game, root, projectRoot, kit }) → { dir, source }
+ *   `--game <dir>` wins (resolved against cwd, must be a folder; an empty value or a file is an error, never a silent fallback); else <projectRoot>/game/ if it holds a ROM (one of kit.romExtensions);
+ *   else <root>/example/ ONLY when projectRoot === root (running inside the kit repo itself). When projectRoot !== root
+ *   (external user project) and game/ has no ROM, returns { dir: <projectRoot>/game, source: 'game' } without falling back
+ *   to the kit's example/. `root` defaults to cwd and `projectRoot` defaults to `root`. source: 'flag' | 'game' | 'example'.
  *
  * listGameFolder(dir, { rom, kit }) → { dir, rom, config, privacy, about, icon, itchListing, passThrough[], ignored[] }
  *   File names (relative to dir, '/'-separated) by role. ignored[] is [{ file, reason }]. `rom` is the
@@ -60,7 +62,7 @@ function hasRom(dir, kit) {
   } catch { return false; }
 }
 
-function resolveGameFolder({ cwd, game = null, root = cwd, kit } = {}) {
+function resolveGameFolder({ cwd, game = null, root = cwd, projectRoot = root, kit } = {}) {
   if (game !== null && game !== undefined) {
     if (typeof game !== 'string' || game.trim() === '') {
       throw new GameFolderError(cwd, [{ code: 'empty-game', message: '--game needs a folder, got an empty value' }]);
@@ -74,8 +76,11 @@ function resolveGameFolder({ cwd, game = null, root = cwd, kit } = {}) {
     }
     return { dir, source: 'flag' };
   }
-  const gameDir = path.join(root, 'game');
+  const ws = projectRoot ?? root;
+  const gameDir = path.join(ws, 'game');
   if (hasRom(gameDir, kit)) return { dir: gameDir, source: 'game' };
+  const external = path.resolve(ws) !== path.resolve(root);
+  if (external) return { dir: gameDir, source: 'game' };
   return { dir: path.join(root, 'example'), source: 'example' };
 }
 
@@ -107,7 +112,7 @@ function listGameFolder(dir, { rom, kit } = {}) {
   const isRomName = isRomFor(kit);
   const exts = kit.romExtensions.join(' or ');
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
-    throw new GameFolderError(dir, [{ code: 'no-folder', message: 'no such folder' }]);
+    throw new GameFolderError(dir, [{ code: 'no-folder', message: 'no such folder (put a ROM in game/, or pass --game <dir>)' }]);
   }
   const romKey = rom === undefined ? romFromConfig(dir) : rom;
   const { files, hidden } = walkFiles(dir);
@@ -123,7 +128,7 @@ function listGameFolder(dir, { rom, kit } = {}) {
     if (!hit) problems.push({ code: 'rom-missing', file: romKey, message: `build-config.json names rom "${romKey}" but there is no such ${exts} file here` });
     else result.rom = hit;
   } else if (roms.length === 1) result.rom = roms[0];
-  else if (roms.length === 0) problems.push({ code: 'no-rom', message: `no ${exts} file (the game folder needs exactly one ROM)` });
+  else if (roms.length === 0) problems.push({ code: 'no-rom', message: `no ${exts} file (the game folder needs exactly one ROM; put one in game/ or pass --game <dir>)` });
   else problems.push({ code: 'two-roms', message: `${roms.length} ${exts} files (${roms.join(', ')}); set "rom" in build-config.json to pick one` });
   for (const f of roms) if (f !== result.rom) result.ignored.push({ file: f, reason: 'another ROM, not the one picked' });
 

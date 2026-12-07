@@ -27,7 +27,7 @@ import { routerKit } from '../lib/router-kit.mjs';
 
 const SUITE = "doctor";
 const DEFAULT_VERB = "run";
-const { kit, command, root: ROOT } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT } = await routerKit();
 
 // --game <dir> / --game=<dir> / --json; anything else is a usage error. Returns { game, json } or { error }.
 function parseArgs(verb, args, { game = true } = {}) {
@@ -47,7 +47,7 @@ function parseArgs(verb, args, { game = true } = {}) {
 async function run(args) {
   const opts = parseArgs('run', args);
   if (opts.error) { process.stderr.write(`${opts.error}\nusage: ${command} doctor run [--game <dir>] [--json]\n`); return 2; }
-  const report = await doctorReport({ kit, root: ROOT, cwd: process.cwd(), game: opts.game, json: opts.json });
+  const report = await doctorReport({ kit, root: KIT_ROOT, projectRoot: PROJECT_ROOT, cwd: process.cwd(), game: opts.game, json: opts.json });
   process.stdout.write(report.text);
   return report.code;
 }

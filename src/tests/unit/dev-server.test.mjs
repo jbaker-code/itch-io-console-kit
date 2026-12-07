@@ -63,8 +63,8 @@ test('dev serve: page, modules through ../, font, ROM, config and texts; nothing
     assert.equal(entry.status, 200);
     assert.match(entry.headers.get('content-type'), /text\/javascript/);
     const entrySrc = fs.readFileSync(path.join(ROOT, 'src/shell/entry.mjs'), 'utf8');
-    assert.ok(entrySrc.includes("'@codercowboy/console-kit/shell/boot.mjs'"));
-    assert.equal(await entry.text(), entrySrc.replace("'@codercowboy/console-kit/shell/boot.mjs'", "'/sdk/shell/boot.mjs'"), 'the SDK import is rewritten, nothing else');
+    assert.ok(entrySrc.includes("'@jbaker-code/itch-io-console-kit/shell/boot.mjs'"));
+    assert.equal(await entry.text(), entrySrc.replace("'@jbaker-code/itch-io-console-kit/shell/boot.mjs'", "'/sdk/shell/boot.mjs'"), 'the SDK import is rewritten, nothing else');
     const sdkBoot = await get('/sdk/shell/boot.mjs');
     assert.equal(await sdkBoot.text(), fs.readFileSync(path.join(SDK_ROOT, 'src/shell/boot.mjs'), 'utf8'), 'SDK files are served as they are');
     for (const p of ['/kit/emulator/fixture-adapter.mjs', '/kit/console.mjs', '/shell/boot.mjs', '/screens/start-screen.mjs', '/runtime/display.mjs', '/emulator/adapter.mjs', '/styles/theme-fixture.css', '/styles/font.css']) assert.equal((await get(p)).status, 200, p);
@@ -125,20 +125,20 @@ test('resolveRequest: the SDK\'s src/shell first, then its src/, then the kit\'s
 
 test('rewriteSdkImports: only the SDK package\'s import and export-from specifiers, through its exports map', () => {
   const src = [
-    "import { boot } from '@codercowboy/console-kit/shell/boot.mjs';",
-    'import "@codercowboy/console-kit/shell/boot.mjs";',
-    "export * from '@codercowboy/console-kit/emulator/adapter.mjs';",
+    "import { boot } from '@jbaker-code/itch-io-console-kit/shell/boot.mjs';",
+    'import "@jbaker-code/itch-io-console-kit/shell/boot.mjs";',
+    "export * from '@jbaker-code/itch-io-console-kit/emulator/adapter.mjs';",
     "import x from 'other-package/shell/boot.mjs';",
-    "const s = 'not an import: @codercowboy/console-kit/shell/boot.mjs';",
+    "const s = 'not an import: @jbaker-code/itch-io-console-kit/shell/boot.mjs';",
   ].join('\n');
   assert.equal(rewriteSdkImports(src), [
     "import { boot } from '/sdk/shell/boot.mjs';",
     'import "/sdk/shell/boot.mjs";',
     "export * from '/sdk/emulator/adapter.mjs';",
     "import x from 'other-package/shell/boot.mjs';",
-    "const s = 'not an import: @codercowboy/console-kit/shell/boot.mjs';",
+    "const s = 'not an import: @jbaker-code/itch-io-console-kit/shell/boot.mjs';",
   ].join('\n'));
-  assert.throws(() => rewriteSdkImports("import x from '@codercowboy/console-kit/nope/x.mjs';"), /is not exported by @codercowboy\/console-kit/);
+  assert.throws(() => rewriteSdkImports("import x from '@jbaker-code/itch-io-console-kit/nope/x.mjs';"), /is not exported by @jbaker-code\/itch-io-console-kit/);
 });
 
 // ── shell-texts.mjs ──
@@ -150,7 +150,7 @@ test('collectTexts: the about text, the privacy policy and the game\'s own licen
   assert.equal(texts.privacy, 'Nothing collected.');
   assert.deepEqual(texts.licences.map((l) => [l.id, l.name, l.licence]), [
     ['harness', 'itch-io-fixture-kit', 'Apache-2.0'],
-    ['sdk', '@codercowboy/console-kit', 'Apache-2.0'],
+    ['sdk', '@jbaker-code/itch-io-console-kit', 'Apache-2.0'],
     ['fakecore', 'fakecore 0.0.1', 'Apache-2.0'],
     ['font', 'Press Start 2P font', 'SIL Open Font License 1.1'],
     ['game', 'Mine', 'LICENSE.txt'],
