@@ -1,0 +1,94 @@
+other                          changed        config  keys: harness
+                               -> the page config gains harness.name and harness.repoUrl (from kit.kitName and kit.repoUrl): the about screen used to hard-code the NES kit repo link, the SDK takes it from the kit (docs/kit-contract.md, repoUrl). The values are the old constants
+identical                      identical      css:src/shell/styles/about.css
+neutral rename                 neutral-rename css:src/shell/styles/base.css
+font moved                     only-new       css:src/shell/styles/font.css
+identical                      identical      css:src/shell/styles/overlay.css
+neutral rename                 neutral-rename css:src/shell/styles/start-screen.css
+font moved                     changed        css:src/shell/styles/theme-nes.css  -7 +1
+banner or version text         neutral-rename head
+SDK notice and licence entry   only-new       licences:@codercowboy/console-kit NOTICE
+identical                      identical      licences:intro
+identical                      identical      licences:itch-io-nes-kit NOTICE
+identical                      identical      licences:jsnes 2.1.0 LICENSE
+other                          changed        markup  -2 +2
+                               -> <main data-theme> and <canvas width/height> are no longer baked into the template: the SDK template is console-agnostic and boot() sets them from config.shell.theme (default "nes") and the adapter (256 x 240) before the first frame
+banner or version text         changed        module:(prelude)  -1 +1  (comments only)
+other                          only-new       module:src/console.mjs
+                               -> new kit module: the screen, aspects and pad that boot() used to read from hard-coded NES modules, now one source shared by the manifest and the entry
+other                          only-new       module:src/emulator/adapter.mjs
+                               -> new in the fold: boot() validates the injected adapter with the SDK interface module (validateAdapter), which the old app.mjs did not do
+neutral rename                 neutral-rename module:src/emulator/jsnes-adapter.mjs
+neutral rename                 neutral-rename module:src/emulator/nes.mjs
+other                          only-baseline  module:src/shell/app.mjs
+                               -> replaced by the SDK boot.mjs (which takes createAdapter, aspects, pad, defaultTheme and storagePrefix as arguments) plus the kit entry.mjs
+other                          only-new       module:src/shell/assets.mjs
+                               -> new SDK module: the page reader for non-module assets (wasm kits); unused by the NES, folded because boot.mjs imports it
+other                          only-new       module:src/shell/boot.mjs
+                               -> the SDK entry that replaces app.mjs: same wiring, adapter and facts injected (deviation D4)
+other                          only-new       module:src/shell/entry.mjs
+                               -> the kit entry: boot() called with the jsnes adapter, the NES display/pad and storagePrefix "nes-itch"
+neutral rename                 changed        module:src/shell/platform.mjs  -1 +1  (comments only)
+neutral rename                 changed        module:src/shell/runtime/audio.mjs  -4 +4  (comments only)
+other                          changed        module:src/shell/runtime/display.mjs  -23 +24
+                               -> aspects table injected instead of the hard-coded "8:7"/"4:3" pair (deviation D1); the NES table gives the same numbers; integerScale and ASPECTS exports dropped (no importer)
+neutral rename                 changed        module:src/shell/runtime/fullscreen.mjs  -3 +3  (comments only)
+neutral rename                 changed        module:src/shell/runtime/input.mjs  -2 +2  (comments only)
+neutral rename                 changed        module:src/shell/runtime/loop.mjs  -1 +1  (comments only)
+neutral rename                 changed        module:src/shell/runtime/storage.mjs  -1 +1  (comments only)
+other                          changed        module:src/shell/screens/about-screen.mjs  -3 +2
+                               -> the "Built with" link reads config.harness.repoUrl and name instead of a hard-coded NES repo constant; REPO_URL export dropped (no importer)
+other                          changed        module:src/shell/screens/controller-diagram.mjs  -65 +33
+                               -> pad geometry is data supplied by the kit (deviation D2): the generic drawer plus the kit PAD produce the same SVG bytes (golden test in the SDK suite, frame/markup check in findings/frame-parity)
+other                          changed        module:src/shell/screens/controls-overlay.mjs  -11 +11
+                               -> passes the kit pad object through to the diagram (deviation D2)
+neutral rename                 changed        module:src/shell/screens/dialog.mjs  -1 +1  (comments only)
+neutral rename                 neutral-rename module:src/shell/screens/markup.mjs
+other                          changed        module:src/shell/screens/start-screen.mjs  -12 +18
+                               -> passes the kit pad object through to the diagram (D2); the fallback title is now "Game" instead of "NES" (reached only when the config has no title, which the schema forbids)
+neutral rename                 changed        module:src/shell/testhooks.mjs  -2 +2  (comments only)
+neutral rename                 neutral-rename module:src/vendor/jsnes/controller.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/cpu.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/gamegenie.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/index.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper0.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper1.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper11.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper118.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper119.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper140.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper180.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper2.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper240.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper241.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper3.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper34.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper38.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper4.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper5.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper66.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper7.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper71.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper79.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper9.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/mappers/mapper94.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/nes.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/papu/channel-dm.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/papu/channel-noise.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/papu/channel-square.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/papu/channel-triangle.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/papu/index.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/ppu/index.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/ppu/nametable.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/ppu/palette-table.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/rom.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/tile.js
+neutral rename                 neutral-rename module:src/vendor/jsnes/utils.js
+identical                      identical      rom
+SDK notice and licence entry   changed        texts  keys: 
+
+tally by status {"changed":18,"identical":6,"neutral-rename":43,"only-new":7,"only-baseline":1}
+tally by class {"other":13,"identical":6,"neutral rename":50,"font moved":2,"banner or version text":2,"SDK notice and licence entry":2}
+other: 13 segments, 0 unexplained
+rom: byte-identical (349548 base64 chars)
+jsnes modules: 37 segments, 37 identical

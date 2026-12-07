@@ -1,0 +1,48 @@
+{
+ "emulator": "wasmboy 0.7.1 (raw core)",
+ "rom": "squares.gbc",
+ "gbc": 1,
+ "frames": 700,
+ "wasmBytes": 44973,
+ "frameBytes": 93184,
+ "initMs": 0.8,
+ "runMs": 354.3,
+ "msPerFrame": 0.506,
+ "frame": {
+  "hash": "9d3267b6586df7c2",
+  "structHash": "962e723e990b",
+  "distinct": 6,
+  "nonBlackPct": 100,
+  "palette": [
+   "f8f8f8",
+   "f8a830",
+   "e8c830",
+   "9830a8",
+   "384058",
+   "9090a0"
+  ]
+ },
+ "checkpoints": {
+  "30": "bff899319e337b9f/46e2096b9079",
+  "100": "bff899319e337b9f/46e2096b9079",
+  "200": "de5b60db5c5f6a94/ba8f9f7f3b7c",
+  "300": "c2bf04a0dce72cec/9f72e286e7f8",
+  "400": "d4af19197a5cab77/db0d347cbc0d",
+  "500": "c5904743b3c94c58/3181cd50ccca",
+  "600": "63307e282cdc9c02/5838fecb247f",
+  "699": "9d3267b6586df7c2/962e723e990b"
+ },
+ "maxSamplesInOneFrame": 740,
+ "audioLeftRawBytes": {
+  "n": 517440,
+  "min": 129,
+  "max": 129,
+  "nonZeroPct": 100
+ },
+ "audioRightRawBytes": {
+  "n": 517440,
+  "min": 129,
+  "max": 129,
+  "nonZeroPct": 100
+ }
+}

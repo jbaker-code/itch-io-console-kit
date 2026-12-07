@@ -1,0 +1,183 @@
+[
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt build verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt doctor verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt config verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt rom verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt itch verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt electron verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt dev verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt vendor verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every unbuilt release verb",
+  "disposition": "dropped",
+  "reason": "The stub verbs this test pinned no longer exist: every verb is built (the baseline's own 'every verb is built' test says so), the SDK dispatcher has no stub mechanism, so there is nothing left to test."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "<suite> <verb> --help does not run the verb",
+  "disposition": "sdk",
+  "sdk": "cli.test.mjs :: every router prints help under the fixture command; <suite> <verb> --help (and -h) prints that verb's usage and runs nothing",
+  "reason": "the SDK test asserts the help runs nothing"
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every verb is built",
+  "disposition": "dropped",
+  "reason": "the SDK routers carry no stub code to forbid, and the SDK's unit and CLI suites run every verb; the kit-level check that its nine suites list their verbs stays (the per-suite `--help lists its verbs` tests)."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "every phase a stub names",
+  "disposition": "dropped",
+  "reason": "was skipped in the baseline too (no dev/ folder in the copy) and exists only for stubs, which no longer exist."
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "the dispatcher reports a missing router",
+  "disposition": "sdk",
+  "sdk": "cli.test.mjs :: the factory forwards everything after the suite verbatim, hands the kit over in the environment and returns the child's exit code",
+  "reason": "the same SDK test asserts `<command>: could not run build router: boom` and exit 1 for a router that cannot start"
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "the dispatcher forwards everything",
+  "disposition": "sdk",
+  "sdk": "cli.test.mjs :: the factory forwards everything after the suite verbatim, hands the kit over in the environment and returns the child's exit code"
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "<suite> <verb> --help prints",
+  "disposition": "sdk",
+  "sdk": "cli.test.mjs :: every router prints help under the fixture command; <suite> <verb> --help (and -h) prints that verb's usage and runs nothing"
+ },
+ {
+  "file": "cli.test.mjs",
+  "match": "the ledger names every",
+  "disposition": "sdk",
+  "sdk": "cli.test.mjs :: the ledger names every .js/.mjs under src/tools/ with a Run: and Doc: pointer, and nothing that is missing",
+  "reason": "the tools and their ledger live in the SDK now"
+ },
+ {
+  "file": "dev-server.test.mjs",
+  "match": "resolveRequest:",
+  "disposition": "sdk",
+  "sdk": "dev-server.test.mjs :: resolveRequest: the SDK's src/shell first, then its src/, then the kit's src/; /kit/ and /sdk/ are their own roots; never outside",
+  "reason": "two trees now"
+ },
+ {
+  "file": "dev-server.test.mjs",
+  "match": "nes-itch dev serve prints its URL",
+  "disposition": "sdk",
+  "sdk": "dev-cli.test.mjs :: fixture-itch dev serve prints its URL, serves, and stops on SIGTERM with exit 0",
+  "reason": "new SDK test written in this phase (SDK change 2): the SDK's dev-server header named dev-cli.test.mjs but the file did not exist"
+ },
+ {
+  "file": "dev-server.test.mjs",
+  "match": "nes-itch dev serve and dev shots refuse",
+  "disposition": "sdk",
+  "sdk": "dev-cli.test.mjs :: fixture-itch dev serve and dev shots refuse bad usage with exit 2, and a missing game folder exits 1",
+  "reason": "new SDK test, same file"
+ },
+ {
+  "file": "doctor.test.mjs",
+  "match": "npm run doctor runs the real doctor",
+  "disposition": "kit",
+  "kit": "cli.test.mjs :: npm run <alias> really runs the CLI: a built verb runs, never 127",
+  "reason": "the kit's package.json script is the kit's to test; the doctor itself is the SDK's"
+ },
+ {
+  "file": "emulator.test.mjs",
+  "match": "validateAdapter passes",
+  "disposition": "sdk",
+  "sdk": "adapter.test.mjs :: validateAdapter passes a conforming object and returns it",
+  "reason": "validateAdapter is the SDK's"
+ },
+ {
+  "file": "emulator.test.mjs",
+  "match": "validateAdapter names each missing method",
+  "disposition": "sdk",
+  "sdk": "adapter.test.mjs :: validateAdapter names each missing method"
+ },
+ {
+  "file": "emulator.test.mjs",
+  "match": "validateAdapter names each missing or bad constant",
+  "disposition": "sdk",
+  "sdk": "adapter.test.mjs :: validateAdapter names each missing or bad constant"
+ },
+ {
+  "file": "single-file.test.mjs",
+  "match": "CSS: every styles/*.css",
+  "disposition": "sdk",
+  "sdk": "single-file.test.mjs :: CSS: the SDK's sheets and the kit's together, base.css first, then themes, then the rest by name; \"</style\" refused",
+  "reason": "the baseline test lived in inline.test; the same rule is tested in the SDK's single-file test"
+ },
+ {
+  "file": "single-file.test.mjs",
+  "match": "integerScale:",
+  "disposition": "sdk",
+  "sdk": "display.test.mjs :: integer, 8:7 and 4:3: whole multiples that fit",
+  "reason": "integerScale was dropped (no importer); fitScale with its defaults is what the SDK tests, with the same numbers (deviation D1)"
+ },
+ {
+  "file": "config.test.mjs",
+  "match": "example/build-config.json loads clean",
+  "disposition": "kit",
+  "kit": "kit-build.test.mjs :: example/build-config.json loads clean and is One Hundred Squares",
+  "reason": "moved to the kit: it needs jsnes (the same test, ported to the SDK's foldModules / doctor / configFor)"
+ },
+ {
+  "file": "doctor.test.mjs",
+  "match": "rom-boot with the real adapter",
+  "disposition": "kit",
+  "kit": "kit-build.test.mjs :: rom-boot with the real adapter: a ROM that executes an illegal opcode fails on frame 1",
+  "reason": "moved to the kit: it needs jsnes (the same test, ported to the SDK's foldModules / doctor / configFor)"
+ },
+ {
+  "file": "inline.test.mjs",
+  "match": "the real vendored jsnes graph",
+  "disposition": "kit",
+  "kit": "kit-build.test.mjs :: the real vendored jsnes graph folds and boots the example ROM to the same frame as a native import",
+  "reason": "moved to the kit: it needs jsnes (the same test, ported to the SDK's foldModules / doctor / configFor)"
+ }
+]

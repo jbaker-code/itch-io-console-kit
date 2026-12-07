@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><<console-kit:title>></title>
+<<console-kit:css>>
+</head>
+<body>
+<main id="console-kit-stage" class="stage" data-theme="">
+<canvas id="console-kit-screen" class="screen" width="1" height="1" aria-label="Game screen"></canvas>
+<div id="console-kit-overlay" class="overlay-root"></div>
+<section id="console-kit-start" class="start-screen" aria-label="Start" hidden></section>
+<section id="console-kit-about" class="about-screen" aria-label="About" hidden></section>
+<p id="console-kit-toast" class="toast" role="status" aria-live="polite" hidden></p>
+<p id="console-kit-error" class="boot-error" role="alert" hidden></p>
+</main>
+<<console-kit:app>>
+</body>
+</html>

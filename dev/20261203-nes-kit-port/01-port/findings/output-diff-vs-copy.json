@@ -1,0 +1,601 @@
+[
+  {
+    "key": "config",
+    "status": "identical",
+    "diff": {
+      "keys": []
+    },
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "css:src/shell/styles/about.css",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "css:src/shell/styles/base.css",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "css:src/shell/styles/font.css",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "css:src/shell/styles/overlay.css",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "css:src/shell/styles/start-screen.css",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "css:src/shell/styles/theme-nes.css",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "head",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "licences:@codercowboy/console-kit NOTICE",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "licences:intro",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "licences:itch-io-nes-kit NOTICE",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "licences:jsnes 2.1.0 LICENSE",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "markup",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:(prelude)",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/console.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/emulator/adapter.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/emulator/jsnes-adapter.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/emulator/nes.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/assets.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/boot.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/entry.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/platform.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/runtime/audio.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/runtime/display.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/runtime/fullscreen.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/runtime/input.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/runtime/loop.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/runtime/storage.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/screens/about-screen.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/screens/controller-diagram.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/screens/controls-overlay.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/screens/dialog.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/screens/markup.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/screens/start-screen.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/shell/testhooks.mjs",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/controller.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/cpu.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/gamegenie.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/index.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper0.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper1.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper11.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper118.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper119.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper140.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper180.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper2.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper240.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper241.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper3.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper34.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper38.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper4.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper5.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper66.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper7.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper71.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper79.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper9.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/mappers/mapper94.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/nes.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/papu/channel-dm.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/papu/channel-noise.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/papu/channel-square.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/papu/channel-triangle.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/papu/index.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/ppu/index.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/ppu/nametable.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/ppu/palette-table.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/rom.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/tile.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "module:src/vendor/jsnes/utils.js",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "rom",
+    "status": "identical",
+    "diff": null,
+    "comments": false,
+    "class": "identical",
+    "why": null
+  },
+  {
+    "key": "texts",
+    "status": "changed",
+    "diff": {
+      "keys": [
+        "licences"
+      ],
+      "note": "the sdk licence entry is new; the font entry names OFL.txt (it was src/assets/fonts/OFL.txt)"
+    },
+    "comments": false,
+    "class": "SDK notice and licence entry",
+    "why": null
+  }
+]

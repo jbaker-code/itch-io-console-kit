@@ -1,0 +1,145 @@
+{
+ "emulator": "mastersystem",
+ "rom": "GGTestSuite.gg",
+ "frames": 1400,
+ "schedule": "ggts",
+ "inputChangedAt": [
+  199,
+  499,
+  599,
+  899,
+  1039,
+  1300
+ ],
+ "scripted": {
+  "checkpoints": {
+   "99": {
+    "hash": "1d2dd5016fc17a1e",
+    "gg12": "c525e6330d29",
+    "distinct": 15,
+    "alpha255": true,
+    "top": [
+     "055x12943",
+     "000x4286",
+     "fffx2199",
+     "a86x1366",
+     "fdcx790",
+     "965x361"
+    ]
+   },
+   "199": {
+    "hash": "efbf242bf8d24246",
+    "gg12": "8db6c70ea61e",
+    "distinct": 15,
+    "alpha255": true,
+    "top": [
+     "055x8585",
+     "000x7785",
+     "fffx3115",
+     "a86x1352",
+     "fdcx782",
+     "965x360"
+    ]
+   },
+   "499": {
+    "hash": "6fbf6c01b83dcd0c",
+    "gg12": "84b337923103",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "000x13824",
+     "aaax3584",
+     "555x3584",
+     "fffx2048"
+    ]
+   },
+   "599": {
+    "hash": "6fbf6c01b83dcd0c",
+    "gg12": "84b337923103",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "000x13824",
+     "aaax3584",
+     "555x3584",
+     "fffx2048"
+    ]
+   },
+   "899": {
+    "hash": "efbf242bf8d24246",
+    "gg12": "8db6c70ea61e",
+    "distinct": 15,
+    "alpha255": true,
+    "top": [
+     "055x8585",
+     "000x7785",
+     "fffx3115",
+     "a86x1352",
+     "fdcx782",
+     "965x360"
+    ]
+   },
+   "1039": {
+    "hash": "1633886f1c964f24",
+    "gg12": "4d49d27c22cc",
+    "distinct": 15,
+    "alpha255": true,
+    "top": [
+     "055x8585",
+     "000x7785",
+     "fffx3115",
+     "a86x1352",
+     "fdcx782",
+     "965x360"
+    ]
+   },
+   "1300": {
+    "hash": "3652ee635e191ee1",
+    "gg12": "562556c30f06",
+    "distinct": 5,
+    "alpha255": true,
+    "top": [
+     "000x16128",
+     "f00x1728",
+     "0f0x1728",
+     "00fx1728",
+     "fffx1728"
+    ]
+   }
+  },
+  "flashFrames": 0,
+  "firstFlash": null,
+  "msPerFrame": 1.031,
+  "audio": {
+   "sampleRate": 48000,
+   "left": {
+    "n": 1121232,
+    "peak": 0,
+    "rms": 0,
+    "mean": 0,
+    "nonZeroPct": 0,
+    "hz": 0
+   },
+   "right": {
+    "n": 1121232,
+    "peak": 0,
+    "rms": 0,
+    "mean": 0,
+    "nonZeroPct": 0,
+    "hz": 0
+   }
+  }
+ },
+ "control": {
+  "checkpoints": {
+   "99": "1d2dd5016fc17a1e",
+   "199": "72245e1bf769462b",
+   "499": "59dfc87ebf7a5800",
+   "599": "8171246716ff7330",
+   "899": "9967d51e446025b3",
+   "1039": "72245e1bf769462b",
+   "1300": "938b0e2f261ec680"
+  },
+  "flashFrames": 0
+ }
+}

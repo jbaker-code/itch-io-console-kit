@@ -1,0 +1,90 @@
+{
+ "titleFrame": 80,
+ "sandbox": null,
+ "out": [
+  {
+   "run": 0,
+   "press": true,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": true,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  },
+  {
+   "run": 0,
+   "press": false,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": false,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  },
+  {
+   "run": 1,
+   "press": true,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": true,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  },
+  {
+   "run": 1,
+   "press": false,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": false,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  },
+  {
+   "run": 2,
+   "press": true,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": true,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  },
+  {
+   "run": 2,
+   "press": false,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": false,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+
+> itch-io-nes-kit@0.1.0 pretest:browser
+> npm run --silent build:check && node node_modules/@codercowboy/console-kit/src/tests/browser/lib/check-chromium.mjs
+
+fresh  dist/single-file/one-hundred-squares.html: matches a rebuild from example/
+chromium ok  /Users/admin/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+
+> itch-io-nes-kit@0.1.0 test:browser
+> playwright test --config src/tests/browser/playwright.config.mjs
+
+
+Running 37 tests using 1 worker
+
+  ✓   1 [chromium] › src/tests/browser/audio.spec.mjs:44:1 › sound: the APU probe ROM plays non-silent samples after a click (16.8s)
+  ✓   2 [chromium] › src/tests/browser/audio.spec.mjs:54:1 › sound: the silent example ROM reports no errors and stays silent (1.5s)
+  ✓   3 [chromium] › src/tests/browser/audio.spec.mjs:73:1 › sound: the ring buffer is sized from the audio context's own sample rate (1.4s)
+  ✓   4 [chromium] › src/tests/browser/boot.spec.mjs:38:1 › the single file boots from file:// and draws changing frames with no errors (3.2s)
+  ✓   5 [chromium] › src/tests/browser/config.spec.mjs:44:3 › shape › display.aspect "4:3" from the config shapes the canvas (229ms)
+  ✓   6 [chromium] › src/tests/browser/config.spec.mjs:54:3 › shape › display.scaling "fit" from the config fills the window instead of stepping by whole multiples (343ms)
+  ✓   7 [chromium] › src/tests/browser/config.spec.mjs:73:1 › keymap.player1 and keymap.player2 from the config are the keys the game listens to (264ms)
+  ✓   8 [chromium] › src/tests/browser/config.spec.mjs:81:1 › features.pauseOnBlur false from the config: a blur does not pause the game (1.0s)
+  ✓   9 [chromium] › src/tests/browser/config.spec.mjs:94:1 › features.pauseOnBlur false: a key held while the window blurs is still released (3.7s)
+  ✓  10 [chromium] › src/tests/browser/config.spec.mjs:120:1 › the overlay draws the controller diagram with the configured keys, never "?" (296ms)
+  ✓  11 [chromium] › src/tests/browser/config.spec.mjs:135:1 › the overlay opens and closes on the configured overlay key, not on a fixed H (289ms)
+  ✓  12 [chromium] › src/tests/browser/dev.spec.mjs:30:1 › dev serve: the unbundled shell boots, starts on a key press and opens the about screen (1.1s)
+  ✓  13 [chromium] › src/tests/browser/dev.spec.mjs:66:1 › dev shots: four PNGs of 960 × 720, and older shots are moved aside, not deleted (21.6s)
+  ✓  14 [chromium] › src/tests/browser/itch.spec.mjs:25:1 › I8-2 the game framed from another origin boots, starts and plays with localStorage throwing on every access (1.6s)
+  ✓  15 [chromium] › src/tests/browser/itch.spec.mjs:69:1 › I8-3 start through the hooks, then overlay and about through real key presses (1.4s)
+  ✓  16 [chromium] › src/tests/browser/itch.spec.mjs:118:1 › I8-4 fullscreen is requested on the hotkey and on the button, and a refused request leaves the page working (1.3s)
+  ✓  17 [chromium] › src/tests/browser/itch.spec.mjs:149:1 › I8-4b fullscreen from the running game: the F hotkey and the overlay's Fullscreen button request it on the stage (194ms)
+  ✓  18 [chromium] › src/tests/browser/itch.spec.mjs:163:1 › the about screen's credits show the AI statement (the kit paragraph and the example's own), word for word (193ms)
+  ✓  19 [chromium] › src/tests/browser/keyboard.spec.mjs:25:1 › keyboard only: every screen opens and closes with keys, focus is always visible, the game plays on after each (880ms)
+  ✓  20 [chromium] › src/tests/browser/layout.spec.mjs:69:5 › 768 × 720 (3× embed) › 768 × 720 (3× embed): start, game, overlay and about fit; the canvas keeps its shape at 3× (345ms)
+  ✓  21 [chromium] › src/tests/browser/layout.spec.mjs:69:5 › 512 × 480 (2× embed) › 512 × 480 (2× embed): start, game, overlay and about fit; the canvas keeps its shape at 2× (382ms)
+  ✓  22 [chromium] › src/tests/browser/layout.spec.mjs:69:5 › 390 × 844 (phone, portrait, touch) › 390 × 844 (phone, portrait, touch): start, game, overlay and about fit; the canvas keeps its shape at 1× (377ms)
+  ✓  23 [chromium] › src/tests/browser/runtime.spec.mjs:19:1 › hooks: a Start press through window.__consoleKit changes the frame; no press leaves it (693ms)
+  ✓  24 [chromium] › src/tests/browser/runtime.spec.mjs:41:1 › pause on blur: frames stop while the window is blurred and run again on focus (876ms)
+  ✓  25 [chromium] › src/tests/browser/screens.spec.mjs:30:1 › start screen: shown on load with the game waiting; a key press hides it, starts the game and unlocks sound (3.2s)
+  ✓  26 [chromium] › src/tests/browser/screens.spec.mjs:51:1 › start screen: a click anywhere starts too (184ms)
+  ✓  27 [chromium] › src/tests/browser/screens.spec.mjs:59:1 › controls overlay: H shows it and freezes the game, H again resumes; Escape and the Menu button work; Tab stays inside (1.1s)
+  ✓  28 [chromium] › src/tests/browser/screens.spec.mjs:99:1 › about screen, keyboard only: open from the start screen, every item, an expander, links, Escape, focus back (200ms)
+  ✓  29 [chromium] › src/tests/browser/screens.spec.mjs:142:1 › about key over the running game: I opens it and pauses, I closes it and the game runs on (961ms)
+  ✓  30 [chromium] › src/tests/browser/screens.spec.mjs:158:1 › volume key: full → half → off, shown in the toast, applied to the gain, remembered after a reload (266ms)
+  ✓  31 [chromium] › src/tests/browser/wiring.spec.mjs:55:1 › a key held while the window blurs is released (2.3s)
+  ✓  32 [chromium] › src/tests/browser/wiring.spec.mjs:64:1 › a key held while the tab is hidden is released (1.5s)
+  ✓  33 [chromium] › src/tests/browser/wiring.spec.mjs:71:1 › visibilitychange pauses the loop while the tab is hidden and resumes it when it is shown (933ms)
+  ✓  34 [chromium] › src/tests/browser/wiring.spec.mjs:92:1 › the pause key pauses with reason user, freezes the game, and a second press resumes it (936ms)
+  ✓  35 [chromium] › src/tests/browser/wiring.spec.mjs:107:1 › the canvas is drawn nearest-neighbour (148ms)
+  ✓  36 [chromium] › src/tests/browser/wiring.spec.mjs:113:1 › a fullscreenchange re-fits the canvas to the new window size (157ms)
+  ✓  37 [chromium] › src/tests/browser/wiring.spec.mjs:129:1 › the hooks' press() goes to the player named: player 2 Start leaves the title, player 1 Start leaves it (675ms)
+
+  37 passed (1.2m)

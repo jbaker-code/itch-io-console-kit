@@ -1,0 +1,11 @@
+01ca6ed55586758cdb0babaffc43002f977d9dcdd49e7791fbe42bcdbf377ebf  dist/single-file/one-hundred-squares.html
+48d772f7eeca60a3f37b471523e09ae0a4effe4c1c9fc58cfaf66f86f4784ad2  dist/itch-io/one-hundred-squares-html5.zip
+doctor: no errors
+unchanged dist/single-file/one-hundred-squares.html (492552 bytes, 23 modules)
+01ca6ed55586758cdb0babaffc43002f977d9dcdd49e7791fbe42bcdbf377ebf  dist/single-file/one-hundred-squares.html
+doctor: no errors
+unchanged dist/single-file/one-hundred-squares.html (492552 bytes, 23 modules)
+01ca6ed55586758cdb0babaffc43002f977d9dcdd49e7791fbe42bcdbf377ebf  dist/single-file/one-hundred-squares.html
+
+fresh  dist/single-file/one-hundred-squares.html: matches a rebuild from example/
+check exit 0

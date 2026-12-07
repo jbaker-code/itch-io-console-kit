@@ -1,0 +1,19 @@
+/* start-screen.css — the start screen: one centred panel over the stage's background colour. */
+.start-screen { display: flex; align-items: center; justify-content: center; background: var(--console-kit-background, #000); cursor: pointer; overflow: auto; }
+.start-panel {
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+  max-width: min(880px, 100%); padding: 32px 24px; text-align: center;
+}
+.start-title {
+  margin: 0; font: var(--ui-size-l, 24px)/1.5 var(--ui-font, monospace); color: var(--ui-text, #fff);
+  text-transform: uppercase; text-shadow: 4px 4px 0 var(--ui-accent, #c4001d);
+}
+.start-pad { display: flex; justify-content: center; }
+.start-prompt { margin: 0; font: var(--ui-size-m, 16px)/1.5 var(--ui-font, monospace); color: var(--ui-text, #fff); animation: start-blink 1.2s steps(1, end) infinite; }
+@keyframes start-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .start-prompt { animation: none; } }
+.start-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+@media (max-height: 560px) {
+  .start-panel { gap: 12px; padding: 12px; }
+  .start-title { font-size: var(--ui-size-m, 16px); }
+}

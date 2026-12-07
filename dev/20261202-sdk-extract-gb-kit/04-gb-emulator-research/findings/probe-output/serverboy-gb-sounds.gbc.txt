@@ -1,0 +1,42 @@
+{
+ "emulator": "serverboy 0.0.7",
+ "rom": "gb-sounds.gbc",
+ "frames": 700,
+ "screenLength": 92160,
+ "initMs": 17.1,
+ "runMs": 176.1,
+ "msPerFrame": 0.252,
+ "frame": {
+  "hash": "2f1cc32932c3cc74",
+  "distinct": 2
+ },
+ "checkpoints": {
+  "30": "31448b4220565e45",
+  "100": "1f74e8df50e0a923",
+  "200": "13f201b2913a0935",
+  "300": "66be6b280dd70767",
+  "400": "358ff7271dd552f6",
+  "500": "fb4cee69bef4414a",
+  "600": "de3cc2ff0bfee75b",
+  "699": "2f1cc32932c3cc74"
+ },
+ "audio": {
+  "n": 494200,
+  "nonZero": 494200,
+  "peakAbs": 1,
+  "min": -1,
+  "max": 0.7333333492279053,
+  "first": {
+   "type": "[object Float32Array]",
+   "length": 706,
+   "sample": [
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ]
+  }
+ }
+}

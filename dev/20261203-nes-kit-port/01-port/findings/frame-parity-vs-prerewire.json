@@ -1,0 +1,202 @@
+{
+  "rows": [
+    {
+      "label": "boot",
+      "framesA": 0,
+      "framesB": 0,
+      "hashA": 389995973,
+      "hashB": 389995973,
+      "same": true
+    },
+    {
+      "label": "after startGame",
+      "framesA": 0,
+      "framesB": 0,
+      "hashA": 389995973,
+      "hashB": 389995973,
+      "same": true
+    },
+    {
+      "label": "advance 1",
+      "framesA": 1,
+      "framesB": 1,
+      "hashA": 1172977605,
+      "hashB": 1172977605,
+      "same": true
+    },
+    {
+      "label": "advance 59",
+      "framesA": 60,
+      "framesB": 60,
+      "hashA": 4089654725,
+      "hashB": 4089654725,
+      "same": true
+    },
+    {
+      "label": "advance 140",
+      "framesA": 200,
+      "framesB": 200,
+      "hashA": 4099440480,
+      "hashB": 4099440480,
+      "same": true
+    },
+    {
+      "label": "advance 200",
+      "framesA": 400,
+      "framesB": 400,
+      "hashA": 2050557768,
+      "hashB": 2050557768,
+      "same": true
+    },
+    {
+      "label": "advance 100",
+      "framesA": 500,
+      "framesB": 500,
+      "hashA": 2050557768,
+      "hashB": 2050557768,
+      "same": true
+    },
+    {
+      "label": "advance 60",
+      "framesA": 560,
+      "framesB": 560,
+      "hashA": 2050557768,
+      "hashB": 2050557768,
+      "same": true
+    },
+    {
+      "label": "tap start 6 120",
+      "framesA": 686,
+      "framesB": 686,
+      "hashA": 2960799741,
+      "hashB": 2960799741,
+      "same": true
+    },
+    {
+      "label": "tap down 6 30",
+      "framesA": 722,
+      "framesB": 722,
+      "hashA": 900823601,
+      "hashB": 900823601,
+      "same": true
+    },
+    {
+      "label": "tap a 6 360",
+      "framesA": 1088,
+      "framesB": 1088,
+      "hashA": 3978993984,
+      "hashB": 3978993984,
+      "same": true
+    },
+    {
+      "label": "hold a",
+      "framesA": 1088,
+      "framesB": 1088,
+      "hashA": 3978993984,
+      "hashB": 3978993984,
+      "same": true
+    },
+    {
+      "label": "tap right 8 8",
+      "framesA": 1104,
+      "framesB": 1104,
+      "hashA": 433643080,
+      "hashB": 433643080,
+      "same": true
+    },
+    {
+      "label": "tap right 8 8",
+      "framesA": 1120,
+      "framesB": 1120,
+      "hashA": 2222029032,
+      "hashB": 2222029032,
+      "same": true
+    },
+    {
+      "label": "tap right 8 8",
+      "framesA": 1136,
+      "framesB": 1136,
+      "hashA": 2528188724,
+      "hashB": 2528188724,
+      "same": true
+    },
+    {
+      "label": "tap down 8 8",
+      "framesA": 1152,
+      "framesB": 1152,
+      "hashA": 1384511115,
+      "hashB": 1384511115,
+      "same": true
+    },
+    {
+      "label": "tap down 8 8",
+      "framesA": 1168,
+      "framesB": 1168,
+      "hashA": 1801149069,
+      "hashB": 1801149069,
+      "same": true
+    },
+    {
+      "label": "tap left 8 8",
+      "framesA": 1184,
+      "framesB": 1184,
+      "hashA": 2903193793,
+      "hashB": 2903193793,
+      "same": true
+    },
+    {
+      "label": "tap left 8 20",
+      "framesA": 1212,
+      "framesB": 1212,
+      "hashA": 4155201752,
+      "hashB": 4155201752,
+      "same": true
+    },
+    {
+      "label": "release a",
+      "framesA": 1212,
+      "framesB": 1212,
+      "hashA": 4155201752,
+      "hashB": 4155201752,
+      "same": true
+    },
+    {
+      "label": "advance 120",
+      "framesA": 1332,
+      "framesB": 1332,
+      "hashA": 2073588864,
+      "hashB": 2073588864,
+      "same": true
+    },
+    {
+      "label": "tap select 6 30",
+      "framesA": 1368,
+      "framesB": 1368,
+      "hashA": 2073588864,
+      "hashB": 2073588864,
+      "same": true
+    },
+    {
+      "label": "tap b 6 60",
+      "framesA": 1434,
+      "framesB": 1434,
+      "hashA": 2073588864,
+      "hashB": 2073588864,
+      "same": true
+    },
+    {
+      "label": "advance 600",
+      "framesA": 2034,
+      "framesB": 2034,
+      "hashA": 2073588864,
+      "hashB": 2073588864,
+      "same": true
+    }
+  ],
+  "domSame": true,
+  "distinct": 16,
+  "problems": {
+    "baseline": [],
+    "new": []
+  }
+}

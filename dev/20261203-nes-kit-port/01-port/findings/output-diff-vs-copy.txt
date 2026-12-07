@@ -1,0 +1,80 @@
+identical                      identical      config  keys: 
+identical                      identical      css:src/shell/styles/about.css
+identical                      identical      css:src/shell/styles/base.css
+identical                      identical      css:src/shell/styles/font.css
+identical                      identical      css:src/shell/styles/overlay.css
+identical                      identical      css:src/shell/styles/start-screen.css
+identical                      identical      css:src/shell/styles/theme-nes.css
+identical                      identical      head
+identical                      identical      licences:@codercowboy/console-kit NOTICE
+identical                      identical      licences:intro
+identical                      identical      licences:itch-io-nes-kit NOTICE
+identical                      identical      licences:jsnes 2.1.0 LICENSE
+identical                      identical      markup
+identical                      identical      module:(prelude)
+identical                      identical      module:src/console.mjs
+identical                      identical      module:src/emulator/adapter.mjs
+identical                      identical      module:src/emulator/jsnes-adapter.mjs
+identical                      identical      module:src/emulator/nes.mjs
+identical                      identical      module:src/shell/assets.mjs
+identical                      identical      module:src/shell/boot.mjs
+identical                      identical      module:src/shell/entry.mjs
+identical                      identical      module:src/shell/platform.mjs
+identical                      identical      module:src/shell/runtime/audio.mjs
+identical                      identical      module:src/shell/runtime/display.mjs
+identical                      identical      module:src/shell/runtime/fullscreen.mjs
+identical                      identical      module:src/shell/runtime/input.mjs
+identical                      identical      module:src/shell/runtime/loop.mjs
+identical                      identical      module:src/shell/runtime/storage.mjs
+identical                      identical      module:src/shell/screens/about-screen.mjs
+identical                      identical      module:src/shell/screens/controller-diagram.mjs
+identical                      identical      module:src/shell/screens/controls-overlay.mjs
+identical                      identical      module:src/shell/screens/dialog.mjs
+identical                      identical      module:src/shell/screens/markup.mjs
+identical                      identical      module:src/shell/screens/start-screen.mjs
+identical                      identical      module:src/shell/testhooks.mjs
+identical                      identical      module:src/vendor/jsnes/controller.js
+identical                      identical      module:src/vendor/jsnes/cpu.js
+identical                      identical      module:src/vendor/jsnes/gamegenie.js
+identical                      identical      module:src/vendor/jsnes/mappers/index.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper0.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper1.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper11.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper118.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper119.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper140.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper180.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper2.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper240.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper241.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper3.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper34.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper38.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper4.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper5.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper66.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper7.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper71.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper79.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper9.js
+identical                      identical      module:src/vendor/jsnes/mappers/mapper94.js
+identical                      identical      module:src/vendor/jsnes/nes.js
+identical                      identical      module:src/vendor/jsnes/papu/channel-dm.js
+identical                      identical      module:src/vendor/jsnes/papu/channel-noise.js
+identical                      identical      module:src/vendor/jsnes/papu/channel-square.js
+identical                      identical      module:src/vendor/jsnes/papu/channel-triangle.js
+identical                      identical      module:src/vendor/jsnes/papu/index.js
+identical                      identical      module:src/vendor/jsnes/ppu/index.js
+identical                      identical      module:src/vendor/jsnes/ppu/nametable.js
+identical                      identical      module:src/vendor/jsnes/ppu/palette-table.js
+identical                      identical      module:src/vendor/jsnes/rom.js
+identical                      identical      module:src/vendor/jsnes/tile.js
+identical                      identical      module:src/vendor/jsnes/utils.js
+identical                      identical      rom
+SDK notice and licence entry   changed        texts  keys: licences
+
+tally by status {"identical":73,"changed":1}
+tally by class {"identical":73,"SDK notice and licence entry":1}
+other: 0 segments, 0 unexplained
+rom: byte-identical (349548 base64 chars)
+jsnes modules: 37 segments, 37 identical

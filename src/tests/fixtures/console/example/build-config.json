@@ -1,0 +1,61 @@
+{
+  "title": "Fixture Demo",
+  "slug": "fixture-demo",
+  "version": "1.0.0",
+  "shareUrl": null,
+  "rom": null,
+  "display": {
+    "aspect": "3:2",
+    "scaling": "integer",
+    "background": "#000000"
+  },
+  "keymap": {
+    "player1": {
+      "up": "ArrowUp",
+      "down": "ArrowDown",
+      "left": "ArrowLeft",
+      "right": "ArrowRight",
+      "a": "KeyX",
+      "b": "KeyZ",
+      "start": "Enter"
+    },
+    "player2": null,
+    "overlay": "KeyH",
+    "fullscreen": "KeyF",
+    "about": "KeyI",
+    "pause": "KeyP",
+    "volume": "KeyM"
+  },
+  "features": {
+    "startScreen": true,
+    "controlsOverlay": true,
+    "aboutScreen": true,
+    "pauseOnBlur": true,
+    "fullscreenButton": true,
+    "runtimeRemap": false,
+    "saveStates": false,
+    "gamepad": false,
+    "touchControls": false
+  },
+  "shell": {
+    "theme": "fixture",
+    "startPrompt": "Click or press any key to start",
+    "controllerDiagram": true,
+    "volume": 1
+  },
+  "copyright": "Copyright 2026, Fixture Maker.",
+  "contactEmail": "fixture@example.com",
+  "privacyUrl": null,
+  "privacyUpdated": "2026-12-02",
+  "desktop": {
+    "scheme": "fixturedemo",
+    "appName": "Fixture Demo",
+    "appId": "io.itch.fixture-demo"
+  },
+  "names": {
+    "itchZip": "{slug}-html5.zip",
+    "desktopZip": "{slug}-{version}-{os}-{arch}.zip",
+    "desktopFolder": "{title} {version} ({osName} {arch})"
+  },
+  "targets": {}
+}

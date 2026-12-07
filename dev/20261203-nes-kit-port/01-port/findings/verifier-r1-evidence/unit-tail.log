@@ -1,0 +1,12 @@
+✔ vendor update into a scratch target gives the committed tree hash; a second run leaves it alone (2232.737166ms)
+✔ vendor update refuses an installed version that is not the pin (307.402084ms)
+✔ vendor update skips browser/, index.js and .d.ts, and refuses a file naming a global (600.0215ms)
+✔ vendor: bad usage exits 2 (551.701417ms)
+ℹ tests 109
+ℹ suites 0
+ℹ pass 109
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13048.28325

@@ -1,0 +1,47 @@
+{
+ "emulator": "boytacean 0.15.0",
+ "rom": "squares.gbc",
+ "mode": "cgb",
+ "bootPrerollFrames": 450,
+ "frames": 700,
+ "fbBytes": 69120,
+ "wasmBytes": 776284,
+ "audioRate": 44100,
+ "audioChannels": 2,
+ "initMs": 113.7,
+ "runMs": 185.9,
+ "msPerFrame": 0.266,
+ "frame": {
+  "hash": "887f5011537ed961",
+  "structHash": "499fecdb8afe",
+  "distinct": 6,
+  "nonBlackPct": 100,
+  "palette": [
+   "f8f8f8",
+   "c8a8f8",
+   "302060",
+   "8850c8",
+   "384058",
+   "9090a0"
+  ]
+ },
+ "checkpoints": {
+  "30": "c2bf04a0dce72cec/9f72e286e7f8",
+  "100": "44124567ad948415/48ef9a44fc9f",
+  "200": "33a5b94332a6ef50/e6c84f998d41",
+  "300": "077f3a5af182467c/4c7bad367f17",
+  "400": "525fbe75a84d83d7/20adf339aefa",
+  "500": "843c3f898d7e69d2/c1e119de1b69",
+  "600": "7ce603d3c1e5eb26/94b42533be45",
+  "699": "887f5011537ed961/499fecdb8afe"
+ },
+ "audioL": {
+  "n": 0,
+  "peak": 0,
+  "rms": 0,
+  "mean": 0,
+  "swing": 0,
+  "nonZeroPct": 0
+ },
+ "samplesPerFrame": 0
+}

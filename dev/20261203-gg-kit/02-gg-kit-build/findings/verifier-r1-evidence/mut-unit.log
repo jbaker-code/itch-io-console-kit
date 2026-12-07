@@ -1,0 +1,40 @@
+== prefix (src/tests/unit/kit.test.mjs)
+ℹ fail 2
+✖ failing tests:
+✖ package.json depends on the SDK by a file: path to its sibling folder, and the link resolves to it (0.687417ms)
+ℹ pass 7
+✖ storage keys use the `gg-itch:<slug>:` prefix: the entry passes storagePrefix "gg-itch" to the SDK boot() (0.949333ms)
+== checksumRefuse (src/tests/unit/rom.test.mjs src/tests/unit/rom-check.test.mjs)
+✖ a wrong checksum is a warning the doctor prints, and the build is not stopped by it (293.795ms)
+✖ a wrong checksum is caught on every size code whose checksum is compared, and only on those (0.164042ms)
+ℹ fail 4
+✖ failing tests:
+ℹ pass 18
+✖ the header is searched at 0x7FF0, then 0x3FF0, then 0x1FF0 (0.366041ms)
+✖ warnings, not errors: a wrong checksum, an unknown size code, a size that differs from the header, not whole banks, over 1 MB (0.185ms)
+== smsAccept (src/tests/unit/rom.test.mjs)
+ℹ fail 1
+✖ failing tests:
+ℹ pass 13
+✖ refused: empty, not bytes, a copier header, under 8 KB, over 4 MB, no TMR SEGA, Master System, an unknown region (7.633042ms)
+== copierAccept (src/tests/unit/rom.test.mjs)
+ℹ fail 1
+✖ failing tests:
+ℹ pass 13
+✖ refused: empty, not bytes, a copier header, under 8 KB, over 4 MB, no TMR SEGA, Master System, an unknown region (1.023292ms)
+== titleFrame100 (src/tests/unit/kit.test.mjs)
+ℹ fail 2
+✖ failing tests:
+✖ package.json depends on the SDK by a file: path to its sibling folder, and the link resolves to it (0.513333ms)
+ℹ pass 7
+✖ the manifest carries the Game Gear facts: screen, two aspects, theme, ROM check knobs, itch scenes, emulator record, no vendor spec (0.62975ms)
+== stereoSwap (src/tests/unit/emulator.test.mjs)
+ℹ fail 1
+✖ failing tests:
+ℹ pass 19
+✖ stereo: the Game Gear's port 0x06 panning comes out as the ROM asks, left only and right only (22.243458ms)
+== windowOff (src/tests/unit/emulator.test.mjs)
+ℹ fail 1
+✖ failing tests:
+✖ golden: the picture at fixed frames with a fixed press list, on both ROMs (equal to the planner's folded page in Chromium) (1805.495ms)
+ℹ pass 19

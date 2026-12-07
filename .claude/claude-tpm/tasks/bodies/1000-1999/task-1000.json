@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1000",
+  "state": "open",
+  "headline": "Game Gear kit train: decisions for Jason to review",
+  "labels": [
+    "gg-kit",
+    "decisions"
+  ],
+  "summary": "Decisions the orchestrator made on Jason's behalf during the Game Gear kit train (epic dev/20261203-gg-kit/). One subtask per decision; tick it once reviewed. Full reasoning in dev/20261203-gg-kit/00-epic-plan/decisions.md and session 0004 notes (.claude/claude-tpm/sessions/session-0004/).",
+  "context": "Train: dev/20261203-gg-kit/ (epic-plan.md, punchlist.md, decisions.md). Kit: ../itch-io-game-gear-kit.",
+  "subtasks": [
+    {
+      "key": "d1",
+      "text": "Models: researcher, planner, builder, verifier on opus; test-writer, documentarian, bug-fixer on sonnet (Jason accepted the roster)",
+      "state": "open"
+    },
+    {
+      "key": "d2",
+      "text": "Names: command gg-itch, storage prefix gg-itch, kit folder ../itch-io-game-gear-kit (working names; #4.1 can rename)",
+      "state": "open"
+    },
+    {
+      "key": "d3",
+      "text": "Licence rule: permissive emulator -> train continues; copyleft-only -> train halts for Jason",
+      "state": "open"
+    },
+    {
+      "key": "d4",
+      "text": "Emulator: mohrt/mastersystem (MIT, pure TS, 88 KB bundle) over Sandopolis (MIT, 6 MB wasm = ~8 MB base64 per game). Accepted risk: one-month-old single-author core with no npm package, probably AI-written; the kit owns a pinned bundle. See dev/20261203-gg-kit/01-gg-emulator-research/findings/emulator-survey.md",
+      "state": "open"
+    },
+    {
+      "key": "d5",
+      "text": "Scope set by orchestrator for phase 02: Game Gear ROMs (.gg) only; battery saves, Master System ROMs and Gear-to-Gear link left to the planner to decide and record (02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d6",
+      "text": "Vendoring: bundle built with a pinned esbuild via npx in scratch by a kit script (not a kit dependency), LICENSE + VERSION + sha256 vendored; same pattern as the GB kit's vendor-binjgb.mjs",
+      "state": "open"
+    },
+    {
+      "key": "d7",
+      "text": "Display aspect: 10:9 (square pixels, as Gearsystem shows) default, 4:3 offered; real-unit pixel shape unverified. Planner D1 (dev/20261203-gg-kit/02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d8",
+      "text": "Button config names one/two (labelled 1 and 2) because numeric keys break the SDK press parser and key order; keys Z=1, X=2, Enter=Start. Planner D2/D3 (dev/20261203-gg-kit/02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d9",
+      "text": "ROM checks: refuse missing TMR SEGA, SMS region, copier header, Codemasters/Korean mappers; wrong checksum only warns (GG BIOS doesn't check it). Planner D4/D6 (dev/20261203-gg-kit/02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d10",
+      "text": "Scope out: Master System ROMs (.sms, 256x192), battery saves, Gear-to-Gear link. Planner D5/D7/D8 (dev/20261203-gg-kit/02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d11",
+      "text": "Repo URL guess https://github.com/jbaker-code/itch-io-game-gear-kit (squares READMEs credit codercowboy instead). Planner D9 (dev/20261203-gg-kit/02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d12",
+      "text": "Example ROM licence stated as MIT (squares-game-gear's LICENSE), NOTICE lists SMSlib (PD), devkitSMS startup (GPL + linking exception), m5x7 tiles (CC0). Planner D10 (dev/20261203-gg-kit/02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d13",
+      "text": "itch verify titleFrame 100 (not 500 like NES/GB): Start only acts during the intro on 100-squares. Planner D11 (dev/20261203-gg-kit/02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d14",
+      "text": "SDK change S1 approved: delete audit moved into an exported src/tests/lib/source-audit.mjs plus a scratch-rule audit kits call from their own tests. S2 (verifyKit press check) skipped; S3 (itch.titleButton) only if titleFrame 100 fails in the page",
+      "state": "open"
+    },
+    {
+      "key": "d15",
+      "text": "itch.titleFrame changed 100 -> 80 (builder question 6): at 100 the Start press lands ~5 frames before the intro animates by itself, so check 3 could pass without proving the press; 80 leaves ~25 frames of margin each side. Test-writer makes the change and re-proves check 3",
+      "state": "open"
+    },
+    {
+      "key": "d16",
+      "text": "Builder decisions B1-B5 accepted (Codemasters refused by the adapter so 'rom info' still names it; optional core injection; small-ROM checksum ranges per SMS Power, unverified on hardware; specs press button 1 at the still menu; README/source-layout drafts). (02-gg-kit-build/findings/decisions.md)",
+      "state": "open"
+    },
+    {
+      "key": "d17",
+      "text": "GB kit's schema.test.mjs cwd: os.tmpdir() (flagged by the new SDK scratch audit) left for when the NES and GB kits adopt the audit; filed as a session punchlist item",
+      "state": "open"
+    },
+    {
+      "key": "d18",
+      "text": "Stereo panning proven in Node only; the page test proves audio reaches the audio path but not per-speaker panning. No SDK change (per-channel peak in audioStats) in this train; a later SDK feature if wanted",
+      "state": "open"
+    },
+    {
+      "key": "d19",
+      "text": "No separate licence file ships for the example ROM or devkitSMS: NOTICE.txt (in every zip and on the about screen) states the example is MIT and lists SMSlib (PD), devkitSMS startup (GPL + linking exception), m5x7 (CC0). Adding example/LICENSE.txt (ships as LICENSE.game.txt) needs no code if you want it. Documentarian question 9",
+      "state": "open"
+    },
+    {
+      "key": "d20",
+      "text": "Kit README rule: cli.test.mjs fails on any lowercase word after 'gg-itch' in the README, so prose must not say 'the gg-itch command'; recorded in the kit CLAUDE.md and SDK kit-contract section 18. Possibly loosen the test later",
+      "state": "open"
+    },
+    {
+      "key": "d21",
+      "text": "Verifier PASS with concerns; one sonnet bug-fixer round for kit-only concerns C1 (untrue docs), C2 (Game Boy leftovers), C9 (labels), C4 (README note on dangling tooling links)",
+      "state": "open"
+    },
+    {
+      "key": "d22",
+      "text": "Deferred follow-ups from the GG verifier: C3 scratch-audit spellings not caught (aliased tmpdir import, require, process.env['TMPDIR'], literal /tmp); C5 the kit's modified copy of the SDK's test page.mjs and the no-copy test's blind spot; C6 SDK Electron 'save' launch flake; C8 test gaps (canvas parity in boot.spec, no-press control for check 3, itch headers). See 02-gg-kit-build/findings/verifier-r1-verdict.md",
+      "state": "open"
+    },
+    {
+      "key": "d23",
+      "text": "Example icon is the Squares art shared with the NES and GB examples, not redrawn for the Game Gear (kit docs/publishing.md marks it a question for the owner)",
+      "state": "open"
+    },
+    {
+      "key": "d24",
+      "text": "Two C9 items left for an SDK change: the doctor prints the GG checksum warning under the rom-size label, and 'vendor verify' says the kit has no vendored emulator (kit vendors without npm). See 02-gg-kit-build/findings/questions.md",
+      "state": "open"
+    }
+  ],
+  "timestamps": {
+    "createdAt": "2026-12-03T12:37:02-08:00",
+    "updatedAt": "2026-12-03T16:24:40-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-03T12:37:02-08:00",
+      "op": "create"
+    },
+    {
+      "at": "2026-12-03T12:37:07-08:00",
+      "op": "subtask",
+      "key": "d1",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T12:37:07-08:00",
+      "op": "subtask",
+      "key": "d2",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T12:37:08-08:00",
+      "op": "subtask",
+      "key": "d3",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:04:00-08:00",
+      "op": "subtask",
+      "key": "d4",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:04:01-08:00",
+      "op": "subtask",
+      "key": "d5",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:04:01-08:00",
+      "op": "subtask",
+      "key": "d6",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:44-08:00",
+      "op": "subtask",
+      "key": "d7",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:45-08:00",
+      "op": "subtask",
+      "key": "d8",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:45-08:00",
+      "op": "subtask",
+      "key": "d9",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:45-08:00",
+      "op": "subtask",
+      "key": "d10",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:45-08:00",
+      "op": "subtask",
+      "key": "d11",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:45-08:00",
+      "op": "subtask",
+      "key": "d12",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:46-08:00",
+      "op": "subtask",
+      "key": "d13",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T14:15:46-08:00",
+      "op": "subtask",
+      "key": "d14",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T15:04:32-08:00",
+      "op": "subtask",
+      "key": "d15",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T15:04:32-08:00",
+      "op": "subtask",
+      "key": "d16",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T15:04:32-08:00",
+      "op": "subtask",
+      "key": "d17",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T15:29:04-08:00",
+      "op": "subtask",
+      "key": "d18",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T15:50:53-08:00",
+      "op": "subtask",
+      "key": "d19",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T15:50:53-08:00",
+      "op": "subtask",
+      "key": "d20",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T16:20:49-08:00",
+      "op": "subtask",
+      "key": "d21",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T16:20:49-08:00",
+      "op": "subtask",
+      "key": "d22",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T16:24:39-08:00",
+      "op": "subtask",
+      "key": "d23",
+      "action": "add"
+    },
+    {
+      "at": "2026-12-03T16:24:40-08:00",
+      "op": "subtask",
+      "key": "d24",
+      "action": "add"
+    }
+  ]
+}

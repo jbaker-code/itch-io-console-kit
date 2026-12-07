@@ -1,0 +1,58 @@
+{
+ "emulator": "sandopolis",
+ "rom": "tone-440-left.gg",
+ "frames": 300,
+ "schedule": "none",
+ "inputChangedAt": [],
+ "scripted": {
+  "checkpoints": {
+   "30": {
+    "hash": "fc25121efb4a45f6",
+    "gg12": "a8fd2e78a831",
+    "distinct": 1,
+    "alpha255": true,
+    "top": [
+     "000x23040"
+    ]
+   },
+   "200": {
+    "hash": "fc25121efb4a45f6",
+    "gg12": "a8fd2e78a831",
+    "distinct": 1,
+    "alpha255": true,
+    "top": [
+     "000x23040"
+    ]
+   }
+  },
+  "flashFrames": 0,
+  "firstFlash": null,
+  "msPerFrame": 0.659,
+  "audio": {
+   "sampleRate": 48000,
+   "left": {
+    "n": 240277,
+    "peak": 0.0854,
+    "rms": 0.0831,
+    "mean": 0,
+    "nonZeroPct": 100,
+    "hz": 440.3
+   },
+   "right": {
+    "n": 240277,
+    "peak": 0,
+    "rms": 0,
+    "mean": 0,
+    "nonZeroPct": 0,
+    "hz": 0
+   }
+  }
+ },
+ "control": {
+  "checkpoints": {
+   "30": "fc25121efb4a45f6",
+   "200": "fc25121efb4a45f6"
+  },
+  "flashFrames": 0
+ }
+}

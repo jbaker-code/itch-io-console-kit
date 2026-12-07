@@ -1,0 +1,145 @@
+{
+ "emulator": "sandopolis",
+ "rom": "square-lab.gg",
+ "frames": 1200,
+ "schedule": "lab",
+ "inputChangedAt": [
+  449,
+  519,
+  600,
+  800,
+  1000,
+  1199
+ ],
+ "scripted": {
+  "checkpoints": {
+   "30": {
+    "hash": "fc7bc70fa8de6eb7",
+    "gg12": "fd8cc07954e9",
+    "distinct": 1,
+    "alpha255": true,
+    "top": [
+     "fffx23040"
+    ]
+   },
+   "299": {
+    "hash": "db62f14a62321e6c",
+    "gg12": "d58fa8e4c92f",
+    "distinct": 3,
+    "alpha255": true,
+    "top": [
+     "fffx21609",
+     "222x1395",
+     "f69x36"
+    ]
+   },
+   "449": {
+    "hash": "5bc3ec63cfdfc5e9",
+    "gg12": "979dc0f7ffbf",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx12467",
+     "ec1x10000",
+     "222x523",
+     "f69x50"
+    ]
+   },
+   "519": {
+    "hash": "bef488e6495fd23a",
+    "gg12": "b2e63f8607cd",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx12439",
+     "ec1x10000",
+     "222x523",
+     "f69x78"
+    ]
+   },
+   "600": {
+    "hash": "81c1b86dd6c7812c",
+    "gg12": "f4ba0dd60b53",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx13439",
+     "ec1x9000",
+     "222x523",
+     "f69x78"
+    ]
+   },
+   "800": {
+    "hash": "bef488e6495fd23a",
+    "gg12": "b2e63f8607cd",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx12439",
+     "ec1x10000",
+     "222x523",
+     "f69x78"
+    ]
+   },
+   "1000": {
+    "hash": "d57e7ca75ab55502",
+    "gg12": "168b6c03aa9d",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx12539",
+     "ec1x9900",
+     "222x523",
+     "f69x78"
+    ]
+   },
+   "1199": {
+    "hash": "64f8679de36ed52c",
+    "gg12": "98adb8f06393",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx12316",
+     "ec1x10000",
+     "222x604",
+     "f69x120"
+    ]
+   }
+  },
+  "flashFrames": 0,
+  "firstFlash": null,
+  "msPerFrame": 1.152,
+  "audio": {
+   "sampleRate": 48000,
+   "left": {
+    "n": 961111,
+    "peak": 0,
+    "rms": 0,
+    "mean": 0,
+    "nonZeroPct": 0,
+    "hz": 0
+   },
+   "right": {
+    "n": 961111,
+    "peak": 0,
+    "rms": 0,
+    "mean": 0,
+    "nonZeroPct": 0,
+    "hz": 0
+   }
+  }
+ },
+ "control": {
+  "checkpoints": {
+   "30": "fc7bc70fa8de6eb7",
+   "299": "db62f14a62321e6c",
+   "449": "db62f14a62321e6c",
+   "519": "db62f14a62321e6c",
+   "600": "db62f14a62321e6c",
+   "800": "db62f14a62321e6c",
+   "1000": "db62f14a62321e6c",
+   "1199": "db62f14a62321e6c"
+  },
+  "flashFrames": 0
+ }
+}

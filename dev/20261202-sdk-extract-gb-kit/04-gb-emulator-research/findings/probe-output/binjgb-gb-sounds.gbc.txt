@@ -1,0 +1,65 @@
+title: "GB-SOUNDS"
+cgb flag: CGB_FLAG_SUPPORTED
+sgb flag: SGB_FLAG_NONE
+cart type: CART_TYPE_ROM_ONLY
+rom size: ROM_SIZE_32K
+ext ram size: EXT_RAM_SIZE_NONE
+header checksum: 0x41 [OK]
+{
+ "emulator": "binjgb",
+ "rom": "gb-sounds.gbc",
+ "frames": 700,
+ "fbBytes": 92160,
+ "wasmBytes": 88652,
+ "initMs": 0.9,
+ "runMs": 143,
+ "msPerFrame": 0.204,
+ "frame": {
+  "hash": "53e4e45639d80585",
+  "structHash": "97e6d9979b0a",
+  "distinct": 2,
+  "nonBlackPct": 84.1,
+  "palette": [
+   "f8f8f8",
+   "000000"
+  ]
+ },
+ "checkpoints": {
+  "30": "3c10591de72a3eb4/c07533a0411c",
+  "100": "e26bbd5285dd3c1a/b58cdb1800a3",
+  "200": "e4f9d91366cb39be/1e59e9bedab4",
+  "300": "d7d4f7112ea0a6e1/40859568fb9a",
+  "400": "31da9b9a9dc46cda/152243a9cc88",
+  "500": "505e42e32104cace/6ccc5b492efc",
+  "600": "5259d084b74afd90/7d0b62289d6b",
+  "699": "53e4e45639d80585/97e6d9979b0a"
+ },
+ "audioL": {
+  "n": 570400,
+  "peak": 0.7843,
+  "rms": 0.1994,
+  "mean": 0.1539,
+  "swing": 0.6305,
+  "nonZeroPct": 82.8
+ },
+ "audioR": {
+  "n": 570400,
+  "peak": 0.7843,
+  "rms": 0.1994,
+  "mean": 0.1539,
+  "swing": 0.6305,
+  "nonZeroPct": 82.8
+ },
+ "rawAudioSample": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  64,
+  62,
+  54,
+  48,
+  60
+ ]
+}

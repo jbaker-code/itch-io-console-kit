@@ -1,0 +1,41 @@
+{
+ "emulator": "@slurrps/prismboy 1.1.0",
+ "rom": "squares.gb",
+ "cgbMode": false,
+ "useBootRom": false,
+ "frames": 700,
+ "bundleBytes": 96920,
+ "initMs": 1.1,
+ "runMs": 417.6,
+ "msPerFrame": 0.597,
+ "frame": {
+  "hash": "12c733d4cf33627a",
+  "structHash": "e4d535ebf99d",
+  "distinct": 3,
+  "nonBlackPct": 100,
+  "palette": [
+   "e0f8d0",
+   "081820",
+   "88c070"
+  ]
+ },
+ "checkpoints": {
+  "30": "c3c87c686e3ccd36/46e2096b9079",
+  "100": "c3c87c686e3ccd36/46e2096b9079",
+  "200": "c5c6fcea5017e62f/ba8f9f7f3b7c",
+  "300": "2b2e18d25cd5c87a/9f72e286e7f8",
+  "400": "aa287f2b885f67ab/b65e170409b9",
+  "500": "2cd2fa8e5c33df81/e79606cacf22",
+  "600": "ef83cffa00462e5c/74264a4c906c",
+  "699": "12c733d4cf33627a/e4d535ebf99d"
+ },
+ "audioMono": {
+  "n": 528862,
+  "peak": 0,
+  "rms": 0,
+  "mean": 0,
+  "swing": 0,
+  "nonZeroPct": 0
+ },
+ "samplesPerFrame": 755.5
+}

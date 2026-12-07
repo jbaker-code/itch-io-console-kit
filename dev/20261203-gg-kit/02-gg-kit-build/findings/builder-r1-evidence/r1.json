@@ -1,0 +1,102 @@
+{
+ "titleFrame": 100,
+ "node": [
+  {
+   "press": 60,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 90,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 120,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 150,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 180,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 210,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 240,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 270,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 300,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 330,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 360,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 390,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 420,
+   "startActs": false,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 450,
+   "startActs": false,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 480,
+   "startActs": false,
+   "pictureMovesAnyway": false
+  }
+ ],
+ "pageRuns": [
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 131
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 131
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 131
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 131
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 131
+  }
+ ]
+}

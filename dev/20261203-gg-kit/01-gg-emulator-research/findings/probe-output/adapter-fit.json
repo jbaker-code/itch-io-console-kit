@@ -1,0 +1,52 @@
+{
+ "frames": 450,
+ "before": {
+  "mastersystem": {
+   "allBlack": true,
+   "alpha255": true
+  },
+  "sandopolis": {
+   "allBlack": true,
+   "alpha255": true
+  }
+ },
+ "reset": {
+  "mastersystem": {
+   "fresh": "3ab8f5fb876f8708",
+   "freshAgain": "3ab8f5fb876f8708",
+   "afterPowerOn": "3ab8f5fb876f8708"
+  },
+  "sandopolis": {
+   "fresh": "3ab8f5fb876f8708",
+   "afterSoftReset": "3ab8f5fb876f8708"
+  }
+ },
+ "twins": {
+  "mastersystem": {
+   "pressed": "16ee89285ecc7cf5",
+   "idle": "082e44dd0fe62e9e"
+  },
+  "sandopolis": {
+   "pressed": "16ee89285ecc7cf5",
+   "idle": "082e44dd0fe62e9e"
+  }
+ },
+ "badRom": {
+  "empty": {
+   "mastersystem": {
+    "ok": "fc25121efb4a45f6"
+   },
+   "sandopolis": {
+    "threw": "Start offset -1 is outside the bounds of the buffer"
+   }
+  },
+  "junk100": {
+   "mastersystem": {
+    "ok": "fc25121efb4a45f6"
+   },
+   "sandopolis": {
+    "ok": "fc25121efb4a45f6"
+   }
+  }
+ }
+}

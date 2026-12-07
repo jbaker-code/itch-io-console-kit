@@ -1,0 +1,28 @@
+frame     0 boot                        389995973  389995973 same
+frame     0 after startGame             389995973  389995973 same
+frame     1 advance 1                  1172977605 2000157509 DIFFERENT
+frame    60 advance 59                 4089654725 4089654725 same
+frame   200 advance 140                4099440480 4099440480 same
+frame   400 advance 200                2050557768 3115677507 DIFFERENT
+frame   500 advance 100                2050557768 3115677507 DIFFERENT
+frame   560 advance 60                 2050557768 3115677507 DIFFERENT
+frame   686 tap start 6 120            2960799741 4172646381 DIFFERENT
+frame   722 tap down 6 30               900823601 2877315193 DIFFERENT
+frame  1088 tap a 6 360                3978993984 2645167324 DIFFERENT
+frame  1088 hold a                     3978993984 2645167324 DIFFERENT
+frame  1104 tap right 8 8               433643080 2682099716 DIFFERENT
+frame  1120 tap right 8 8              2222029032  210577108 DIFFERENT
+frame  1136 tap right 8 8              2528188724 2605341776 DIFFERENT
+frame  1152 tap down 8 8               1384511115 1107277887 DIFFERENT
+frame  1168 tap down 8 8               1801149069 4126304465 DIFFERENT
+frame  1184 tap left 8 8               2903193793 3030547125 DIFFERENT
+frame  1212 tap left 8 20              4155201752 3168826728 DIFFERENT
+frame  1212 release a                  4155201752 3168826728 DIFFERENT
+frame  1332 advance 120                2073588864 3858784012 DIFFERENT
+frame  1368 tap select 6 30            2073588864 3858784012 DIFFERENT
+frame  1434 tap b 6 60                 2073588864 3858784012 DIFFERENT
+frame  2034 advance 600                2073588864 3858784012 DIFFERENT
+stage DOM after the neutral rename and without the SDK licence entry (1 found): identical (42087 chars)
+hooks: baseline __consoleKit, new __consoleKit; screens at boot: start / start; 16 distinct hashes in the run
+page problems: baseline 0, new 0 
+parity: 4 of 24 checkpoints identical

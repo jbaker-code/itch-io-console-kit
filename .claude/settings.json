@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "jbc@jbc-market-1.0.0": true,
+    "claude-tpm@claude-tpm-market-0.2.0-beta": true
+  }
+}

@@ -1,0 +1,5 @@
+
+> itch-io-nes-kit@0.1.0 build:check
+> node bin/nes-itch build check
+
+fresh  dist/single-file/one-hundred-squares.html: matches a rebuild from example/

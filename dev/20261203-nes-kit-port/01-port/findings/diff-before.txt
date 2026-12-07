@@ -1,0 +1,123 @@
+Only in ../itch-io-nes-kit: .DS_Store
+Files ../itch-io-nes-kit/CLAUDE.md and tmp/nes-kit-copy/CLAUDE.md differ
+Files ../itch-io-nes-kit/README.md and tmp/nes-kit-copy/README.md differ
+Files ../itch-io-nes-kit/bin/nes-itch and tmp/nes-kit-copy/bin/nes-itch differ
+Files ../itch-io-nes-kit/docs/config-guide.md and tmp/nes-kit-copy/docs/config-guide.md differ
+Files ../itch-io-nes-kit/docs/licensing.md and tmp/nes-kit-copy/docs/licensing.md differ
+Files ../itch-io-nes-kit/docs/publishing.md and tmp/nes-kit-copy/docs/publishing.md differ
+Files ../itch-io-nes-kit/docs/source-layout.md and tmp/nes-kit-copy/docs/source-layout.md differ
+Files ../itch-io-nes-kit/docs/technical.md and tmp/nes-kit-copy/docs/technical.md differ
+Files ../itch-io-nes-kit/game/README.md and tmp/nes-kit-copy/game/README.md differ
+Files ../itch-io-nes-kit/package-lock.json and tmp/nes-kit-copy/package-lock.json differ
+Files ../itch-io-nes-kit/package.json and tmp/nes-kit-copy/package.json differ
+Only in ../itch-io-nes-kit: releases
+Only in ../itch-io-nes-kit/src: assets
+Only in ../itch-io-nes-kit/src/build: build-all.mjs
+Only in ../itch-io-nes-kit/src/build: config-guide.mjs
+Only in ../itch-io-nes-kit/src/build: config-walk.mjs
+Only in ../itch-io-nes-kit/src/build: config.mjs
+Only in ../itch-io-nes-kit/src/build: deterministic.mjs
+Only in ../itch-io-nes-kit/src/build: dev-server.mjs
+Only in ../itch-io-nes-kit/src/build: doctor.mjs
+Only in ../itch-io-nes-kit/src/build: electron-app.mjs
+Only in ../itch-io-nes-kit/src/build: electron-package.mjs
+Only in ../itch-io-nes-kit/src/build: game-folder.mjs
+Only in ../itch-io-nes-kit/src/build: icon.mjs
+Only in ../itch-io-nes-kit/src/build: image.mjs
+Only in ../itch-io-nes-kit/src/build: inline.mjs
+Only in ../itch-io-nes-kit/src/build: itch-images.mjs
+Only in ../itch-io-nes-kit/src/build: itch-listing.mjs
+Only in ../itch-io-nes-kit/src/build: itch-scenes.mjs
+Only in ../itch-io-nes-kit/src/build: itch-verify.mjs
+Only in ../itch-io-nes-kit/src/build: itch-zip.mjs
+Only in ../itch-io-nes-kit/src/build: move-aside.mjs
+Only in ../itch-io-nes-kit/src/build: names.mjs
+Only in ../itch-io-nes-kit/src/build: notices.mjs
+Only in ../itch-io-nes-kit/src/build: png.mjs
+Only in ../itch-io-nes-kit/src/build: release.mjs
+Only in ../itch-io-nes-kit/src/build: rom-check.mjs
+Files ../itch-io-nes-kit/src/build/rom.mjs and tmp/nes-kit-copy/src/build/rom.mjs differ
+Only in ../itch-io-nes-kit/src/build: shell-texts.mjs
+Only in ../itch-io-nes-kit/src/build: single-file.mjs
+Only in ../itch-io-nes-kit/src/build: version-check.mjs
+Only in tmp/nes-kit-copy/src: console.mjs
+Only in ../itch-io-nes-kit/src: electron
+Only in ../itch-io-nes-kit/src/emulator: adapter.mjs
+Only in ../itch-io-nes-kit/src: itch
+Only in tmp/nes-kit-copy/src: kit.mjs
+Only in ../itch-io-nes-kit/src/shell: app.mjs
+Only in tmp/nes-kit-copy/src/shell: entry.mjs
+Only in ../itch-io-nes-kit/src/shell: index.template.html
+Only in ../itch-io-nes-kit/src/shell: platform.mjs
+Only in ../itch-io-nes-kit/src/shell: runtime
+Only in ../itch-io-nes-kit/src/shell: screens
+Only in ../itch-io-nes-kit/src/shell/styles: about.css
+Only in ../itch-io-nes-kit/src/shell/styles: base.css
+Only in ../itch-io-nes-kit/src/shell/styles: overlay.css
+Only in ../itch-io-nes-kit/src/shell/styles: start-screen.css
+Files ../itch-io-nes-kit/src/shell/styles/theme-nes.css and tmp/nes-kit-copy/src/shell/styles/theme-nes.css differ
+Only in ../itch-io-nes-kit/src/shell: testhooks.mjs
+Files ../itch-io-nes-kit/src/tests/browser/TESTS.md and tmp/nes-kit-copy/src/tests/browser/TESTS.md differ
+Files ../itch-io-nes-kit/src/tests/browser/audio.spec.mjs and tmp/nes-kit-copy/src/tests/browser/audio.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/boot.spec.mjs and tmp/nes-kit-copy/src/tests/browser/boot.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/config.spec.mjs and tmp/nes-kit-copy/src/tests/browser/config.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/dev.spec.mjs and tmp/nes-kit-copy/src/tests/browser/dev.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/itch.spec.mjs and tmp/nes-kit-copy/src/tests/browser/itch.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/keyboard.spec.mjs and tmp/nes-kit-copy/src/tests/browser/keyboard.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/layout.spec.mjs and tmp/nes-kit-copy/src/tests/browser/layout.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/lib/env.mjs and tmp/nes-kit-copy/src/tests/browser/lib/env.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/lib/page.mjs and tmp/nes-kit-copy/src/tests/browser/lib/page.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/lib/variants.mjs and tmp/nes-kit-copy/src/tests/browser/lib/variants.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/playwright.config.mjs and tmp/nes-kit-copy/src/tests/browser/playwright.config.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/runtime.spec.mjs and tmp/nes-kit-copy/src/tests/browser/runtime.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/screens.spec.mjs and tmp/nes-kit-copy/src/tests/browser/screens.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/wiring.spec.mjs and tmp/nes-kit-copy/src/tests/browser/wiring.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/electron/electron.spec.mjs and tmp/nes-kit-copy/src/tests/electron/electron.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/electron/playwright.config.mjs and tmp/nes-kit-copy/src/tests/electron/playwright.config.mjs differ
+Only in ../itch-io-nes-kit/src/tests/fixtures: bad-mapper
+Only in ../itch-io-nes-kit/src/tests/fixtures: big-icon
+Only in ../itch-io-nes-kit/src/tests/fixtures: dup-keys
+Only in ../itch-io-nes-kit/src/tests/fixtures: inline
+Only in tmp/nes-kit-copy/src/tests/fixtures: jsnes-boot
+Only in ../itch-io-nes-kit/src/tests/fixtures: placeholder-text
+Only in ../itch-io-nes-kit/src/tests/fixtures: png
+Only in ../itch-io-nes-kit/src/tests/fixtures: two-roms
+Only in ../itch-io-nes-kit/src/tests/unit: audio.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: build-all.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: build-check.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: built-file-links.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: cleanup-guards.test.mjs
+Files ../itch-io-nes-kit/src/tests/unit/cli.test.mjs and tmp/nes-kit-copy/src/tests/unit/cli.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/config-cli.test.mjs and tmp/nes-kit-copy/src/tests/unit/config-cli.test.mjs differ
+Only in ../itch-io-nes-kit/src/tests/unit: config.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: dev-server.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: display.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: doctor.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: electron.test.mjs
+Files ../itch-io-nes-kit/src/tests/unit/emulator.test.mjs and tmp/nes-kit-copy/src/tests/unit/emulator.test.mjs differ
+Only in ../itch-io-nes-kit/src/tests/unit: fullscreen.test.mjs
+Files ../itch-io-nes-kit/src/tests/unit/game-folder.test.mjs and tmp/nes-kit-copy/src/tests/unit/game-folder.test.mjs differ
+Only in ../itch-io-nes-kit/src/tests/unit: icon.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: inline.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: input.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: itch-cli.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: itch-game-listing.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: itch-zip.test.mjs
+Only in tmp/nes-kit-copy/src/tests/unit: kit-build.test.mjs
+Only in tmp/nes-kit-copy/src/tests/unit: kit.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: loop.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: move-aside.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: names.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: notices.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: platform.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: png.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: release.test.mjs
+Files ../itch-io-nes-kit/src/tests/unit/rom-check.test.mjs and tmp/nes-kit-copy/src/tests/unit/rom-check.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/schema.test.mjs and tmp/nes-kit-copy/src/tests/unit/schema.test.mjs differ
+Only in ../itch-io-nes-kit/src/tests/unit: screens.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: shell-boundary.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: single-file.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: storage.test.mjs
+Only in ../itch-io-nes-kit/src/tests/unit: testhooks.test.mjs
+Files ../itch-io-nes-kit/src/tests/unit/vendor.test.mjs and tmp/nes-kit-copy/src/tests/unit/vendor.test.mjs differ
+Only in ../itch-io-nes-kit/src: tools

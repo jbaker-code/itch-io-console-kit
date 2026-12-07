@@ -1,0 +1,7 @@
+as expected  A0 NES cli.test.mjs as it is  []
+as expected  A0 NES rom-check.test.mjs as it is  
+as expected  A3 NES cli.test.mjs with M3  src/tests/unit/cli.test.mjs:42: a path built straight from the temp dir: use scratchRoot(root) / scratchDir(root, ...parts) from build/scratch-root.mjs: const dir = path.join(path.join(fs.realpathSync(os.tmpdir()), 'console-kit', 't1-01'), `${name}-${process.pid}-${Date.now()}`);
+as expected  A4 NES rom-check.test.mjs with M4  src/tests/unit/rom-check.test.mjs:31: path.resolve(os.tmpdir()) does not follow the temp dir's symlink (macOS /var is /private/var), so a guard built on it never matches: compare against fs.realpathSync(os.tmpdir()): for (const d of made) if (path.resolve(d).startsWith(path.resolve(os.tmpdir()) + path.sep)) fs.rmSync(d, { recursive: true, force: true });
+as expected  B0 kit scratch-rule on an unmutated copy  exit 0, ℹ pass 3, ℹ fail 0
+as expected  B3 kit scratch-rule with M3 in cli.test.mjs  exit 1, ℹ pass 2, ℹ fail 1
+as expected  B4 kit scratch-rule with M4 in game-folder.test.mjs  exit 1, ℹ pass 2, ℹ fail 1

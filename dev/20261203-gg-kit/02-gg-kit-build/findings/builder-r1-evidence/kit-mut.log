@@ -1,0 +1,8 @@
+as expected  clean  emulator.test.mjs exit 0  ℹ fail 0  
+as expected  window  emulator.test.mjs exit 1  ℹ fail 1  golden: the picture at fixed frames with a fixed press list, on both ROMs (equal to the planner's folded page in Chromium)
+as expected  stereo  emulator.test.mjs exit 1  ℹ fail 1  stereo: the Game Gear's port 0x06 panning comes out as the ROM asks, left only and right only
+as expected  reset  emulator.test.mjs exit 1  ℹ fail 2  reset() equals a fresh load(), at 10 and 300 frames, for both ROMs, and a second load does too | reset() after the game has moved on brings back the start, not a warm restart (work RAM is cleared)
+as expected  cap  emulator.test.mjs exit 1  ℹ fail 1  undrained audio is capped at maxBufferedSamples per channel, the oldest dropped (mastersystem's own buffer has no cap)
+as expected  checksum  rom.test.mjs exit 1  ℹ fail 5  100-squares.gg: TMR SEGA at 0x7FF0, Game Gear international, 64 KB, Sega mapper, product 9999, checksum 0x6D00 ok, no warnings | square-lab.gg: the same shape, product 9998, checksum 0x027D ok | the checksum: every byte of the declared size but the header's 16 at 0x7FF0, on 32 and 64 KB; a ROM under 32 KB stops 16 bytes short
+as expected  region  rom.test.mjs exit 1  ℹ fail 1  refused: empty, not bytes, a copier header, under 8 KB, over 4 MB, no TMR SEGA, Master System, an unknown region
+as expected  mapper  mappers.test.mjs exit 1  ℹ fail 2  the supported list is no mapper and Sega's; Codemasters and Korean are named and not supported | Codemasters: the header names the mapper and the adapter refuses it by name; nothing is loaded

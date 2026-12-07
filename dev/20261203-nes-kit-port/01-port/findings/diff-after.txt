@@ -1,0 +1,30 @@
+Only in ../itch-io-nes-kit: .DS_Store
+Files ../itch-io-nes-kit/CLAUDE.md and tmp/nes-kit-copy/CLAUDE.md differ
+Files ../itch-io-nes-kit/README.md and tmp/nes-kit-copy/README.md differ
+Files ../itch-io-nes-kit/docs/delivery-plan.md and tmp/nes-kit-copy/docs/delivery-plan.md differ
+Files ../itch-io-nes-kit/docs/licensing.md and tmp/nes-kit-copy/docs/licensing.md differ
+Files ../itch-io-nes-kit/docs/prd.md and tmp/nes-kit-copy/docs/prd.md differ
+Files ../itch-io-nes-kit/docs/publishing.md and tmp/nes-kit-copy/docs/publishing.md differ
+Files ../itch-io-nes-kit/docs/source-layout.md and tmp/nes-kit-copy/docs/source-layout.md differ
+Files ../itch-io-nes-kit/docs/technical.md and tmp/nes-kit-copy/docs/technical.md differ
+Files ../itch-io-nes-kit/package-lock.json and tmp/nes-kit-copy/package-lock.json differ
+Files ../itch-io-nes-kit/package.json and tmp/nes-kit-copy/package.json differ
+Only in ../itch-io-nes-kit: releases
+Files ../itch-io-nes-kit/src/kit.mjs and tmp/nes-kit-copy/src/kit.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/TESTS.md and tmp/nes-kit-copy/src/tests/browser/TESTS.md differ
+Files ../itch-io-nes-kit/src/tests/browser/dev.spec.mjs and tmp/nes-kit-copy/src/tests/browser/dev.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/itch.spec.mjs and tmp/nes-kit-copy/src/tests/browser/itch.spec.mjs differ
+Only in tmp/nes-kit-copy/src/tests/browser/lib: check-chromium.mjs
+Only in tmp/nes-kit-copy/src/tests/browser/lib: cross-origin.mjs
+Files ../itch-io-nes-kit/src/tests/browser/lib/env.mjs and tmp/nes-kit-copy/src/tests/browser/lib/env.mjs differ
+Files ../itch-io-nes-kit/src/tests/browser/playwright.config.mjs and tmp/nes-kit-copy/src/tests/browser/playwright.config.mjs differ
+Files ../itch-io-nes-kit/src/tests/electron/electron.spec.mjs and tmp/nes-kit-copy/src/tests/electron/electron.spec.mjs differ
+Files ../itch-io-nes-kit/src/tests/electron/playwright.config.mjs and tmp/nes-kit-copy/src/tests/electron/playwright.config.mjs differ
+Only in tmp/nes-kit-copy/src/tests: lib
+Files ../itch-io-nes-kit/src/tests/unit/cli.test.mjs and tmp/nes-kit-copy/src/tests/unit/cli.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/config-cli.test.mjs and tmp/nes-kit-copy/src/tests/unit/config-cli.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/game-folder.test.mjs and tmp/nes-kit-copy/src/tests/unit/game-folder.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/kit-build.test.mjs and tmp/nes-kit-copy/src/tests/unit/kit-build.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/kit.test.mjs and tmp/nes-kit-copy/src/tests/unit/kit.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/rom-check.test.mjs and tmp/nes-kit-copy/src/tests/unit/rom-check.test.mjs differ
+Files ../itch-io-nes-kit/src/tests/unit/vendor.test.mjs and tmp/nes-kit-copy/src/tests/unit/vendor.test.mjs differ

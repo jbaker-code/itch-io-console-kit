@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Fixture Demo</title>
+  <rect width="1024" height="1024" fill="#101828"/>
+  <rect x="192" y="192" width="640" height="640" rx="64" fill="#2c3e66"/>
+  <rect x="416" y="416" width="192" height="192" fill="#e0a030"/>
+</svg>

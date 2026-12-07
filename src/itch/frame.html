@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>itch framing page</title>
+<!--
+  The framing page for the itch cover (630 x 500, rendered at 2x) and the social image (1200 x 630): the game's title over
+  a live frame from the real single file. `<command> itch images` opens this file, calls window.__frame.set({ layout, title,
+  frame, frameSize, font, background }) and waits for window.__coverReady === true before it takes the picture (itch-io.md I6).
+    layout      'cover' or 'social'
+    title       the game's title from build-config.json
+    frame       a data: URL of the game's canvas (canvas.toDataURL() in the running single file)
+    frameSize   { width, height }: that canvas's size in pixels. The picture is shown at the largest scale that fits the
+                layout's box (cover 384 x 360, social 512 x 480), so any picture shape keeps its proportions
+    font        a data: URL of the pixel font
+    background  the page colour (the game's display.background)
+-->
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; overflow: hidden; color: #f4efe6; background: var(--bg, #000); font-family: "FramePixel", monospace; }
+  #frame { image-rendering: pixelated; display: block; border: 4px solid #f4efe6; box-sizing: content-box; }
+  h1 { margin: 0; font-weight: normal; line-height: 1.5; text-align: center; }
+  body.cover { width: 630px; height: 500px; flex-direction: column; align-items: center; justify-content: space-between; padding: 24px 0 18px; box-sizing: border-box; }
+  body.cover h1 { font-size: 22px; }
+  body.social { width: 1200px; height: 630px; flex-direction: row; align-items: center; justify-content: center; gap: 72px; padding: 0 72px; box-sizing: border-box; }
+  body.social h1 { font-size: 58px; text-align: left; flex: 1; }
+</style>
+<body>
+<h1 id="title"></h1>
+<img id="frame" alt="">
+<script>
+  window.__coverReady = false;
+  window.__frame = {
+    async set({ layout, title, frame, frameSize, font, background }) {
+      window.__coverReady = false;
+      const face = new FontFace('FramePixel', `url(${font})`);
+      document.fonts.add(face);
+      await face.load();
+      document.body.className = layout;
+      document.body.style.setProperty('--bg', background);
+      document.getElementById('title').textContent = title;
+      const img = document.getElementById('frame');
+      const box = layout === 'cover' ? { width: 384, height: 360 } : { width: 512, height: 480 };
+      const scale = Math.min(box.width / frameSize.width, box.height / frameSize.height);
+      img.style.width = `${Math.round(frameSize.width * scale)}px`;
+      img.style.height = `${Math.round(frameSize.height * scale)}px`;
+      img.src = frame;
+      await img.decode();
+      await document.fonts.ready;
+      window.__coverReady = true;
+    },
+  };
+</script>

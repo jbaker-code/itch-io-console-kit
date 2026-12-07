@@ -1,0 +1,22 @@
+gg-itch vendor verify: this kit has no vendored emulator (kit.vendor is null), so there is nothing to verify
+vendor verify exit 1
+gg-itch config set: display.aspect is "16:9", expected one of "10:9", "4:3"
+config set exit 1
+file      example/100-squares.gg
+header    TMR SEGA at 0x7FF0
+region    7 Game Gear international
+gg-itch — wrap a homebrew Game Gear ROM in mastersystem; build the itch.io zip and desktop apps
+
+Usage:
+  gg-itch <suite> <verb> [args…]
+
+Suites:
+  build     build the single file, the itch kit and the desktop zips
+  doctor    check the game folder, config and ROM; no build
+  config    build-config.json: walk, init, get, set, schema, docs
+  rom       read a ROM header, boot it headless
+  itch      the itch.io HTML5 zip, images, listing and checks
+  electron  the unsigned desktop apps
+  dev       dev server and screenshots for working on the shell
+  vendor    the pinned emulator under src/vendor/
+  release   snapshot dist/ into releases/<version>/

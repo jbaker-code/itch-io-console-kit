@@ -1,0 +1,25 @@
+
+> itch-io-game-gear-kit@0.1.0 build:electron:mac
+> node bin/gg-itch build electron --os mac
+
+run folder /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-game-gear-kit/electron/run-20261203-155655-29644-6tI6zQ
+== mac arm64: electron-builder mac dir target, unsigned, Electron 45.0.0 from /Users/admin/Library/Caches/electron/f22ed746d6afe4413723c1ec95408e33d6635bf7d817a70edb1df9220a236ab0/electron-v45.0.0-darwin-arm64.zip
+  • electron-builder  version=25.1.8 os=25.6.0
+  • author is missed in the package.json  appPackageFile=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-game-gear-kit/electron/run-20261203-155655-29644-6tI6zQ/app/package.json
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=darwin arch=arm64 electron=45.0.0 appOutDir=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-game-gear-kit/electron/run-20261203-155655-29644-6tI6zQ/eb-mac-arm64/mac-arm64
+  • resolved electronDist  resolvedDist=/Users/admin/Library/Caches/electron/f22ed746d6afe4413723c1ec95408e33d6635bf7d817a70edb1df9220a236ab0 zipFile=electron-v45.0.0-darwin-arm64.zip
+  • skipped macOS code signing  reason=identity explicitly is set to null
+mac arm64: built /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-game-gear-kit/electron/run-20261203-155655-29644-6tI6zQ/eb-mac-arm64/mac-arm64/One Hundred Squares.app
+== mac x64: electron-builder mac dir target, unsigned, Electron 45.0.0 from /Users/admin/Library/Caches/electron/electron-v45.0.0-darwin-x64.zip
+  • electron-builder  version=25.1.8 os=25.6.0
+  • author is missed in the package.json  appPackageFile=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-game-gear-kit/electron/run-20261203-155655-29644-6tI6zQ/app/package.json
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=darwin arch=x64 electron=45.0.0 appOutDir=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-game-gear-kit/electron/run-20261203-155655-29644-6tI6zQ/eb-mac-x64/mac
+  • resolved electronDist  resolvedDist=/Users/admin/Library/Caches/electron zipFile=electron-v45.0.0-darwin-x64.zip
+  • skipped macOS code signing  reason=identity explicitly is set to null
+mac x64: built /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-game-gear-kit/electron/run-20261203-155655-29644-6tI6zQ/eb-mac-x64/mac/One Hundred Squares.app
+mac arm64: dist/electron/one-hundred-squares-1.0.0-mac-arm64.zip (115.0 MB), unzips to "One Hundred Squares 1.0.0 (macOS arm64)/", checked: 12 paths, app.asar ok
+mac x64: dist/electron/one-hundred-squares-1.0.0-mac-x64.zip (119.2 MB), unzips to "One Hundred Squares 1.0.0 (macOS x64)/", checked: 12 paths, app.asar ok
+done: dist/electron/one-hundred-squares-1.0.0-mac-arm64.zip (115.0 MB), dist/electron/one-hundred-squares-1.0.0-mac-x64.zip (119.2 MB)
+unsigned on purpose: README.txt in each zip says how to open it (Open Anyway / More info -> Run anyway).

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "session",
+  "meta": {
+    "number": "0003",
+    "sessionIds": [
+      "35590b1e-02be-4eff-bbdf-5caa1d05bf37"
+    ],
+    "openedAt": "2026-12-02T22:06:55-08:00",
+    "closedAt": "2026-12-03T08:01:55-08:00",
+    "tpmVersion": "0.0.0"
+  },
+  "handoff": {
+    "where": "The one-off scratch move (dev/20261202-scratch-under-project-tmpdir) is done and checked. Every scratch path in src/ now goes through src/build/scratch-root.mjs (scratchRoot(projectRoot), scratchDir(projectRoot, ...parts)), which names the folder after the project root's folder, so this project's scratch is <tmpdir>/itch-io-console-kit/ and a kit using the SDK tools gets <tmpdir>/<kit folder>/. Unit 520/520, browser 43/43, Electron 6 pass + 3 skipped. Plan dev/20261202-scratch-under-project-tmpdir/01-scratch-subdir/plan.md, builder notes dev/20261202-scratch-under-project-tmpdir/01-scratch-subdir/findings/{inventory,HANDOFF}.md. Nothing is running. Prior epic dev/20261202-sdk-extract-gb-kit is complete and untouched.",
+    "next": "Ask Jason which follow-up to take: confirm names and GB repo URL; port tmp/nes-kit-copy back to the real NES kit; Game Gear kit train; apply the scratch-root rule to ../itch-io-gb-kit and tmp/nes-kit-copy (#3.6); fix the own-playwright-<pid> leak (#3.7).",
+    "in_flight": [],
+    "must_not_redo": [
+      "GB emulator research (binjgb approved)",
+      "SDK extraction and the phase 01 baseline",
+      "The scratch-root move in this SDK (done, all three suites green)"
+    ],
+    "updatedAt": "2026-12-03T08:01:55-08:00"
+  },
+  "log": [
+    {
+      "seq": 1,
+      "ts": "2026-12-02T22:06:56-08:00",
+      "type": "decision",
+      "what": "Scratch folder name is derived from the project root's folder name by one SDK helper (scratchRoot(projectRoot)), not typed as a literal",
+      "why": "Keeps a project name out of src/ (SDK neutral-names rule) and makes each kit land under its own <tmpdir>/<kit folder>/ without a kit change. Made on Jason's behalf under auto-run rule 3; reversible"
+    },
+    {
+      "seq": 2,
+      "ts": "2026-12-02T22:06:57-08:00",
+      "type": "decision",
+      "what": "Ran the scratch move as a one-phase epic with a single sonnet builder and no separate verifier; pre-task receipt records that no roster was shown, quoting Jason's direct instruction",
+      "why": "Jason asked for 'a subagent'; the unit and browser suites plus an orchestrator grep are the check"
+    },
+    {
+      "seq": 3,
+      "ts": "2026-12-02T22:37:03-08:00",
+      "type": "log",
+      "status": "DONE",
+      "text": "Scratch move landed: helper src/build/scratch-root.mjs (scratchRoot, scratchDir). Builder r1 plus two orchestrator fixes (cross-origin-helper.test.mjs still mkdtemp'd directly in tmpdir; two stale lines in src/tools/README.md). Unit 520/520 (one run had a Chromium screenshot flake in icon.test.mjs, passed alone and on rerun), browser 43/43 (builder), Electron 6 pass + 3 skipped (orchestrator). HANDOFF at dev/20261202-scratch-under-project-tmpdir/01-scratch-subdir/findings/HANDOFF.md"
+    },
+    {
+      "seq": 4,
+      "ts": "2026-12-03T08:01:55-08:00",
+      "type": "log",
+      "status": "INFO",
+      "text": "Close: reap found no strays from this session (builder r1 finished; running node processes belong to gb-sounds, an asset-lab session and the gearsystem MCP proxy). Scratch is 116 MB under <tmpdir>/itch-io-console-kit/; disk 13 GB free."
+    }
+  ],
+  "punchlist": [
+    {
+      "id": "3.1",
+      "slug": "confirm-naming",
+      "text": "Confirm SDK package name (@codercowboy/console-kit working name) + per-kit bin names (gb-itch, gg-itch)",
+      "state": "open",
+      "createdAt": "2026-12-02T22:06:55-08:00",
+      "events": [
+        {
+          "ts": "2026-12-02T22:06:55-08:00",
+          "op": "carry-in",
+          "fromSession": "0002"
+        }
+      ]
+    },
+    {
+      "id": "3.2",
+      "slug": "gg-kit",
+      "text": "Game Gear kit (../itch-io-game-gear-kit, empty folder created; ROM ../../squares-workspace/squares-game-gear/dist/100-squares.gg) — later train",
+      "state": "open",
+      "createdAt": "2026-12-02T22:06:55-08:00",
+      "events": [
+        {
+          "ts": "2026-12-02T22:06:55-08:00",
+          "op": "carry-in",
+          "fromSession": "0002"
+        }
+      ]
+    },
+    {
+      "id": "3.3",
+      "slug": "124wy8",
+      "text": "[epic-followups] SDK extract + GB kit epic done; follow-ups and Jason decisions listed in dev/20261202-sdk-extract-gb-kit/00-epic-plan/punchlist.md (names, port NES copy back, Game Gear kit, itch verify check 3, vendor menu, battery saves)",
+      "state": "open",
+      "createdAt": "2026-12-02T22:06:55-08:00",
+      "events": [
+        {
+          "ts": "2026-12-02T22:06:55-08:00",
+          "op": "carry-in",
+          "fromSession": "0002"
+        }
+      ]
+    },
+    {
+      "id": "3.4",
+      "slug": "qpq0ov",
+      "text": "[trash] Jason to run the rm commands for staged trash: project tmp/safe-to-delete (238 MB), tmp/nes-kit-copy/tmp/safe-to-delete (1.0 GB), ../itch-io-gb-kit/tmp/safe-to-delete (472 MB), and <os tmpdir>/safe-to-delete/itch-io-console-kit (4.6 GB). SDK concerns from phase 02 (second pad test, mappers wording, conformance suite) remain listed in dev/20261202-sdk-extract-gb-kit/00-epic-plan/punchlist.md",
+      "state": "open",
+      "createdAt": "2026-12-02T22:06:55-08:00",
+      "events": [
+        {
+          "ts": "2026-12-02T22:06:55-08:00",
+          "op": "carry-in",
+          "fromSession": "0002"
+        }
+      ]
+    },
+    {
+      "id": "3.5",
+      "slug": "scratch-subdir",
+      "text": "One-off builder: move all scratch to <tmpdir>/<project folder name>/ via one scratchRoot helper. Plan dev/20261202-scratch-under-project-tmpdir/01-scratch-subdir/plan.md, handoff lands at dev/20261202-scratch-under-project-tmpdir/01-scratch-subdir/findings/HANDOFF.md",
+      "state": "done",
+      "createdAt": "2026-12-02T22:06:55-08:00",
+      "events": [
+        {
+          "ts": "2026-12-02T22:06:55-08:00",
+          "op": "add"
+        },
+        {
+          "ts": "2026-12-02T22:37:02-08:00",
+          "op": "close"
+        }
+      ]
+    },
+    {
+      "id": "3.6",
+      "slug": "kits-scratch",
+      "text": "Follow-up: ../itch-io-gb-kit and tmp/nes-kit-copy still make scratch under their old temp paths; apply the same rule there once the SDK helper lands",
+      "state": "open",
+      "createdAt": "2026-12-02T22:06:56-08:00",
+      "events": [
+        {
+          "ts": "2026-12-02T22:06:56-08:00",
+          "op": "add"
+        }
+      ]
+    },
+    {
+      "id": "3.7",
+      "slug": "own-playwright-leak",
+      "text": "itch-own-playwright.test.mjs never removes its own-playwright-<pid> --out folder, so those pile up under <tmpdir>/itch-io-console-kit/ (pre-existing; see dev/20261202-scratch-under-project-tmpdir/01-scratch-subdir/findings/HANDOFF.md)",
+      "state": "open",
+      "createdAt": "2026-12-02T22:37:03-08:00",
+      "events": [
+        {
+          "ts": "2026-12-02T22:37:03-08:00",
+          "op": "add"
+        }
+      ]
+    }
+  ]
+}

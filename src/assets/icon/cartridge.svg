@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Cartridge</title>
+  <rect width="1024" height="1024" fill="#1e1e1e"/>
+  <!-- the cartridge body: grey, with the notched top corners -->
+  <path d="M192 128 H832 V176 H864 V752 H832 V896 H192 V752 H160 V176 H192 Z" fill="#9a9a9a"/>
+  <path d="M192 128 H832 V176 H864 V240 H160 V176 H192 Z" fill="#c8c8c8"/>
+  <!-- ridges at the top -->
+  <rect x="224" y="176" width="576" height="16" fill="#7a7a7a"/>
+  <rect x="224" y="208" width="576" height="16" fill="#7a7a7a"/>
+  <!-- the label -->
+  <rect x="256" y="304" width="512" height="352" fill="#e4e4e4"/>
+  <rect x="256" y="304" width="512" height="352" fill="none" stroke="#1e1e1e" stroke-width="16"/>
+  <rect x="304" y="352" width="416" height="96" fill="#c4001d"/>
+  <rect x="304" y="480" width="288" height="32" fill="#3b3b3b"/>
+  <rect x="304" y="544" width="192" height="32" fill="#3b3b3b"/>
+  <!-- the edge connector -->
+  <rect x="256" y="896" width="512" height="48" fill="#3b3b3b"/>
+</svg>

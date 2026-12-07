@@ -1,0 +1,48 @@
+/* theme-fixture.css — the fixture console's look (shell.theme "fixture"): blues on dark, a system font.
+   Sets every custom property the SDK's screens use (the theme contract) and styles the shared classes. */
+.stage[data-theme="fixture"] {
+  --ui-font: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ui-read-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ui-text: #eef2ff;
+  --ui-muted: #a5b0d0;
+  --ui-panel: #101828;
+  --ui-raised: #25345c;
+  --ui-raised-hover: #31457a;
+  --ui-border: #8da2d0;
+  --ui-light: #c9d4f0;
+  --ui-accent: #e0a030;
+  --ui-accent-hover: #f0b848;
+  --ui-focus: #ffffff;
+  --ui-backdrop: rgba(0, 0, 0, 0.75);
+  --ui-size-s: 12px;
+  --ui-size-m: 16px;
+  --ui-size-l: 24px;
+  color: var(--ui-text);
+}
+.stage[data-theme="fixture"] .ui-button {
+  font: var(--ui-size-m)/1 var(--ui-font);
+  color: var(--ui-text);
+  background: var(--ui-raised);
+  border: 2px solid var(--ui-border);
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.stage[data-theme="fixture"] .ui-button:hover { background: var(--ui-raised-hover); }
+.stage[data-theme="fixture"] .ui-button--primary { background: var(--ui-accent); color: #101828; }
+.stage[data-theme="fixture"] .ui-button--primary:hover { background: var(--ui-accent-hover); }
+.stage[data-theme="fixture"] :focus-visible { outline: 3px solid var(--ui-focus); outline-offset: 3px; }
+.stage[data-theme="fixture"] .ui-dialog { position: relative; background: var(--ui-panel); border: 2px solid var(--ui-border); padding: 40px 24px 24px; }
+.stage[data-theme="fixture"] .dialog-title { font: var(--ui-size-m)/1.5 var(--ui-font); color: var(--ui-text); margin: 0 48px 16px 0; }
+.stage[data-theme="fixture"] .dialog-close {
+  position: absolute; top: 8px; right: 8px; width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+  font: var(--ui-size-m)/1 var(--ui-font); color: var(--ui-text);
+  background: transparent; border: 0; cursor: pointer;
+}
+.stage[data-theme="fixture"] kbd { font: var(--ui-size-s)/1 var(--ui-font); background: var(--ui-light); color: #000; padding: 3px 6px; }
+.stage[data-theme="fixture"] .hotkeys { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; font: var(--ui-size-s)/1 var(--ui-font); color: var(--ui-muted); }
+.stage[data-theme="fixture"] .controls-list { display: grid; grid-template-columns: repeat(2, auto); gap: 8px 24px; margin: 0; font: var(--ui-size-s)/1 var(--ui-font); }
+.stage[data-theme="fixture"] .controls-list div { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.stage[data-theme="fixture"] .controls-list dd { margin: 0; }
+.stage[data-theme="fixture"] .toast { font: var(--ui-size-s)/1.4 var(--ui-font); background: var(--ui-panel); color: var(--ui-text); border: 2px solid var(--ui-border); padding: 8px 12px; }
+.stage[data-theme="fixture"] .console-pad { display: block; width: 400px; max-width: 100%; height: auto; font-family: var(--ui-font); }

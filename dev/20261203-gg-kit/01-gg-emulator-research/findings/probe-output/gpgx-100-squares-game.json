@@ -1,0 +1,166 @@
+{
+ "emulator": "gpgx",
+ "rom": "100-squares.gg",
+ "frames": 1600,
+ "schedule": "game",
+ "inputChangedAt": [
+  555,
+  700,
+  1000,
+  1400,
+  1500,
+  1599
+ ],
+ "scripted": {
+  "checkpoints": {
+   "30": {
+    "hash": "fc7bc70fa8de6eb7",
+    "gg12": "fd8cc07954e9",
+    "distinct": 1,
+    "alpha255": true,
+    "top": [
+     "fffx23040"
+    ]
+   },
+   "200": {
+    "hash": "b9a74946b940a707",
+    "gg12": "137f89a6b8d7",
+    "distinct": 2,
+    "alpha255": true,
+    "top": [
+     "fffx22820",
+     "eeex220"
+    ]
+   },
+   "399": {
+    "hash": "2ae9451e7a5b9f67",
+    "gg12": "50d0c1e4f860",
+    "distinct": 2,
+    "alpha255": true,
+    "top": [
+     "fffx22820",
+     "666x220"
+    ]
+   },
+   "465": {
+    "hash": "f63ceef7823a3ebc",
+    "gg12": "b349c62e4bd0",
+    "distinct": 3,
+    "alpha255": true,
+    "top": [
+     "fffx22693",
+     "666x282",
+     "888x65"
+    ]
+   },
+   "555": {
+    "hash": "326de3eb90f9753a",
+    "gg12": "71a51b16ef98",
+    "distinct": 3,
+    "alpha255": true,
+    "top": [
+     "fffx22609",
+     "666x277",
+     "888x154"
+    ]
+   },
+   "700": {
+    "hash": "df7ecdbcee27257e",
+    "gg12": "a2634b77406c",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx14901",
+     "386x4300",
+     "dc2x3800",
+     "222x39"
+    ]
+   },
+   "1000": {
+    "hash": "bcc635f1caa085d4",
+    "gg12": "876690bbd69b",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx13401",
+     "386x4800",
+     "dc2x4800",
+     "222x39"
+    ]
+   },
+   "1400": {
+    "hash": "cb303c59e6b2d29d",
+    "gg12": "acd8a09d902e",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx13801",
+     "386x4600",
+     "dc2x4600",
+     "222x39"
+    ]
+   },
+   "1500": {
+    "hash": "8013dc7f56599d1e",
+    "gg12": "cf30d3b30ba2",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx13694",
+     "386x4600",
+     "dc2x4600",
+     "222x146"
+    ]
+   },
+   "1599": {
+    "hash": "cf3e276d619a1b61",
+    "gg12": "b6e588853f33",
+    "distinct": 4,
+    "alpha255": true,
+    "top": [
+     "fffx13694",
+     "386x4600",
+     "dc2x4600",
+     "222x146"
+    ]
+   }
+  },
+  "flashFrames": 0,
+  "firstFlash": null,
+  "msPerFrame": 0.808,
+  "audio": {
+   "sampleRate": 44100,
+   "left": {
+    "n": 1177516,
+    "peak": 0,
+    "rms": 0,
+    "mean": 0,
+    "nonZeroPct": 0,
+    "hz": 0
+   },
+   "right": {
+    "n": 1177516,
+    "peak": 0,
+    "rms": 0,
+    "mean": 0,
+    "nonZeroPct": 0,
+    "hz": 0
+   }
+  }
+ },
+ "control": {
+  "checkpoints": {
+   "30": "fc7bc70fa8de6eb7",
+   "200": "b9a74946b940a707",
+   "399": "2ae9451e7a5b9f67",
+   "465": "f63ceef7823a3ebc",
+   "555": "f63ceef7823a3ebc",
+   "700": "f63ceef7823a3ebc",
+   "1000": "f63ceef7823a3ebc",
+   "1400": "f63ceef7823a3ebc",
+   "1500": "f63ceef7823a3ebc",
+   "1599": "f63ceef7823a3ebc"
+  },
+  "flashFrames": 0
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "titleFrame": 80,
+ "node": [
+  {
+   "press": 60,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 70,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 80,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 90,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 100,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 110,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 120,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 130,
+   "startActs": true,
+   "pictureMovesAnyway": false
+  },
+  {
+   "press": 140,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  },
+  {
+   "press": 150,
+   "startActs": true,
+   "pictureMovesAnyway": true
+  }
+ ],
+ "pageRuns": [
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 111
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 111
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 111
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 111
+  },
+  {
+   "framesWhenCheck3Advances": 31,
+   "pressAt": 111
+  }
+ ]
+}

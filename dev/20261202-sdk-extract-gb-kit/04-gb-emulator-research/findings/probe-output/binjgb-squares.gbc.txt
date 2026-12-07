@@ -1,0 +1,68 @@
+title: "SQUARES"
+cgb flag: CGB_FLAG_SUPPORTED
+sgb flag: SGB_FLAG_NONE
+cart type: CART_TYPE_MBC1
+rom size: ROM_SIZE_64K
+ext ram size: EXT_RAM_SIZE_NONE
+header checksum: 0xad [OK]
+{
+ "emulator": "binjgb",
+ "rom": "squares.gbc",
+ "frames": 700,
+ "fbBytes": 92160,
+ "wasmBytes": 88652,
+ "initMs": 0.9,
+ "runMs": 204.9,
+ "msPerFrame": 0.293,
+ "frame": {
+  "hash": "673020b7de811b40",
+  "structHash": "a3b10f05417b",
+  "distinct": 5,
+  "nonBlackPct": 100,
+  "palette": [
+   "f8f8f8",
+   "7aae70",
+   "2a5c2a",
+   "3b464f",
+   "91949b"
+  ]
+ },
+ "checkpoints": {
+  "30": "bff899319e337b9f/46e2096b9079",
+  "100": "bff899319e337b9f/46e2096b9079",
+  "200": "4a04f421e3c41f5c/fad7c0230418",
+  "300": "395ed6408492dcae/9f72e286e7f8",
+  "400": "5fd45b248047e831/48bb37bf4275",
+  "500": "994749eac80ca443/bbd041e56a76",
+  "600": "858ae10e64715c29/6369a676bb2c",
+  "699": "673020b7de811b40/a3b10f05417b"
+ },
+ "audioL": {
+  "n": 585600,
+  "peak": 0,
+  "rms": 0,
+  "mean": 0,
+  "swing": 0,
+  "nonZeroPct": 0
+ },
+ "audioR": {
+  "n": 585600,
+  "peak": 0,
+  "rms": 0,
+  "mean": 0,
+  "swing": 0,
+  "nonZeroPct": 0
+ },
+ "rawAudioSample": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "tasks": {
+    "tasksDir": ".claude/claude-tpm/tasks"
+  },
+  "session": {
+    "notes": {
+      "sessionsDir": ".claude/claude-tpm/sessions"
+    }
+  }
+}

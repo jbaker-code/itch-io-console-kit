@@ -1,0 +1,75 @@
+
+> itch-io-game-gear-kit@0.1.0 pretest:browser
+> npm run --silent build:check && node node_modules/@codercowboy/console-kit/src/tests/browser/lib/check-chromium.mjs
+
+fresh  dist/single-file/one-hundred-squares.html: matches a rebuild from example/
+chromium ok  /Users/admin/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+
+> itch-io-game-gear-kit@0.1.0 test:browser
+> playwright test --config src/tests/browser/playwright.config.mjs
+
+
+Running 60 tests using 1 worker
+
+  ✓   1 [chromium] › src/tests/browser/audio.spec.mjs:51:1 › sound: the tone ROM plays non-silent samples after a click (1.7s)
+  ✓   2 [chromium] › src/tests/browser/audio.spec.mjs:61:1 › sound: the silent example ROM (100-squares.gg) reports no errors and stays silent (1.4s)
+  ✓   3 [chromium] › src/tests/browser/audio.spec.mjs:80:1 › sound: the ring buffer is sized from the audio context's own sample rate (1.4s)
+  ✓   4 [chromium] › src/tests/browser/badrom.spec.mjs:35:3 › no TMR SEGA header: the page shows the plain message in its error box and does not start (154ms)
+  ✓   5 [chromium] › src/tests/browser/badrom.spec.mjs:35:3 › a Master System header: the page shows the plain message in its error box and does not start (129ms)
+  ✓   6 [chromium] › src/tests/browser/badrom.spec.mjs:35:3 › a copier header: the page shows the plain message in its error box and does not start (124ms)
+  ✓   7 [chromium] › src/tests/browser/badrom.spec.mjs:35:3 › a file under 8 KB: the page shows the plain message in its error box and does not start (151ms)
+  ✓   8 [chromium] › src/tests/browser/badrom.spec.mjs:35:3 › a Codemasters mapper: the page shows the plain message in its error box and does not start (150ms)
+  ✓   9 [chromium] › src/tests/browser/badrom.spec.mjs:51:1 › only warnings (a wrong checksum, a file longer than its header says): the game starts and plays (300ms)
+  ✓  10 [chromium] › src/tests/browser/boot.spec.mjs:96:5 › 100-squares.gg (the example) › boots from file:// with no errors and draws changing, multi-colour frames (3.4s)
+  ✓  11 [chromium] › src/tests/browser/boot.spec.mjs:125:5 › 100-squares.gg (the example) › a button press changes the picture, against the same run without it (987ms)
+  ✓  12 [chromium] › src/tests/browser/boot.spec.mjs:141:5 › 100-squares.gg (the example) › the page draws the same frames as the adapter run headless in Node (1.9s)
+  ✓  13 [chromium] › src/tests/browser/boot.spec.mjs:96:5 › square-lab.gg (the lab) › boots from file:// with no errors and draws changing, multi-colour frames (906ms)
+  ✓  14 [chromium] › src/tests/browser/boot.spec.mjs:125:5 › square-lab.gg (the lab) › a button press changes the picture, against the same run without it (999ms)
+  ✓  15 [chromium] › src/tests/browser/boot.spec.mjs:141:5 › square-lab.gg (the lab) › the page draws the same frames as the adapter run headless in Node (1.7s)
+  ✓  16 [chromium] › src/tests/browser/config.spec.mjs:45:3 › shape › the "4:3" aspect from the config: the hooks report it and the canvas is 768 × 576, 4 whole steps of 192 × 144 (163ms)
+  ✓  17 [chromium] › src/tests/browser/config.spec.mjs:53:3 › shape › the default 10:9 aspect is what the hooks report and the canvas keeps that shape (133ms)
+  ✓  18 [chromium] › src/tests/browser/config.spec.mjs:61:3 › shape › display.scaling "fit" from the config fills the window instead of stepping by whole multiples (133ms)
+  ✓  19 [chromium] › src/tests/browser/config.spec.mjs:80:1 › keymap.player1 from the config is the keys the game listens to, and there is no second pad (145ms)
+  ✓  20 [chromium] › src/tests/browser/config.spec.mjs:87:1 › features.pauseOnBlur false from the config: a blur does not pause the game (849ms)
+  ✓  21 [chromium] › src/tests/browser/config.spec.mjs:100:1 › features.pauseOnBlur false: a key held while the window blurs is still released (2.3s)
+  ✓  22 [chromium] › src/tests/browser/config.spec.mjs:127:1 › the overlay draws the controller diagram with the configured keys, never "?" (189ms)
+  ✓  23 [chromium] › src/tests/browser/config.spec.mjs:142:1 › the overlay opens and closes on the configured overlay key, not on a fixed H (153ms)
+  ✓  24 [chromium] › src/tests/browser/dev.spec.mjs:30:1 › dev serve: the unbundled shell boots, starts on a key press and opens the about screen (662ms)
+  ✓  25 [chromium] › src/tests/browser/dev.spec.mjs:66:1 › dev shots: four PNGs of 960 × 720, and older shots are moved aside, not deleted (32.6s)
+  ✓  26 [chromium] › src/tests/browser/itch-images.spec.mjs:46:3 › the cover shows the picture at 10:9, whole, inside the image (140ms)
+  ✓  27 [chromium] › src/tests/browser/itch-images.spec.mjs:46:3 › the social card shows the picture at 10:9, whole, inside the image (106ms)
+  ✓  28 [chromium] › src/tests/browser/itch-package.spec.mjs:23:1 › itch verify passes all five checks on a fresh zip of the committed single file (17.0s)
+  ✓  29 [chromium] › src/tests/browser/itch-package.spec.mjs:37:1 › the zip's index.html boots and plays without the network (the unzipped page) (840ms)
+  ✓  30 [chromium] › src/tests/browser/itch-package.spec.mjs:48:1 › the lab's zip: the same package from the second ROM, its index.html boots offline, opens on button 2 and plays (1.4s)
+  ✓  31 [chromium] › src/tests/browser/itch.spec.mjs:25:1 › I8-2 the game framed from another origin boots, starts and plays with localStorage throwing on every access (1.4s)
+  ✓  32 [chromium] › src/tests/browser/itch.spec.mjs:75:3 › I8-2b the game framed with sandbox="allow-scripts" plays: button 1 changes the picture (1.4s)
+  ✓  33 [chromium] › src/tests/browser/itch.spec.mjs:75:3 › I8-2b the game framed with sandbox="allow-scripts allow-same-origin ..." plays: button 1 changes the picture (1.4s)
+  ✓  34 [chromium] › src/tests/browser/itch.spec.mjs:104:1 › I8-3 start through the hooks, then overlay and about through real key presses (1.4s)
+  ✓  35 [chromium] › src/tests/browser/itch.spec.mjs:153:1 › I8-4 fullscreen is requested on the hotkey and on the button, and a refused request leaves the page working (1.2s)
+  ✓  36 [chromium] › src/tests/browser/itch.spec.mjs:184:1 › I8-4b fullscreen from the running game: the F hotkey and the overlay's Fullscreen button request it on the stage (215ms)
+  ✓  37 [chromium] › src/tests/browser/itch.spec.mjs:198:1 › the about screen's credits show the AI statement (the kit paragraph and the example's own), word for word (198ms)
+  ✓  38 [chromium] › src/tests/browser/keyboard.spec.mjs:25:1 › keyboard only: every screen opens and closes with keys, focus is always visible, the game plays on after each (738ms)
+  ✓  39 [chromium] › src/tests/browser/keyboard.spec.mjs:79:1 › the default keys: Z is button 1 and X is button 2, each a real key press that moves the still title menu on (1.9s)
+  ✓  40 [chromium] › src/tests/browser/layout.spec.mjs:69:5 › 768 × 720 (4× embed) › 768 × 720 (4× embed): start, game, overlay and about fit; the canvas keeps its shape at 4× (373ms)
+  ✓  41 [chromium] › src/tests/browser/layout.spec.mjs:69:5 › 512 × 480 (3× embed) › 512 × 480 (3× embed): start, game, overlay and about fit; the canvas keeps its shape at 3× (356ms)
+  ✓  42 [chromium] › src/tests/browser/layout.spec.mjs:69:5 › 390 × 844 (phone, portrait, touch) › 390 × 844 (phone, portrait, touch): start, game, overlay and about fit; the canvas keeps its shape at 2× (354ms)
+  ✓  43 [chromium] › src/tests/browser/runtime.spec.mjs:19:1 › hooks: a button 1 press through window.__consoleKit changes the frame; no press leaves it (510ms)
+  ✓  44 [chromium] › src/tests/browser/runtime.spec.mjs:41:1 › pause on blur: frames stop while the window is blurred and run again on focus (726ms)
+  ✓  45 [chromium] › src/tests/browser/screens.spec.mjs:30:1 › start screen: shown on load with the game waiting; a key press hides it, starts the game and unlocks sound (1.4s)
+  ✓  46 [chromium] › src/tests/browser/screens.spec.mjs:51:1 › start screen: a click anywhere starts too (168ms)
+  ✓  47 [chromium] › src/tests/browser/screens.spec.mjs:59:1 › controls overlay: H shows it and freezes the game, H again resumes; Escape and the Menu button work; Tab stays inside (1.6s)
+  ✓  48 [chromium] › src/tests/browser/screens.spec.mjs:103:1 › about screen, keyboard only: open from the start screen, every item, an expander, links, Escape, focus back (189ms)
+  ✓  49 [chromium] › src/tests/browser/screens.spec.mjs:146:1 › about key over the running game: I opens it and pauses, I closes it and the game runs on (944ms)
+  ✓  50 [chromium] › src/tests/browser/screens.spec.mjs:162:1 › volume key: full → half → off, shown in the toast, applied to the gain, remembered after a reload (289ms)
+  ✓  51 [chromium] › src/tests/browser/selfcontained.spec.mjs:37:3 › 100-squares.gg (the example): offline from file://, no request but file:, data: and blob:, and it plays (521ms)
+  ✓  52 [chromium] › src/tests/browser/selfcontained.spec.mjs:37:3 › square-lab.gg (the lab): offline from file://, no request but file:, data: and blob:, and it plays (530ms)
+  ✓  53 [chromium] › src/tests/browser/selfcontained.spec.mjs:52:1 › control: both watchers see a fetch to an http URL (so an empty list above means something) (132ms)
+  ✓  54 [chromium] › src/tests/browser/wiring.spec.mjs:56:1 › a key held while the window blurs is released (2.3s)
+  ✓  55 [chromium] › src/tests/browser/wiring.spec.mjs:65:1 › a key held while the tab is hidden is released (1.6s)
+  ✓  56 [chromium] › src/tests/browser/wiring.spec.mjs:72:1 › visibilitychange pauses the loop while the tab is hidden and resumes it when it is shown (881ms)
+  ✓  57 [chromium] › src/tests/browser/wiring.spec.mjs:93:1 › the pause key pauses with reason user, freezes the game, and a second press resumes it (894ms)
+  ✓  58 [chromium] › src/tests/browser/wiring.spec.mjs:108:1 › the canvas is drawn nearest-neighbour (157ms)
+  ✓  59 [chromium] › src/tests/browser/wiring.spec.mjs:114:1 › a fullscreenchange re-fits the canvas to the new window size (155ms)
+  ✓  60 [chromium] › src/tests/browser/wiring.spec.mjs:130:1 › the hooks' press() has one pad: player 1 button 1 leaves the title menu, a press for player 2 is refused with a plain message (515ms)
+
+  60 passed (1.6m)

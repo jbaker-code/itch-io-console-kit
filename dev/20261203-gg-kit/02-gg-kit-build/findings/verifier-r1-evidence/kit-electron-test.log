@@ -1,0 +1,21 @@
+
+> itch-io-game-gear-kit@0.1.0 test:electron
+> playwright test --config src/tests/electron/playwright.config.mjs
+
+
+Running 10 tests using 1 worker
+
+
+  ✓   1 src/tests/electron/electron.spec.mjs:110:1 › boot: the start screen with no errors, at <scheme>://app, renderer locked down, the app named and coloured from the config (32.7s)
+  ✓   2 src/tests/electron/electron.spec.mjs:136:1 › game: mastersystem runs in the packaged app and the game plays (frames advance, a button 1 press at the still title menu changes the picture) (32.1s)
+  ✓   3 src/tests/electron/electron.spec.mjs:158:1 › save: the volume choice survives a quit and relaunch with the same data folder, and a fresh folder starts clean (46.1s)
+  ✓   4 src/tests/electron/electron.spec.mjs:193:1 › links: the about screen link goes to shell.openExternal, the window stays on the game; navigation off the scheme is cancelled (33.3s)
+  ✓   5 src/tests/electron/electron.spec.mjs:228:1 › folder: without CONSOLE_KIT_USER_DATA the save lives in <appData>/<desktop.appName> (a throwaway home) (15.3s)
+  ✓   6 src/tests/electron/electron.spec.mjs:245:1 › single instance: without CONSOLE_KIT_TEST a second launch exits and the first keeps its one window (15.3s)
+  ✓   7 src/tests/electron/electron.spec.mjs:265:3 › zip mac-arm64: one folder, the app, app.asar, README.txt and every licence file (109ms)
+  ✓   8 src/tests/electron/electron.spec.mjs:265:3 › zip mac-x64: one folder, the app, app.asar, README.txt and every licence file (82ms)
+  -   9 src/tests/electron/electron.spec.mjs:265:3 › zip win-x64: one folder, the app, app.asar, README.txt and every licence file
+  -  10 src/tests/electron/electron.spec.mjs:265:3 › zip win-arm64: one folder, the app, app.asar, README.txt and every licence file
+
+  2 skipped
+  8 passed (3.0m)

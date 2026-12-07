@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task-index",
+  "generatedAt": "2026-12-03T16:24:40-08:00",
+  "nextId": "1001",
+  "startId": "1000",
+  "counts": {
+    "open": 1,
+    "in-progress": 0,
+    "finished": 0,
+    "dropped": 0,
+    "removed": 0
+  },
+  "labels": {
+    "decisions": [
+      "1000"
+    ],
+    "gg-kit": [
+      "1000"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "1000",
+      "state": "open",
+      "headline": "Game Gear kit train: decisions for Jason to review",
+      "labels": [
+        "gg-kit",
+        "decisions"
+      ],
+      "createdAt": "2026-12-03T12:37:02-08:00",
+      "updatedAt": "2026-12-03T16:24:40-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 24
+      },
+      "path": "bodies/1000-1999/task-1000.json"
+    }
+  ]
+}

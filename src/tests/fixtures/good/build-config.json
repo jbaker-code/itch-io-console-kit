@@ -1,0 +1,33 @@
+{
+  "title": "Fixture Game",
+  "slug": "fixture-game",
+  "version": "2.3.4",
+  "shareUrl": "https://fixture.itch.io/fixture-game",
+  "display": {
+    "aspect": "16:9"
+  },
+  "keymap": {
+    "player1": {
+      "a": "KeyK",
+      "b": "KeyJ"
+    }
+  },
+  "features": {
+    "gamepad": true
+  },
+  "copyright": "Copyright 2026, Fixture Maker.",
+  "contactEmail": "fixture@example.com",
+  "desktop": {
+    "scheme": "fixturegame",
+    "appName": "Fixture Game",
+    "appId": "io.itch.fixture-game"
+  },
+  "targets": {
+    "appstore": {
+      "shareUrl": "https://apps.apple.com/app/fixture",
+      "features": {
+        "fullscreenButton": false
+      }
+    }
+  }
+}

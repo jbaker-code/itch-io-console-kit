@@ -1,0 +1,9 @@
+/* font.css — the pixel font every kit theme may use: Press Start 2P (SIL OFL 1.1, src/assets/fonts/, inlined by the
+   build). It is the SDK's, so a theme only names it in --ui-font and never carries the @font-face itself. */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("../../assets/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}

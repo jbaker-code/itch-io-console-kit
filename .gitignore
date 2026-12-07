@@ -1,0 +1,16 @@
+node_modules/
+tmp/
+# trailer: raw Playwright recordings are large and regenerable (keep the folder)
+src/trailer/clips/*
+!src/trailer/clips/.gitkeep
+.playwright-mcp/
+.DS_Store
+# build outputs: the single file under dist/single-file/ is committed; the itch.io and desktop zips are not
+dist/itch-io/*.zip
+dist/electron/*.zip
+# releases: keep the manifests and the small files, not the big desktop zips
+releases/*/electron/
+# the user's own game: ROM, texts, config, icon. Only the folder and its notes are tracked (example/ is the tracked sample game)
+game/*
+!game/.gitkeep
+!game/README.md

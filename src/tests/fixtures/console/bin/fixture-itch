@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+import path from 'node:path';
+import { createDispatcher } from '@codercowboy/console-kit/tools/dispatcher.mjs';
+
+const d = createDispatcher({
+  command: 'fixture-itch',
+  tagline: 'wrap a Fixture Pocket ROM; build the itch.io zip and desktop apps (the SDK test fixture)',
+  kitFile: path.resolve(import.meta.dirname, '../src/kit.mjs'),
+  bin: import.meta.filename,
+});
+process.exitCode = d.run(process.argv.slice(2));

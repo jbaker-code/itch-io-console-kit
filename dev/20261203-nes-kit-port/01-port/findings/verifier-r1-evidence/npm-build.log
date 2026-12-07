@@ -1,0 +1,77 @@
+
+> itch-io-nes-kit@0.1.0 build
+> node bin/nes-itch build all
+
+ok ✓     node-version          Node 26.13.0 (the floor is 20.11)
+ok ✓     dev-deps              dev dependencies are installed
+ok ✓     playwright-chromium   found /Users/admin/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+ok ✓     free-disk             8.9 GB free in /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T
+ok ✓     game-folder           /Volumes/My Shared Files/claude/console-workspace/itch-io-nes-kit/example (game/ has no ROM, using the example)
+ok ✓     game-listing          6 files picked up, 0 files ride along, 2 files ignored
+ok ✓     rom-count             squares.nes
+ok ✓     rom-header            iNES, PRG 256 KB, CHR-RAM, mapper 2 (UxROM), vertical mirroring
+ok ✓     rom-size              262160 bytes, as the header says
+ok ✓     rom-mapper            mapper 2 (UxROM) is supported
+ok ✓     rom-boot              ran 160 frames with no emulator error
+ok ✓     rom-picture           the picture changes
+ok ✓     config-valid          build-config.json is valid
+ok ✓     config-slug           one-hundred-squares
+ok ✓     config-version        game 1.0.0, kit 0.1.0
+ok ✓     config-keymap         all 8 buttons and the four hotkeys are mapped, none to the same key
+ok ✓     config-names          the name templates keep {version}
+ok ✓     config-desktop        onehundredsquares://app, "One Hundred Squares", io.itch.one-hundred-squares
+ok ✓     config-features       no v1.1 feature switch is on
+ok ✓     privacy-policy        privacy-policy.txt
+ok ✓     about-text            about.md
+ok ✓     itch-listing          itch-listing.md has no placeholders left
+ok ✓     contact-email         jason@bakercode.org
+ok ✓     text-placeholders     privacy-policy.txt and about.md have no placeholders left
+ok ✓     icon-present          icon.png
+ok ✓     icon-format           icon.png is 1024 × 1024
+ok ✓     passthrough-reserved  no reserved names
+ok ✓     passthrough-limits    8 files, 0.3 MB
+ok ✓     passthrough-names     names are lowercase ASCII
+
+Game folder: example (example/, because game/ has no .nes file)
+  picked up:
+    rom         squares.nes
+    config      build-config.json
+    privacy     privacy-policy.txt
+    about       about.md
+    icon        icon.png
+    itchListing itch-listing.md
+  rides along (0): nothing
+  ignored (2): README.md (the folder's own notes, not shipped), icon.svg (the source icon.png was rendered from, not shipped)
+
+29 ok, 0 warnings, 0 errors. All clear.
+[1/7] doctor: ok, no errors
+[2/7] build icon ...
+[2/7] build icon: ok (0.8s)
+[3/7] build single ...
+[3/7] build single: ok (0.8s)
+[4/7] itch zip ...
+[4/7] itch zip: ok (0.4s)
+[5/7] itch images ...
+[5/7] itch images: ok (18.9s)
+[6/7] itch listing ...
+[6/7] itch listing: ok (0.2s)
+[7/7] electron build --os mac ...
+[7/7] electron build --os mac: ok (30s)
+built in 51.1s; outputs:
+  dist/electron/build/icon.png  26.9 KB
+  dist/electron/build/one-hundred-squares-favicon-512.png  12.2 KB
+  dist/electron/build/one-hundred-squares-icon-1024.png  26.9 KB
+  dist/electron/one-hundred-squares-1.0.0-mac-arm64.zip  115.1 MB
+  dist/electron/one-hundred-squares-1.0.0-mac-x64.zip  119.3 MB
+  dist/electron/one-hundred-squares-1.0.0-win-arm64.zip  149.0 MB
+  dist/electron/one-hundred-squares-1.0.0-win-x64.zip  151.1 MB
+  dist/itch-io/cover.png  9.1 KB
+  dist/itch-io/favicon-512.png  12.2 KB
+  dist/itch-io/itch-page.md  8.1 KB
+  dist/itch-io/one-hundred-squares-html5.zip  285.0 KB
+  dist/itch-io/promo-social-1200x630.png  7.7 KB
+  dist/itch-io/screenshot-1-start.png  23.6 KB
+  dist/itch-io/screenshot-2-fun-board-mid-play.png  10.5 KB
+  dist/itch-io/screenshot-3-ripple-board.png  9.9 KB
+  dist/single-file/one-hundred-squares.html  1.0 MB
+log and pointer: tmp/builds/build-20261203-121046/ (build.log, build.json)

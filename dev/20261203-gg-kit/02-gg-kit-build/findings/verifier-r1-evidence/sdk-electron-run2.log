@@ -1,0 +1,37 @@
+
+> @codercowboy/console-kit@0.1.0 pretest:electron
+> node src/tests/electron/lib/build-fixture-zips.mjs
+
+run folder /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160933-45889-IFmdft
+== mac arm64: electron-builder mac dir target, unsigned, Electron 45.0.0 from /Users/admin/Library/Caches/electron/f22ed746d6afe4413723c1ec95408e33d6635bf7d817a70edb1df9220a236ab0/electron-v45.0.0-darwin-arm64.zip
+  • electron-builder  version=25.1.8 os=25.6.0
+  • author is missed in the package.json  appPackageFile=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160933-45889-IFmdft/app/package.json
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=darwin arch=arm64 electron=45.0.0 appOutDir=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160933-45889-IFmdft/eb-mac-arm64/mac-arm64
+  • resolved electronDist  resolvedDist=/Users/admin/Library/Caches/electron/f22ed746d6afe4413723c1ec95408e33d6635bf7d817a70edb1df9220a236ab0 zipFile=electron-v45.0.0-darwin-arm64.zip
+  • skipped macOS code signing  reason=identity explicitly is set to null
+mac arm64: built /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160933-45889-IFmdft/eb-mac-arm64/mac-arm64/Fixture Demo.app
+moved the older fixture-demo-1.0.0-mac-arm64.zip to tmp/safe-to-delete/electron/fixture-demo-1.0.0-mac-arm64.zip-2026-12-04T00-09-35-626Z
+mac arm64: dist/electron/fixture-demo-1.0.0-mac-arm64.zip (114.8 MB), unzips to "Fixture Demo 1.0.0 (macOS arm64)/", checked: 12 paths, app.asar ok
+done: dist/electron/fixture-demo-1.0.0-mac-arm64.zip (114.8 MB)
+unsigned on purpose: README.txt in each zip says how to open it (Open Anyway / More info -> Run anyway).
+
+> @codercowboy/console-kit@0.1.0 test:electron
+> playwright test --config src/tests/electron/playwright.config.mjs
+
+
+Running 9 tests using 1 worker
+
+
+  ✓  1 src/tests/electron/electron.spec.mjs:109:1 › boot: the start screen with no errors, at <scheme>://app, renderer locked down, the app named and coloured from the config (32.2s)
+  ✓  2 src/tests/electron/electron.spec.mjs:135:1 › save: the volume choice survives a quit and relaunch with the same data folder, and a fresh folder starts clean (1.0m)
+  ✓  3 src/tests/electron/electron.spec.mjs:170:1 › links: the about screen link goes to shell.openExternal, the window stays on the game; navigation off the scheme is cancelled (33.5s)
+  ✓  4 src/tests/electron/electron.spec.mjs:205:1 › folder: without CONSOLE_KIT_USER_DATA the save lives in <appData>/<desktop.appName> (a throwaway home) (15.5s)
+  ✓  5 src/tests/electron/electron.spec.mjs:222:1 › single instance: without CONSOLE_KIT_TEST a second launch exits and the first keeps its one window (30.5s)
+  ✓  6 src/tests/electron/electron.spec.mjs:242:3 › zip mac-arm64: one folder, the app, app.asar, README.txt and every licence file (156ms)
+  -  7 src/tests/electron/electron.spec.mjs:242:3 › zip mac-x64: one folder, the app, app.asar, README.txt and every licence file
+  -  8 src/tests/electron/electron.spec.mjs:242:3 › zip win-x64: one folder, the app, app.asar, README.txt and every licence file
+  -  9 src/tests/electron/electron.spec.mjs:242:3 › zip win-arm64: one folder, the app, app.asar, README.txt and every licence file
+
+  3 skipped
+  6 passed (2.9m)

@@ -1,0 +1,17 @@
+/* base.css — reset, the full-window stage and the canvas frame. The theme and the screens add their own files. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--console-kit-background, #000); color: #fff; font-family: system-ui, sans-serif; overflow: hidden; }
+/* the stage is what goes fullscreen, so it carries the background (a fullscreen element's own ::backdrop is black) */
+.stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--console-kit-background, #000); }
+/* nearest-neighbour at any scale (integer or fit): crisp-edges for older engines, pixelated last so it wins where both exist */
+.screen { display: block; flex: none; image-rendering: crisp-edges; image-rendering: pixelated; }
+.boot-error { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; margin: 0; padding: 0.75rem; background: #600; white-space: pre-wrap; }
+/* an author display rule beats the user-agent [hidden] rule, so hidden always wins here (web-craft) */
+[hidden] { display: none !important; }
+/* the shell's layers inside the stage, which is what goes fullscreen, so every screen still shows there */
+.overlay-root { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+.start-screen { position: absolute; inset: 0; z-index: 20; }
+.about-screen { position: absolute; inset: 0; z-index: 30; }
+.toast { position: absolute; z-index: 40; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0; }
+.boot-error { z-index: 50; }

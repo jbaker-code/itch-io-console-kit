@@ -1,0 +1,55 @@
+verifyKit: []
+good                 size=65536
+   readHeader: OK warnings=[] region=Game Gear international mapper=1
+   load:       loaded+10 frames
+empty                size=0
+   readHeader: THROW RomError: the file is empty
+   load:       THROW the file is empty
+tiny4k               size=4096
+   readHeader: THROW RomError: not a Game Gear ROM: 4096 bytes, too small to hold a Sega header (the smallest cartridge is 8 KB)
+   load:       THROW not a Game Gear ROM: 4096 bytes, too small to hold a Sega header (the smallest cartridge is 8 KB)
+over4mb              size=4210688
+   readHeader: THROW RomError: not a Game Gear ROM: 4112 KB, too big for a cartridge (the limit is 4 MB; the biggest released game is 1 MB)
+   load:       THROW not a Game Gear ROM: 4112 KB, too big for a cartridge (the limit is 4 MB; the biggest released game is 1 MB)
+copierHeader         size=66048
+   readHeader: THROW RomError: the file is 66048 bytes, 512 more than a whole number of 16 KB banks: it starts with a 512-byte copier header; remove it
+   load:       THROW the file is 66048 bytes, 512 more than a whole number of 16 KB banks: it starts with a 512-byte copier header; remove it
+noSignature          size=65536
+   readHeader: THROW RomError: no "TMR SEGA" header at 0x7FF0 (or 0x3FF0 or 0x1FF0), so this is not a Game Gear ROM the kit can check
+   load:       THROW no "TMR SEGA" header at 0x7FF0 (or 0x3FF0 or 0x1FF0), so this is not a Game Gear ROM the kit can check
+regionSMSexport      size=65536
+   readHeader: THROW RomError: the header says Master System export (region code 4), not Game Gear: this kit runs Game Gear ROMs only
+   load:       THROW the header says Master System export (region code 4), not Game Gear: this kit runs Game Gear ROMs only
+regionSMSjapan       size=65536
+   readHeader: THROW RomError: the header says Master System Japan (region code 3), not Game Gear: this kit runs Game Gear ROMs only
+   load:       THROW the header says Master System Japan (region code 3), not Game Gear: this kit runs Game Gear ROMs only
+regionUnknown0       size=65536
+   readHeader: THROW RomError: unknown region code 0 in the header at 0x7FFF (a Game Gear ROM has 5, 6 or 7)
+   load:       THROW unknown region code 0 in the header at 0x7FFF (a Game Gear ROM has 5, 6 or 7)
+regionGGjapan5       size=65536
+   readHeader: OK warnings=[] region=Game Gear Japan mapper=1
+   load:       loaded+10 frames
+badChecksum          size=65536
+   readHeader: OK warnings=["the header's checksum is 0x6DFF but the bytes add up to 0x6D00; the Game Gear does not check it, so the game still runs"] region=Game Gear international mapper=1
+   load:       loaded+10 frames
+badChecksumByteFlip  size=65536
+   readHeader: OK warnings=["the header's checksum is 0x6D00 but the bytes add up to 0x6CFF; the Game Gear does not check it, so the game still runs"] region=Game Gear international mapper=1
+   load:       loaded+10 frames
+unknownSizeCode      size=65536
+   readHeader: OK warnings=["the header's size code 0x3 is not one Sega used, so the checksum was not compared"] region=Game Gear international mapper=1
+   load:       loaded+10 frames
+sizeMismatch         size=131072
+   readHeader: OK warnings=["the header says 64 KB, the file is 128 KB"] region=Game Gear international mapper=1
+   load:       loaded+10 frames
+notMultiple16k       size=66536
+   readHeader: OK warnings=["the header says 64 KB, the file is 66536 bytes","the file is 66536 bytes, not a whole number of 16 KB banks"] region=Game Gear international mapper=1
+   load:       loaded+10 frames
+over1mb              size=2097152
+   readHeader: OK warnings=["the header says 64 KB, the file is 2 MB","the file is 2 MB, more than any released Game Gear cartridge (1 MB)"] region=Game Gear international mapper=1
+   load:       loaded+10 frames
+codemasters          size=65536
+   readHeader: OK warnings=["the header's checksum is 0x6D00 but the bytes add up to 0x6E91; the Game Gear does not check it, so the game still runs"] region=Game Gear international mapper=2
+   load:       THROW this ROM needs the Codemasters mapper (mapper 2), which this kit does not run; it runs ROMs with no mapper or Sega's
+headerAt3ff0         size=16384
+   readHeader: OK warnings=["the header's checksum is 0x6D00 but the bytes add up to 0xAE8B; the Game Gear does not check it, so the game still runs"] region=Game Gear international mapper=0
+   load:       loaded+10 frames

@@ -1,0 +1,4 @@
+itch-io-fixture-kit
+Copyright 2026 Jason Baker
+
+A test fixture for @codercowboy/console-kit. It contains a fake console core and no third-party code.

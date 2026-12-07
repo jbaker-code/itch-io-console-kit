@@ -1,0 +1,7 @@
+{
+  "name": "itch-io-fixture-kit",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.11" }
+}

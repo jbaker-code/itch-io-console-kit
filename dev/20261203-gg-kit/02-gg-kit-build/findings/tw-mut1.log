@@ -1,0 +1,10 @@
+as expected  clean-unit  emulator.test.mjs exit 0  ℹ fail 0  
+as expected  region  emulator.test.mjs exit 1  ℹ fail 1  the header's region reaches the core: Game Gear Japan
+as expected  checksum-codes  rom.test.mjs exit 1  ℹ fail 2  size codes D | a wrong checksum is caught on every size code whose checksum is compared, and only on those
+as expected  checksum-never-compared  rom.test.mjs exit 1  ℹ fail 6  100-squares.gg: TMR SEGA at 0x7FF0, Game Gear international, 64 KB, Sega mapper, product 9999, checksum 0x6D00 ok, no warnings | square-lab.gg: the same shape, product 9998, checksum 0x027D ok | the checksum: every byte of the declared size but the header's 16 at 0x7FF0, on 32 and 64 KB; a ROM under
+as expected  titleFrame  kit.test.mjs exit 1  ℹ fail 2  the manifest carries the Game Gear facts: screen, two aspects, theme, ROM check knobs, itch scenes, emulator record, no vendor spec | package.json depends on the SDK by a file: path to its sibling folder, and the link resolves to it
+as expected  delete-audit  scratch-rule.test.mjs exit 1  ℹ fail 1  no kit file deletes anything but its own scratch, with the realpath check on the same line
+as expected  scratch-straight  scratch-rule.test.mjs exit 1  ℹ fail 1  no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir
+NOT AS EXPECTED  clean-browser  selfcontained.spec.mjs exit 1  1 failed, 2 passed (22.8s)  square-lab.gg (the lab): offline from file://, no request but file:, data: and blob:, and it plays 
+as expected  selfcontained  selfcontained.spec.mjs exit 1  49 failed, 4 passed (2.6m)  sound: the tone ROM plays non-silent samples after a click  | sound: the silent example ROM (100-squares.gg) reports no errors and stays silent  | sound: the ring buffer is sized from the audio context's own sample rate 
+as expected  lab-zip-white  itch-package.spec.mjs exit 1  3 failed  itch verify passes all five checks on a fresh zip of the committed single file  | the zip's index.html boots and plays without the network (the unzipped page)  | the lab's zip: the same package from the second ROM, its index.html boots offline, opens on button 2 and plays 

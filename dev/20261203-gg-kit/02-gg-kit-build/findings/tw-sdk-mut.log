@@ -1,0 +1,6 @@
+as expected  clean  exit 0  ℹ fail 0  
+as expected  M4-resolve-allowed  exit 1  ℹ fail 1  M4: a cleanup guard on path.resolve(os.tmpdir()) is caught (it never matches on macOS, where /var is /private/var)
+as expected  M3-built-on-ignored  exit 1  ℹ fail 1  M3: a scratch folder built straight on the real temp dir is caught, however it is spelled
+as expected  bare-tmpdir-ignored  exit 1  ℹ fail 4  M3: a scratch folder built straight on the real temp dir is caught, however it is spelled | M4: a cleanup guard on path.resolve(os.tmpdir()) is caught (it never matches on macOS, where /var is /private/var) | every other way to the temp dir is caught
+as expected  env-TMPDIR-ignored  exit 1  ℹ fail 1  every other way to the temp dir is caught: a bare imported tmpdir(), process.env.TMPDIR / TMP / TEMP, os.tmpdir() as a cwd
+as expected  allow-marker-everywhere  exit 1  ℹ fail 4  M3: a scratch folder built straight on the real temp dir is caught, however it is spelled | M4: a cleanup guard on path.resolve(os.tmpdir()) is caught (it never matches on macOS, where /var is /private/var) | every other way to the temp dir is caught

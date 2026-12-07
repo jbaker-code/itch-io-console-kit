@@ -1,0 +1,20 @@
+/* overlay.css — the controls overlay: a faint Menu button in the corner while the game runs, and a centred panel
+   over a dark backdrop while it is open. */
+.overlay-menu {
+  position: absolute; top: 8px; right: 8px; pointer-events: auto;
+  opacity: 0.35; transition: opacity 0.15s;
+}
+.stage[data-theme] .overlay-menu { font-size: var(--ui-size-s, 8px); padding: 8px; border-width: 2px; box-shadow: none; }
+.overlay-menu:hover, .overlay-menu:focus-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .overlay-menu { transition: none; } }
+.overlay-root.is-open {
+  pointer-events: auto; background: var(--ui-backdrop, rgba(0, 0, 0, 0.78));
+  display: flex; align-items: center; justify-content: center;
+}
+.overlay-root.is-open .overlay-menu { display: none; }
+.overlay-panel {
+  display: flex; flex-direction: column; align-items: center; gap: 24px;
+  max-width: min(720px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; text-align: center;
+}
+.overlay-panel .dialog-title { align-self: stretch; text-align: left; }
+.overlay-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }

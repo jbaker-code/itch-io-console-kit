@@ -1,0 +1,16 @@
+PASS 1  the zip lists exactly the files the build writes, flat
+       8 files, flat: index.html, README.txt, LICENSE.txt, NOTICE.txt, NOTICE.console-kit.txt, LICENSE.jsnes.txt, OFL.txt, privacy-policy.txt
+PASS 2  the extracted index.html boots from file:// with no network and no errors
+       booted to the start screen, then started, with the network blocked and no console or page error
+PASS 3  framed from another origin with storage throwing, it boots and plays
+       framed from another origin, localStorage throwing: booted, started from a key press and played; no console or page error
+PASS 4  at the embed size and a phone viewport nothing overflows and a key starts the game
+       no overflow and a key press starts the game at 768 x 720 and at 390 x 844 with touch
+PASS 5  every image itch-page.md names exists at its size
+       cover.png 1260 x 1000
+       screenshot-1-start.png 1920 x 1080
+       screenshot-2-fun-board-mid-play.png 1920 x 1080
+       screenshot-3-ripple-board.png 1920 x 1080
+       promo-social-1200x630.png 1200 x 630
+       favicon-512.png 512 x 512
+5 of 5 checks passed

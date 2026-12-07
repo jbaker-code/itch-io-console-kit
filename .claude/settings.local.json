@@ -1,0 +1,15 @@
+{
+  "a": 5,
+  "sandbox": {
+    "filesystem": {
+      "allowRead": [
+        "/Volumes/My Shared Files/claude/console-workspace/itch-io-console-kit",
+        "/Volumes/My Shared Files/claude/console-workspace/itch-io-console-kit/.."
+      ],
+      "allowWrite": [
+        "/Volumes/My Shared Files/claude/console-workspace/itch-io-console-kit",
+        "/Volumes/My Shared Files/claude/console-workspace/itch-io-console-kit/.."
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+/* about.css — the about screen: a scrolling panel over a dark backdrop. Headings in the pixel font, the long texts
+   (about, privacy, licences) in a plain reading font. */
+.about-screen { display: flex; align-items: center; justify-content: center; background: var(--ui-backdrop, rgba(0, 0, 0, 0.78)); }
+.about-panel { width: min(760px, calc(100% - 32px)); max-height: calc(100% - 32px); display: flex; flex-direction: column; }
+.about-body { overflow: auto; padding-right: 8px; font: 15px/1.55 var(--ui-read-font, system-ui, sans-serif); color: var(--ui-text, #fff); }
+.about-section { margin: 0 0 24px; }
+.about-section h3 { margin: 0 0 8px; font: var(--ui-size-s, 8px)/1.5 var(--ui-font, monospace); color: var(--ui-accent-hover, #e0102e); text-transform: uppercase; }
+.about-section p { margin: 0 0 8px; }
+.about-missing, .about-note { color: var(--ui-muted, #b4b4b4); font-style: italic; }
+.about-body a { color: var(--ui-text, #fff); text-decoration-color: var(--ui-accent, #c4001d); text-decoration-thickness: 2px; }
+.licence { margin: 0 0 8px; border: 2px solid var(--ui-raised, #3b3b3b); }
+.licence summary { cursor: pointer; padding: 8px; font: var(--ui-size-s, 8px)/1.5 var(--ui-font, monospace); }
+.licence summary:hover { background: var(--ui-raised, #3b3b3b); }
+.licence-text { margin: 0; padding: 8px; max-height: 40vh; overflow: auto; white-space: pre-wrap; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ui-muted, #b4b4b4); }
+.about-built-with { margin: 8px 0 0; font: var(--ui-size-s, 8px)/2 var(--ui-font, monospace); }

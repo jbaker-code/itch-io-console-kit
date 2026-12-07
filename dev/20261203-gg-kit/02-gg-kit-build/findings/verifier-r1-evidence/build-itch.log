@@ -1,0 +1,41 @@
+  LICENSE.txt
+  NOTICE.txt
+  NOTICE.console-kit.txt
+  LICENSE.mastersystem.txt
+  OFL.txt
+  privacy-policy.txt
+== gg-itch itch images
+unchanged dist/itch-io/screenshot-1-start.png (26383 bytes)
+unchanged dist/itch-io/screenshot-2-fun-board-mid-play.png (9618 bytes)
+unchanged dist/itch-io/screenshot-3-ripple-board.png (9416 bytes)
+unchanged dist/itch-io/cover.png (8240 bytes)
+unchanged dist/itch-io/promo-social-1200x630.png (7040 bytes)
+unchanged dist/itch-io/favicon-512.png (12530 bytes)
+== gg-itch itch listing
+unchanged dist/itch-io/itch-page.md
+exit 0
+e0c98e9bd2650ec3e55b0f01925fa56d35e3bbac10055f39d6135609ec807cf1  dist/itch-io/cover.png
+fa7e31307ec6c0258465ec6141c257674f8ee0c8c2fcc04c51dcbaae7231d7db  dist/itch-io/favicon-512.png
+4d0583d292d8fe8493a71af54c7bfc7dd7bd99e367cbfd67904d09bb1c3d7012  dist/itch-io/itch-page.md
+48d772f7eeca60a3f37b471523e09ae0a4effe4c1c9fc58cfaf66f86f4784ad2  dist/itch-io/one-hundred-squares-html5.zip
+148c3ee48bbe030bd4eaaf9bf71bef123fe8ddd32289cc51a546040f629d0529  dist/itch-io/promo-social-1200x630.png
+524e749081cb1b2fac2f781c53a03179009866401e4633b32943bc78acabd482  dist/itch-io/screenshot-1-start.png
+1421d907684108becc46d913d7068fe632c80a6685b9ed575f2e02041df2c21c  dist/itch-io/screenshot-2-fun-board-mid-play.png
+e298044541b9c883924129e623bf86952d5bb7da017d28ecfab083f587fc4e1a  dist/itch-io/screenshot-3-ripple-board.png
+unchanged dist/itch-io/favicon-512.png (12530 bytes)
+== gg-itch itch listing
+unchanged dist/itch-io/itch-page.md
+48d772f7eeca60a3f37b471523e09ae0a4effe4c1c9fc58cfaf66f86f4784ad2  dist/itch-io/one-hundred-squares-html5.zip
+Archive:  dist/itch-io/one-hundred-squares-html5.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+   492552  01-01-2000 04:00   index.html
+     2008  01-01-2000 04:00   README.txt
+    10758  01-01-2000 04:00   LICENSE.txt
+     1379  01-01-2000 04:00   NOTICE.txt
+      556  01-01-2000 04:00   NOTICE.console-kit.txt
+     1067  01-01-2000 04:00   LICENSE.mastersystem.txt
+     4413  01-01-2000 04:00   OFL.txt
+     2161  01-01-2000 04:00   privacy-policy.txt
+---------                     -------
+   514894                     8 files

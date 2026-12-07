@@ -1,0 +1,365 @@
+[
+ {
+  "run": "100-squares-game",
+  "frame": 30,
+  "mastersystem": "fd8cc07954e9",
+  "sandopolis": "fd8cc07954e9",
+  "gpgx": "fd8cc07954e9",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 200,
+  "mastersystem": "137f89a6b8d7",
+  "sandopolis": "137f89a6b8d7",
+  "gpgx": "137f89a6b8d7",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 399,
+  "mastersystem": "50d0c1e4f860",
+  "sandopolis": "50d0c1e4f860",
+  "gpgx": "50d0c1e4f860",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 465,
+  "mastersystem": "b349c62e4bd0",
+  "sandopolis": "b349c62e4bd0",
+  "gpgx": "b349c62e4bd0",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 555,
+  "mastersystem": "71a51b16ef98",
+  "sandopolis": "71a51b16ef98",
+  "gpgx": "71a51b16ef98",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 700,
+  "mastersystem": "cff570c74d65",
+  "sandopolis": "cff570c74d65",
+  "gpgx": "a2634b77406c",
+  "agree": false
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 1000,
+  "mastersystem": "876690bbd69b",
+  "sandopolis": "876690bbd69b",
+  "gpgx": "876690bbd69b",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 1400,
+  "mastersystem": "acd8a09d902e",
+  "sandopolis": "acd8a09d902e",
+  "gpgx": "acd8a09d902e",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 1500,
+  "mastersystem": "cf30d3b30ba2",
+  "sandopolis": "cf30d3b30ba2",
+  "gpgx": "cf30d3b30ba2",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": 1599,
+  "mastersystem": "b6e588853f33",
+  "sandopolis": "b6e588853f33",
+  "gpgx": "b6e588853f33",
+  "agree": true
+ },
+ {
+  "run": "100-squares-game",
+  "frame": "summary",
+  "mastersystem": "inputChangedAt=555,700,1000,1400,1500,1599 flash=0 ms/frame=1.062 L={\"n\":1281439,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1281439,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "100-squares-game",
+  "frame": "summary",
+  "sandopolis": "inputChangedAt=555,700,1000,1400,1500,1599 flash=0 ms/frame=1.051 L={\"n\":1281481,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1281481,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "100-squares-game",
+  "frame": "summary",
+  "gpgx": "inputChangedAt=555,700,1000,1400,1500,1599 flash=0 ms/frame=0.808 L={\"n\":1177516,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1177516,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 30,
+  "mastersystem": "fd8cc07954e9",
+  "sandopolis": "fd8cc07954e9",
+  "gpgx": "fd8cc07954e9",
+  "agree": true
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 299,
+  "mastersystem": "d58fa8e4c92f",
+  "sandopolis": "d58fa8e4c92f",
+  "gpgx": "d58fa8e4c92f",
+  "agree": true
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 449,
+  "mastersystem": "979dc0f7ffbf",
+  "sandopolis": "979dc0f7ffbf",
+  "gpgx": "979dc0f7ffbf",
+  "agree": true
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 519,
+  "mastersystem": "b2e63f8607cd",
+  "sandopolis": "b2e63f8607cd",
+  "gpgx": "b2e63f8607cd",
+  "agree": true
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 600,
+  "mastersystem": "f4ba0dd60b53",
+  "sandopolis": "f4ba0dd60b53",
+  "gpgx": "d693f4e6ffec",
+  "agree": false
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 800,
+  "mastersystem": "b2e63f8607cd",
+  "sandopolis": "b2e63f8607cd",
+  "gpgx": "b2e63f8607cd",
+  "agree": true
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 1000,
+  "mastersystem": "168b6c03aa9d",
+  "sandopolis": "168b6c03aa9d",
+  "gpgx": "9fcc72e0e270",
+  "agree": false
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": 1199,
+  "mastersystem": "98adb8f06393",
+  "sandopolis": "98adb8f06393",
+  "gpgx": "54b081374789",
+  "agree": false
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": "summary",
+  "mastersystem": "inputChangedAt=449,519,600,800,1000,1199 flash=0 ms/frame=0.993 L={\"n\":961026,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":961026,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": "summary",
+  "sandopolis": "inputChangedAt=449,519,600,800,1000,1199 flash=0 ms/frame=1.152 L={\"n\":961111,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":961111,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "square-lab-lab",
+  "frame": "summary",
+  "gpgx": "inputChangedAt=449,519,600,800,1000,1199 flash=0 ms/frame=0.613 L={\"n\":883137,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":883137,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 539,
+  "mastersystem": "8b9839d0d651",
+  "sandopolis": "8b9839d0d651",
+  "gpgx": "8b9839d0d651",
+  "agree": true
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 600,
+  "mastersystem": "d7f0d065496b",
+  "sandopolis": "d7f0d065496b",
+  "gpgx": "4c874a0cd59a",
+  "agree": false
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 700,
+  "mastersystem": "803e3e65868c",
+  "sandopolis": "803e3e65868c",
+  "gpgx": "e1bd2db641f3",
+  "agree": false
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 900,
+  "mastersystem": "8b9839d0d651",
+  "sandopolis": "8b9839d0d651",
+  "gpgx": "8b9839d0d651",
+  "agree": true
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 1200,
+  "mastersystem": "8b9839d0d651",
+  "sandopolis": "8b9839d0d651",
+  "gpgx": "8b9839d0d651",
+  "agree": true
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 1499,
+  "mastersystem": "8b9839d0d651",
+  "sandopolis": "8b9839d0d651",
+  "gpgx": "8b9839d0d651",
+  "agree": true
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 1600,
+  "mastersystem": "139022c0ad22",
+  "sandopolis": "139022c0ad22",
+  "gpgx": "f5d1bad8b8d8",
+  "agree": false
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 1800,
+  "mastersystem": "1a40bc0f0b8e",
+  "sandopolis": "1a40bc0f0b8e",
+  "gpgx": "83fe4cdb8c9f",
+  "agree": false
+ },
+ {
+  "run": "square-lab-all",
+  "frame": 2399,
+  "mastersystem": "8b9839d0d651",
+  "sandopolis": "8b9839d0d651",
+  "gpgx": "8b9839d0d651",
+  "agree": true
+ },
+ {
+  "run": "square-lab-all",
+  "frame": "summary",
+  "mastersystem": "inputChangedAt=539,600,700,900,1200,1499,1600,1800,2399 flash=0 ms/frame=1.089 L={\"n\":1922264,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1922264,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "square-lab-all",
+  "frame": "summary",
+  "sandopolis": "inputChangedAt=539,600,700,900,1200,1499,1600,1800,2399 flash=0 ms/frame=1.143 L={\"n\":1922222,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1922222,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "square-lab-all",
+  "frame": "summary",
+  "gpgx": "inputChangedAt=539,600,700,900,1200,1499,1600,1800,2399 flash=0 ms/frame=0.485 L={\"n\":1766274,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1766274,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "tone",
+  "frame": 30,
+  "mastersystem": "a8fd2e78a831",
+  "sandopolis": "a8fd2e78a831",
+  "gpgx": "a8fd2e78a831",
+  "agree": true
+ },
+ {
+  "run": "tone",
+  "frame": 200,
+  "mastersystem": "a8fd2e78a831",
+  "sandopolis": "a8fd2e78a831",
+  "gpgx": "a8fd2e78a831",
+  "agree": true
+ },
+ {
+  "run": "tone",
+  "frame": "summary",
+  "mastersystem": "inputChangedAt= flash=0 ms/frame=0.671 L={\"n\":240098,\"peak\":0.125,\"rms\":0.0621,\"mean\":0,\"nonZeroPct\":100,\"hz\":440.2} R={\"n\":240098,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "tone",
+  "frame": "summary",
+  "sandopolis": "inputChangedAt= flash=0 ms/frame=0.659 L={\"n\":240277,\"peak\":0.0854,\"rms\":0.0831,\"mean\":0,\"nonZeroPct\":100,\"hz\":440.3} R={\"n\":240277,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "tone",
+  "frame": "summary",
+  "gpgx": "inputChangedAt= flash=0 ms/frame=0.421 L={\"n\":220784,\"peak\":0.1271,\"rms\":0.0632,\"mean\":0.0001,\"nonZeroPct\":99.7,\"hz\":439.4} R={\"n\":220784,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": 99,
+  "mastersystem": "c525e6330d29",
+  "sandopolis": "c525e6330d29",
+  "gpgx": "a8fd2e78a831",
+  "agree": false
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": 199,
+  "mastersystem": "8db6c70ea61e",
+  "sandopolis": "8db6c70ea61e",
+  "gpgx": "a8fd2e78a831",
+  "agree": false
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": 499,
+  "mastersystem": "84b337923103",
+  "sandopolis": "84b337923103",
+  "gpgx": "a8fd2e78a831",
+  "agree": false
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": 599,
+  "mastersystem": "84b337923103",
+  "sandopolis": "84b337923103",
+  "gpgx": "a8fd2e78a831",
+  "agree": false
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": 899,
+  "mastersystem": "8db6c70ea61e",
+  "sandopolis": "8db6c70ea61e",
+  "gpgx": "a8fd2e78a831",
+  "agree": false
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": 1039,
+  "mastersystem": "4d49d27c22cc",
+  "sandopolis": "4d49d27c22cc",
+  "gpgx": "a8fd2e78a831",
+  "agree": false
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": 1300,
+  "mastersystem": "562556c30f06",
+  "sandopolis": "562556c30f06",
+  "gpgx": "a8fd2e78a831",
+  "agree": false
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": "summary",
+  "mastersystem": "inputChangedAt=199,499,599,899,1039,1300 flash=0 ms/frame=1.031 L={\"n\":1121232,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1121232,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": "summary",
+  "sandopolis": "inputChangedAt=199,499,599,899,1039,1300 flash=0 ms/frame=1.144 L={\"n\":1121296,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1121296,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ },
+ {
+  "run": "ggtestsuite",
+  "frame": "summary",
+  "gpgx": "inputChangedAt= flash=0 ms/frame=0.538 L={\"n\":1030326,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0} R={\"n\":1030326,\"peak\":0,\"rms\":0,\"mean\":0,\"nonZeroPct\":0,\"hz\":0}"
+ }
+]

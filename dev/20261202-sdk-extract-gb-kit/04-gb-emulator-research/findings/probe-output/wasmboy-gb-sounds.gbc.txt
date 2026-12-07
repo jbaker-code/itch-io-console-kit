@@ -1,0 +1,44 @@
+{
+ "emulator": "wasmboy 0.7.1 (raw core)",
+ "rom": "gb-sounds.gbc",
+ "gbc": 1,
+ "frames": 700,
+ "wasmBytes": 44973,
+ "frameBytes": 93184,
+ "initMs": 0.6,
+ "runMs": 378.7,
+ "msPerFrame": 0.541,
+ "frame": {
+  "hash": "53e4e45639d80585",
+  "structHash": "97e6d9979b0a",
+  "distinct": 2,
+  "nonBlackPct": 84.1,
+  "palette": [
+   "f8f8f8",
+   "000000"
+  ]
+ },
+ "checkpoints": {
+  "30": "3c10591de72a3eb4/c07533a0411c",
+  "100": "e26bbd5285dd3c1a/b58cdb1800a3",
+  "200": "e4f9d91366cb39be/1e59e9bedab4",
+  "300": "53a43b5a9952f737/456bce428e6a",
+  "400": "0f7d03ee548ac6ed/cd59a9b3859e",
+  "500": "f2f077ddd3af5228/14dca9d35b62",
+  "600": "83de8b78b48ec52b/30f5494f0ac8",
+  "699": "53e4e45639d80585/97e6d9979b0a"
+ },
+ "maxSamplesInOneFrame": 743,
+ "audioLeftRawBytes": {
+  "n": 517440,
+  "min": 50,
+  "max": 234,
+  "nonZeroPct": 100
+ },
+ "audioRightRawBytes": {
+  "n": 517440,
+  "min": 50,
+  "max": 234,
+  "nonZeroPct": 100
+ }
+}

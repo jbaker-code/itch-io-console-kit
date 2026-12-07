@@ -1,0 +1,18 @@
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
+import { createBinjgbAdapter } from './proto-adapter.mjs';
+const S = process.argv[2];
+const glue = fs.readFileSync(path.join(S, 'binjgb.js'), 'utf8');
+const Binjgb = new Function(`${glue}\n;return Binjgb;`)();
+const wasm = fs.readFileSync(path.join(S, 'binjgb.wasm'));
+const h = (a) => crypto.createHash('sha256').update(a.pixels()).digest('hex').slice(0, 10);
+const rom = new Uint8Array(fs.readFileSync(path.join(S, 'squares.gbc')));
+const run = async (label, fn) => { const a = await createBinjgbAdapter({ Binjgb, wasm }); a.load(rom); const r = fn(a); console.log(label.padEnd(34), r); };
+const frames = (a, n) => { for (let i = 0; i < n; i++) a.frame(); };
+await run('fresh instance, 60 frames', (a) => (frames(a, 60), h(a)));
+await run('fresh instance again, 60', (a) => (frames(a, 60), h(a)));
+await run('same instance load twice, 60', (a) => (a.load(rom), frames(a, 60), h(a)));
+await run('reset after 10 frames, 60', (a) => (frames(a, 10), a.reset(), frames(a, 60), h(a)));
+await run('reset immediately, 60', (a) => (a.reset(), frames(a, 60), h(a)));
+await run('fresh 300', (a) => (frames(a, 300), h(a)));
+await run('reset after 300, then 300', (a) => (frames(a, 300), a.reset(), frames(a, 300), h(a)));
+await run('load again after 300, then 300', (a) => (frames(a, 300), a.load(rom), frames(a, 300), h(a)));

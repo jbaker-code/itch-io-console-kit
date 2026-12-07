@@ -1,0 +1,34 @@
+{
+ "titleFrame": 80,
+ "sandbox": "allow-scripts",
+ "out": [
+  {
+   "run": 0,
+   "press": true,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": true,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  },
+  {
+   "run": 0,
+   "press": false,
+   "framesAtWait": 31,
+   "framesWhenAdvanceStarts": 31,
+   "pressLandsAtFrame": 111,
+   "framesAfter": 171,
+   "changed": false,
+   "errors": [],
+   "requests": [
+    "parent /",
+    "game /game.html"
+   ]
+  }
+ ]
+}

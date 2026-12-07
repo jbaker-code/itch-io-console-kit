@@ -1,0 +1,60 @@
+{
+  "name": "@codercowboy/console-kit",
+  "version": "0.1.0",
+  "description": "The console-agnostic core of the itch.io emulator kits: shell, single-file build, itch kit, Electron apps, doctor, CLI factory.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Jason Baker",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./package.json": "./package.json",
+    "./shell/*": "./src/shell/*",
+    "./emulator/adapter.mjs": "./src/emulator/adapter.mjs",
+    "./kit/*": "./src/kit/*",
+    "./build/*": "./src/build/*",
+    "./tools/dispatcher.mjs": "./src/tools/dispatcher.mjs",
+    "./electron/*": "./src/electron/*",
+    "./tests/*": "./src/tests/*"
+  },
+  "files": [
+    "src",
+    "docs",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test src/tests/unit/",
+    "test:unit": "node --test src/tests/unit/",
+    "pretest:browser": "node src/tests/browser/lib/build-fixture.mjs && node src/tests/browser/lib/check-chromium.mjs",
+    "test:browser": "playwright test --config src/tests/browser/playwright.config.mjs",
+    "pretest:electron": "node src/tests/electron/lib/build-fixture-zips.mjs",
+    "test:electron": "playwright test --config src/tests/electron/playwright.config.mjs"
+  },
+  "peerDependencies": {
+    "@playwright/test": "1.65.0",
+    "electron": "45.0.0",
+    "electron-builder": "25.1.8"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    },
+    "electron": {
+      "optional": true
+    },
+    "electron-builder": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@codercowboy/claude-tpm": "file:../../tpm-workspace/claude-tpm-current",
+    "@playwright/test": "1.65.0",
+    "electron": "45.0.0",
+    "electron-builder": "25.1.8",
+    "jason-code": "file:../../jason-code"
+  }
+}

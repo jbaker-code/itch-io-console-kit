@@ -1,0 +1,6 @@
+
+> itch-io-nes-kit@0.1.0 build:single
+> node bin/nes-itch build single
+
+doctor: no errors
+unchanged dist/single-file/one-hundred-squares.html (1057734 bytes, 58 modules)

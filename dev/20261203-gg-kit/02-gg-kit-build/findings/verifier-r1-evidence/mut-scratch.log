@@ -1,0 +1,43 @@
+== M3
+✔ the scan sees the kit: the manifest, the adapter, the vendor script, the bin, the tests (and not the vendored bundle) (0.383125ms)
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (17.78475ms)
+ℹ pass 2
+ℹ fail 1
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (17.78475ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+== M4
+✔ the scan sees the kit: the manifest, the adapter, the vendor script, the bin, the tests (and not the vendored bundle) (0.396917ms)
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (21.085083ms)
+ℹ pass 2
+ℹ fail 1
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (21.085083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+== M5vendor
+✔ the scan sees the kit: the manifest, the adapter, the vendor script, the bin, the tests (and not the vendored bundle) (0.374333ms)
+✔ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (17.40775ms)
+ℹ pass 3
+ℹ fail 0
+== M6concat
+✔ the scan sees the kit: the manifest, the adapter, the vendor script, the bin, the tests (and not the vendored bundle) (0.372416ms)
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (17.3275ms)
+ℹ pass 2
+ℹ fail 1
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (17.3275ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+== M7alias
+✔ the scan sees the kit: the manifest, the adapter, the vendor script, the bin, the tests (and not the vendored bundle) (0.37225ms)
+✔ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (16.585125ms)
+ℹ pass 3
+ℹ fail 0
+== M8destructure
+✔ the scan sees the kit: the manifest, the adapter, the vendor script, the bin, the tests (and not the vendored bundle) (0.384ms)
+✔ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (18.723333ms)
+ℹ pass 3
+ℹ fail 0
+== M9realjoin
+✔ the scan sees the kit: the manifest, the adapter, the vendor script, the bin, the tests (and not the vendored bundle) (0.39575ms)
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (17.166875ms)
+ℹ pass 2
+ℹ fail 1
+✖ no kit file builds a scratch path from the temp dir except through scratchRoot / scratchDir (17.166875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:

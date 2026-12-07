@@ -1,0 +1,137 @@
+[
+ {
+  "name": "example",
+  "startFrames": 0,
+  "checkpoints": [
+   {
+    "frames": 120,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 1,
+    "hash": 4226803141
+   },
+   {
+    "frames": 470,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 3,
+    "hash": 2846681204
+   },
+   {
+    "frames": 600,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 3,
+    "hash": 2714765798
+   },
+   {
+    "frames": 700,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 3,
+    "hash": 2714765798
+   }
+  ],
+  "requests": [],
+  "errors": []
+ },
+ {
+  "name": "lab",
+  "startFrames": 0,
+  "checkpoints": [
+   {
+    "frames": 120,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 3,
+    "hash": 548044986
+   },
+   {
+    "frames": 470,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 3,
+    "hash": 548044986
+   },
+   {
+    "frames": 600,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 4,
+    "hash": 1534069902
+   },
+   {
+    "frames": 700,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 4,
+    "hash": 1534069902
+   }
+  ],
+  "requests": [],
+  "errors": []
+ },
+ {
+  "name": "tone",
+  "startFrames": 0,
+  "checkpoints": [
+   {
+    "frames": 120,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 1,
+    "hash": 2900700613
+   },
+   {
+    "frames": 470,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 1,
+    "hash": 2900700613
+   },
+   {
+    "frames": 600,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 1,
+    "hash": 2900700613
+   },
+   {
+    "frames": 700,
+    "canvasLen": 92160,
+    "nodeLen": 92160,
+    "differingBytes": 0,
+    "colours": 1,
+    "hash": 2900700613
+   }
+  ],
+  "audio": {
+   "state": "running",
+   "paused": false,
+   "volume": 1,
+   "contextRate": 48000,
+   "sourceRate": 48000,
+   "buffered": 933,
+   "capacity": 5760,
+   "fed": 8811,
+   "played": 8679,
+   "underruns": 3,
+   "dropped": 0,
+   "peak": 0.09015043079853058,
+   "callbacks": 9
+  },
+  "requests": [],
+  "errors": []
+ }
+]

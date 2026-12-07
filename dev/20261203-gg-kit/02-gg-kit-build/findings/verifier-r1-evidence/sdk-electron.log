@@ -1,0 +1,78 @@
+
+> @codercowboy/console-kit@0.1.0 pretest:electron
+> node src/tests/electron/lib/build-fixture-zips.mjs
+
+run folder /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160614-42654-CbszZ9
+== mac arm64: electron-builder mac dir target, unsigned, Electron 45.0.0 from /Users/admin/Library/Caches/electron/f22ed746d6afe4413723c1ec95408e33d6635bf7d817a70edb1df9220a236ab0/electron-v45.0.0-darwin-arm64.zip
+  • electron-builder  version=25.1.8 os=25.6.0
+  • author is missed in the package.json  appPackageFile=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160614-42654-CbszZ9/app/package.json
+  • skipped dependencies rebuild  reason=npmRebuild is set to false
+  • packaging       platform=darwin arch=arm64 electron=45.0.0 appOutDir=/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160614-42654-CbszZ9/eb-mac-arm64/mac-arm64
+  • resolved electronDist  resolvedDist=/Users/admin/Library/Caches/electron/f22ed746d6afe4413723c1ec95408e33d6635bf7d817a70edb1df9220a236ab0 zipFile=electron-v45.0.0-darwin-arm64.zip
+  • skipped macOS code signing  reason=identity explicitly is set to null
+mac arm64: built /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron/run-20261203-160614-42654-CbszZ9/eb-mac-arm64/mac-arm64/Fixture Demo.app
+moved the older fixture-demo-1.0.0-mac-arm64.zip to tmp/safe-to-delete/electron/fixture-demo-1.0.0-mac-arm64.zip-2026-12-04T00-06-17-563Z
+mac arm64: dist/electron/fixture-demo-1.0.0-mac-arm64.zip (114.8 MB), unzips to "Fixture Demo 1.0.0 (macOS arm64)/", checked: 12 paths, app.asar ok
+done: dist/electron/fixture-demo-1.0.0-mac-arm64.zip (114.8 MB)
+unsigned on purpose: README.txt in each zip says how to open it (Open Anyway / More info -> Run anyway).
+
+> @codercowboy/console-kit@0.1.0 test:electron
+> playwright test --config src/tests/electron/playwright.config.mjs
+
+
+Running 9 tests using 1 worker
+
+
+  ✓  1 src/tests/electron/electron.spec.mjs:109:1 › boot: the start screen with no errors, at <scheme>://app, renderer locked down, the app named and coloured from the config (17.0s)
+  ✘  2 src/tests/electron/electron.spec.mjs:135:1 › save: the volume choice survives a quit and relaunch with the same data folder, and a fresh folder starts clean (1.0m)
+
+  ✓  3 src/tests/electron/electron.spec.mjs:170:1 › links: the about screen link goes to shell.openExternal, the window stays on the game; navigation off the scheme is cancelled (32.2s)
+  ✓  4 src/tests/electron/electron.spec.mjs:205:1 › folder: without CONSOLE_KIT_USER_DATA the save lives in <appData>/<desktop.appName> (a throwaway home) (30.5s)
+  ✓  5 src/tests/electron/electron.spec.mjs:222:1 › single instance: without CONSOLE_KIT_TEST a second launch exits and the first keeps its one window (30.5s)
+  ✓  6 src/tests/electron/electron.spec.mjs:242:3 › zip mac-arm64: one folder, the app, app.asar, README.txt and every licence file (133ms)
+  -  7 src/tests/electron/electron.spec.mjs:242:3 › zip mac-x64: one folder, the app, app.asar, README.txt and every licence file
+  -  8 src/tests/electron/electron.spec.mjs:242:3 › zip win-x64: one folder, the app, app.asar, README.txt and every licence file
+  -  9 src/tests/electron/electron.spec.mjs:242:3 › zip win-arm64: one folder, the app, app.asar, README.txt and every licence file
+
+
+  1) src/tests/electron/electron.spec.mjs:135:1 › save: the volume choice survives a quit and relaunch with the same data folder, and a fresh folder starts clean 
+
+    TimeoutError: electron.launch: Timeout 60000ms exceeded.
+    Call log:
+      - <launching> /private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron-tests/app-whwFpG/Fixture Demo 1.0.0 (macOS arm64)/Fixture Demo.app/Contents/MacOS/Fixture Demo --inspect=0 --remote-debugging-port=0
+      - <launched> pid=43269
+      - [pid=43269][err] Debugger listening on ws://127.0.0.1:56133/a8504f15-6db1-435f-9297-cc873c4a15c0
+      - [pid=43269][err] For help, see: https://nodejs.org/learn/getting-started/debugging
+      - <ws connecting> ws://127.0.0.1:56133/a8504f15-6db1-435f-9297-cc873c4a15c0
+      - [pid=43269][err] Debugger attached.
+      - <ws connected> ws://127.0.0.1:56133/a8504f15-6db1-435f-9297-cc873c4a15c0
+      - [pid=43269][err]
+      - [pid=43269][err] DevTools listening on ws://127.0.0.1:56135/devtools/browser/2bcfd6c0-e06b-498f-9199-d5be402e4d39
+      - <ws connecting> ws://127.0.0.1:56135/devtools/browser/2bcfd6c0-e06b-498f-9199-d5be402e4d39
+      - <ws connected> ws://127.0.0.1:56135/devtools/browser/2bcfd6c0-e06b-498f-9199-d5be402e4d39
+      - [pid=43269][err] [43269:1203/160700.867982:ERROR:content/browser/network_service_instance_impl.cc:652] Network service crashed or was terminated, restarting service.
+      - [pid=43269][err] [43272:1203/160700.895759:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.
+      - [pid=43269][err] [43272:1203/160700.896059:ERROR:ui/gl/init/gl_initializer_mac.cc:127] GLDisplayEGL::Initialize failed.
+      - [pid=43269][err] [43272:1203/160700.896124:ERROR:ui/gl/gl_display.cc:648] Initialization of all (1) EGL display types failed.
+      - [pid=43269][err] [43272:1203/160700.896127:ERROR:ui/gl/init/gl_initializer_mac.cc:127] GLDisplayEGL::Initialize failed.
+      - [pid=43269][err] [43272:1203/160700.897023:ERROR:components/viz/service/main/viz_main_impl.cc:192] Exiting GPU process due to errors during initialization
+
+
+      82 |   const full = { ...process.env, CONSOLE_KIT_TEST: '1', CONSOLE_KIT_USER_DATA: userData, ...env };
+      83 |   for (const k of Object.keys(full)) if (full[k] === undefined) delete full[k];
+    > 84 |   const app = await _electron.launch({ executablePath: EXE, args: [], env: full, timeout: 60_000 });
+         |               ^
+      85 |   const page = await app.firstWindow({ timeout: 60_000 });
+      86 |   const errors = [];
+      87 |   page.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
+        at launch (/Volumes/My Shared Files/claude/console-workspace/itch-io-console-kit/src/tests/electron/electron.spec.mjs:84:15)
+        at /Volumes/My Shared Files/claude/console-workspace/itch-io-console-kit/src/tests/electron/electron.spec.mjs:137:13
+
+    Error Context: ../../../../../private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron-tests/test-results/electron-save-the-volume-c-f2a82-a-fresh-folder-starts-clean/error-context.md
+
+    Error Context: ../../../../../private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/electron-tests/test-results/electron-save-the-volume-c-f2a82-a-fresh-folder-starts-clean/error-context.md
+
+  1 failed
+    src/tests/electron/electron.spec.mjs:135:1 › save: the volume choice survives a quit and relaunch with the same data folder, and a fresh folder starts clean 
+  3 skipped
+  5 passed (2.9m)

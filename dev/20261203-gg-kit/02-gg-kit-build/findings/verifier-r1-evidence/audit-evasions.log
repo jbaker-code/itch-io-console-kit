@@ -1,0 +1,11 @@
+import alias           missed
+method alias           missed
+destructure            CAUGHT
+dynamic import         missed
+namespace import       CAUGHT
+concat                 CAUGHT
+array join             CAUGHT
+writeFileSync direct   CAUGHT
+mkdtemp prefix         CAUGHT
+TMPDIR env bracket     missed
+literal /tmp           missed

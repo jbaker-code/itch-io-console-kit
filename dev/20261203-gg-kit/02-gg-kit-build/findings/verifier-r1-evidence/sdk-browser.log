@@ -1,0 +1,60 @@
+
+> @codercowboy/console-kit@0.1.0 pretest:browser
+> node src/tests/browser/lib/build-fixture.mjs && node src/tests/browser/lib/check-chromium.mjs
+
+doctor: no errors
+unchanged dist/single-file/fixture-demo.html (286606 bytes, 21 modules)
+/private/var/folders/rb/3cnkb0_s7plgzd2s95s7m8w00000gn/T/itch-io-console-kit/fixture-kit/dist/single-file/fixture-demo.html
+chromium ok  /Users/admin/Library/Caches/ms-playwright/chromium-1254/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+
+> @codercowboy/console-kit@0.1.0 test:browser
+> playwright test --config src/tests/browser/playwright.config.mjs
+
+
+Running 43 tests using 1 worker
+
+  ✓   1 [chromium] › src/tests/browser/audio.spec.mjs:39:1 › sound: the fixture core's tone plays non-silent samples after a click, at the gain it was fed (5.6s)
+  ✓   2 [chromium] › src/tests/browser/audio.spec.mjs:49:1 › sound: with the volume off the same path stays silent, reports no errors and stops starving once warm (1.2s)
+  ✓   3 [chromium] › src/tests/browser/audio.spec.mjs:71:1 › sound: the ring buffer is sized from the audio context's own sample rate (1.4s)
+  ✓   4 [chromium] › src/tests/browser/boot-async.spec.mjs:21:1 › an asynchronous adapter factory: the hooks appear only once it resolves, then the game boots and runs (2.1s)
+  ✓   5 [chromium] › src/tests/browser/boot-async.spec.mjs:36:1 › an asynchronous adapter factory that rejects: the failure is shown on the page and nothing else breaks (303ms)
+  ✓   6 [chromium] › src/tests/browser/boot.spec.mjs:35:1 › the single file boots from file:// and draws changing frames with no errors (363ms)
+  ✓   7 [chromium] › src/tests/browser/config.spec.mjs:44:3 › shape › display.aspect "16:9" from the config shapes the canvas (121ms)
+  ✓   8 [chromium] › src/tests/browser/config.spec.mjs:54:3 › shape › display.scaling "fit" from the config fills the window instead of stepping by whole multiples (134ms)
+  ✓   9 [chromium] › src/tests/browser/config.spec.mjs:73:1 › keymap.player1 from the config is the keys the game listens to (119ms)
+  ✓  10 [chromium] › src/tests/browser/config.spec.mjs:80:1 › features.pauseOnBlur false from the config: a blur does not pause the game (878ms)
+  ✓  11 [chromium] › src/tests/browser/config.spec.mjs:93:1 › features.pauseOnBlur false: a key held while the window blurs is still released (254ms)
+  ✓  12 [chromium] › src/tests/browser/config.spec.mjs:119:1 › the overlay draws the controller diagram with the configured keys, never "?" (171ms)
+  ✓  13 [chromium] › src/tests/browser/config.spec.mjs:134:1 › the overlay opens and closes on the configured overlay key, not on a fixed H (138ms)
+  ✓  14 [chromium] › src/tests/browser/dev.spec.mjs:27:1 › dev serve: the unbundled shell boots, starts on a key press and opens the about screen (797ms)
+  ✓  15 [chromium] › src/tests/browser/dev.spec.mjs:71:1 › dev shots: four PNGs of 960 × 720, and older shots are moved aside, not deleted (31.5s)
+  ✓  16 [chromium] › src/tests/browser/fold.spec.mjs:35:1 › import.meta in a folded module parses, runs, and is the page's URL; dirname and filename do not exist (86ms)
+  ✓  17 [chromium] › src/tests/browser/fold.spec.mjs:47:1 › a native module script with top-level await runs in the browser: the fold's refusal is the fold's own limit (81ms)
+  ✓  18 [chromium] › src/tests/browser/itch.spec.mjs:25:1 › I8-2 the game framed from another origin boots, starts and plays with localStorage throwing on every access (1.0s)
+  ✓  19 [chromium] › src/tests/browser/itch.spec.mjs:73:3 › I8-2b the game framed with sandbox="allow-scripts" boots, starts from a key press and runs (994ms)
+  ✓  20 [chromium] › src/tests/browser/itch.spec.mjs:73:3 › I8-2b the game framed with sandbox="allow-scripts allow-same-origin ..." boots, starts from a key press and runs (990ms)
+  ✓  21 [chromium] › src/tests/browser/itch.spec.mjs:95:1 › I8-3 start through the hooks, then overlay and about through real key presses (1.9s)
+  ✓  22 [chromium] › src/tests/browser/itch.spec.mjs:144:1 › I8-4 fullscreen is requested on the hotkey and on the button, and a refused request leaves the page working (1.2s)
+  ✓  23 [chromium] › src/tests/browser/itch.spec.mjs:175:1 › I8-4b fullscreen from the running game: the F hotkey and the overlay's Fullscreen button request it on the stage (162ms)
+  ✓  24 [chromium] › src/tests/browser/itch.spec.mjs:189:1 › the about screen's credits show the AI statement (the kit paragraph and the example's own), word for word (174ms)
+  ✓  25 [chromium] › src/tests/browser/keyboard.spec.mjs:25:1 › keyboard only: every screen opens and closes with keys, focus is always visible, the game plays on after each (1.3s)
+  ✓  26 [chromium] › src/tests/browser/layout.spec.mjs:70:5 › 768 × 720 (8× embed) › 768 × 720 (8× embed): start, game, overlay and about fit; the canvas keeps its shape at 8× (386ms)
+  ✓  27 [chromium] › src/tests/browser/layout.spec.mjs:70:5 › 512 × 480 (5× embed) › 512 × 480 (5× embed): start, game, overlay and about fit; the canvas keeps its shape at 5× (341ms)
+  ✓  28 [chromium] › src/tests/browser/layout.spec.mjs:70:5 › 390 × 844 (phone, portrait, touch) › 390 × 844 (phone, portrait, touch): start, game, overlay and about fit; the canvas keeps its shape at 4× (342ms)
+  ✓  29 [chromium] › src/tests/browser/runtime.spec.mjs:20:1 › hooks: a Start press through window.__consoleKit changes the frame; no press leaves it (121ms)
+  ✓  30 [chromium] › src/tests/browser/runtime.spec.mjs:42:1 › pause on blur: frames stop while the window is blurred and run again on focus (756ms)
+  ✓  31 [chromium] › src/tests/browser/screens.spec.mjs:30:1 › start screen: shown on load with the game waiting; a key press hides it, starts the game and unlocks sound (1.5s)
+  ✓  32 [chromium] › src/tests/browser/screens.spec.mjs:51:1 › start screen: a click anywhere starts too (143ms)
+  ✓  33 [chromium] › src/tests/browser/screens.spec.mjs:59:1 › controls overlay: H shows it and freezes the game, H again resumes; Escape and the Menu button work; Tab stays inside (1.6s)
+  ✓  34 [chromium] › src/tests/browser/screens.spec.mjs:99:1 › about screen, keyboard only: open from the start screen, every item, an expander, links, Escape, focus back (166ms)
+  ✓  35 [chromium] › src/tests/browser/screens.spec.mjs:144:1 › about key over the running game: I opens it and pauses, I closes it and the game runs on (945ms)
+  ✓  36 [chromium] › src/tests/browser/screens.spec.mjs:160:1 › volume key: full → half → off, shown in the toast, applied to the gain, remembered after a reload (216ms)
+  ✓  37 [chromium] › src/tests/browser/wiring.spec.mjs:55:1 › a key held while the window blurs is released (480ms)
+  ✓  38 [chromium] › src/tests/browser/wiring.spec.mjs:64:1 › a key held while the tab is hidden is released (323ms)
+  ✓  39 [chromium] › src/tests/browser/wiring.spec.mjs:71:1 › visibilitychange pauses the loop while the tab is hidden and resumes it when it is shown (903ms)
+  ✓  40 [chromium] › src/tests/browser/wiring.spec.mjs:92:1 › the pause key pauses with reason user, freezes the game, and a second press resumes it (910ms)
+  ✓  41 [chromium] › src/tests/browser/wiring.spec.mjs:107:1 › the canvas is drawn nearest-neighbour (126ms)
+  ✓  42 [chromium] › src/tests/browser/wiring.spec.mjs:113:1 › a fullscreenchange re-fits the canvas to the new window size (122ms)
+  ✓  43 [chromium] › src/tests/browser/wiring.spec.mjs:129:1 › the hooks' press() goes to the player named: the one-player fixture refuses player 2, player 1 Start leaves the title (122ms)
+
+  43 passed (1.1m)

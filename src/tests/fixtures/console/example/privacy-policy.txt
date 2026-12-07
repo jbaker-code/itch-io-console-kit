@@ -1,0 +1,3 @@
+Privacy policy for Fixture Demo (a test fixture, dated 2026-12-02).
+
+The game collects nothing. It runs in your browser or in the desktop app and keeps one setting, the sound level, on your own device. Contact: fixture@example.com.

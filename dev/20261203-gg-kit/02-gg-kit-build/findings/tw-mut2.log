@@ -1,0 +1,3 @@
+as expected  clean-browser  selfcontained.spec.mjs exit 0  3 passed (2.4s)  
+as expected  selfcontained  selfcontained.spec.mjs exit 1  2 failed, 1 passed (8.6s)  100-squares.gg (the example): offline from file://, no request but file:, data: and blob:, and it plays  | control: both watchers see a fetch to an http URL (so an empty list above means something) 
+as expected  lab-zip-white  itch-package.spec.mjs exit 1  1 failed, 2 passed (6.6s)  the lab's zip: the same package from the second ROM, its index.html boots offline, opens on button 2 and plays 
