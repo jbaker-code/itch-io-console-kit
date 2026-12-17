@@ -1,8 +1,31 @@
 # Changelog
 
-What changed in `@jbaker-code/itch-io-console-kit`, newest first. A kit pins this package by tag (see "Pin a version" in [README.md](README.md)), so a tag per entry here is the point of the file. The tag is cut by hand, `v0.1.0` is the first, and the entry below is waiting for its tag (I'd call it `v0.2.0`: it moves the default output folder).
+What changed in `@jbaker-code/itch-io-console-kit`, newest first. There are no tags: a kit tracks the head of `main` (see "Track `main`" in [README.md](README.md)), and its `package-lock.json` holds the commit until the next `npm update`. So read the newest entry here, the "Breaking" part first, before you run `npm update`. Entries are dated, not numbered.
 
-## Unreleased: kit polish (2026-12-16)
+## Core patch for the first kit (2026-12-17)
+
+Seven gaps the NES kit hit while it was brought onto Stage A. Console-neutral, each with a test. One of them is breaking.
+
+### Breaking, and what to do about it
+
+- **`<command> electron test` checks `paths.game`, not `example/`.** In a kit's own repo the suite used to default to `example/` without saying so. Now it checks the game folder the build uses. A kit that leaned on the old default passes `--sample` (the kit's `example/` game) or fills `paths.game`. `--sample` and `--game <dir>` together are a usage error. The SDK's own fixture run is unchanged.
+
+### Added
+
+- **A split licence sentence.** `texts` takes an optional pair, `licenceSentenceKit({ harnessVersion })` and `licenceSentenceEmulator({ emulatorLabel })`. Each half shows under its own switch, `credits.kit` and `credits.emulator`, so `credits.emulator` now works on its own. `texts.licenceSentence` stays required, but only when the pair is absent. Giving one half without the other is an error. A kit with only `licenceSentence` renders exactly as before.
+- **`verifyKit` checks `pad.touch`, `init` and `init.icon`**, each only when the field is present: `pad.touch` names only buttons the adapter has, `init.about` and `init.privacy` are strings or null, `init.icon` is a `.png` or `.svg` that exists under the kit root. These run in a kit's own test, never at load, so no kit fails to start.
+- **`strangerEnv({ kitDir, command, filesList, projectRoot })`** in `src/tests/stranger/lib/stranger-env.mjs`. A kit's own stranger test packs and installs itself the way the SDK's fixture kit does. The fixture exports are thin wrappers over it.
+
+### Fixed
+
+- **`romCheck.presses: null` is accepted** in the manifest. It meant "the SDK's default schedule" all along, but the check refused it.
+- **This file now ships.** `CHANGELOG.md` was missing from `package.json` `files`, so the installed package had no changelog.
+
+### Not done
+
+- **`--game <dir>` still reads only a legacy `build-config.json` for per-game settings**, not an `itch-io-kit.cfg` in the game folder. That is a config precedence change and wants its own round.
+
+## Kit polish, Stage A (2026-12-16)
 
 Everything below came out of the first outside consumer's notes on the NES kit, and the epic that answered them (`dev/20261216-kit-polish/`). Stage A, the SDK half. The three kits catch up in Stage B.
 

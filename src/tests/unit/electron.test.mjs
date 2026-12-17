@@ -534,15 +534,18 @@ test('electron test: --game <dir> becomes CONSOLE_KIT_GAME (made absolute) and i
     assert.ok(!withGame.out.args.includes('--game') && !withGame.out.args.includes('mygame'));
     assert.deepEqual(withGame.out.args.slice(-2), ['--grep', 'boot']);
     assert.equal(go('--game=other').out.game, path.join(realRoot, 'other'));
+    const both = go('--game', 'x', '--sample');
+    assert.equal(both.status, 2);
+    assert.match(both.err, /cannot be used together/);
     const bad = go('--game');
     assert.equal(bad.status, 2);
     assert.match(bad.err, /--game needs a folder/);
   } finally { fake.cleanup(); }
 });
 
-test('the electron suite takes its game from CONSOLE_KIT_GAME, else the folder the build picks (game/ with a ROM, else example/)', () => {
+test('the electron suite takes its game from pickTestGame: CONSOLE_KIT_GAME, else example/ for --sample or the SDK\'s own run, else paths.game', () => {
   const spec = fs.readFileSync(path.join(SDK_ROOT, 'src/tests/electron/electron.spec.mjs'), 'utf8');
-  assert.match(spec, /resolveGameFolder\(\{ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process\.env\.CONSOLE_KIT_GAME \|\| \(PROJECT_ROOT === KIT_ROOT \? OWN_EXAMPLE : null\) \}\)/);
+  assert.match(spec, /resolveGameFolder\(\{ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: pickTestGame\(process\.env, OWN_EXAMPLE\) \}\)/);
   assert.match(spec, /OWN_EXAMPLE = path\.resolve\(KIT_ROOT, 'example'\)/, 'in the kit\'s own repo (no silent fallback any more) the example game is named explicitly');
   assert.doesNotMatch(spec, /path\.join\((?:ROOT|KIT_ROOT|PROJECT_ROOT), 'example'\)/, 'the suite no longer hard-codes example/');
 });
@@ -565,4 +568,45 @@ test('the desktop app sets no Content-Security-Policy, so a WebAssembly core (bi
     assert.match(src, /wasm-unsafe-eval/, `${path.relative(SDK_ROOT, f)} sets a Content-Security-Policy without 'wasm-unsafe-eval' in script-src: WebAssembly cores would stop working`);
   }
   assert.ok(fs.readFileSync(sources[0], 'utf8').includes('protocol.handle'), 'the scan reads the file that serves the page');
+});
+
+// ---- GAP-7: `electron test` checks paths.game by default; --sample names the kit's example/ game
+import { parseTestArgs, pickTestGame } from '../../tools/electron/test-options.mjs';
+
+test('electron test args: --game and --sample are ours, the rest goes to Playwright, and the two together are a usage error', () => {
+  assert.deepEqual(parseTestArgs(['--grep', 'x']), { rest: ['--grep', 'x'], game: null, sample: false, error: null });
+  assert.deepEqual(parseTestArgs(['--sample', '--grep', 'x']), { rest: ['--grep', 'x'], game: null, sample: true, error: null });
+  assert.equal(parseTestArgs(['--game', 'g']).game, 'g');
+  assert.equal(parseTestArgs(['--game=g']).game, 'g');
+  assert.match(parseTestArgs(['--game']).error, /--game needs a folder/);
+  assert.match(parseTestArgs(['--game', 'g', '--sample']).error, /cannot be used together/);
+  assert.match(parseTestArgs(['--sample', '--game=g']).error, /cannot be used together/);
+});
+
+test('electron test game choice: CONSOLE_KIT_GAME wins; example/ only for --sample or the SDK\'s own run; a kit repo gets paths.game (null)', () => {
+  assert.equal(pickTestGame({ CONSOLE_KIT_ROOT: '/k', CONSOLE_KIT_GAME: '/g' }, '/ex'), '/g');
+  assert.equal(pickTestGame({ CONSOLE_KIT_ROOT: '/k', CONSOLE_KIT_SAMPLE: '1' }, '/ex'), '/ex');
+  assert.equal(pickTestGame({}, '/ex'), '/ex', 'no CONSOLE_KIT_ROOT: the SDK\'s fixture run');
+  assert.equal(pickTestGame({ CONSOLE_KIT_ROOT: '/k' }, '/ex'), null, 'a kit repo without --sample uses paths.game');
+});
+
+test('electron test --sample: CONSOLE_KIT_SAMPLE=1 reaches the Playwright cli, and without it the variable is unset', async () => {
+  const fake = await copyFixtureKit();
+  const root = fake.dir;
+  fs.mkdirSync(path.join(root, 'node_modules/@playwright/test'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'node_modules/@playwright/test/package.json'), '{"name":"@playwright/test","version":"0.0.0"}');
+  fs.writeFileSync(path.join(root, 'node_modules/@playwright/test/cli.js'), 'console.log(JSON.stringify({ args: process.argv.slice(2), sample: process.env.CONSOLE_KIT_SAMPLE ?? null, game: process.env.CONSOLE_KIT_GAME ?? null }));\n');
+  try {
+    const go = (...a) => {
+      const { CONSOLE_KIT_SAMPLE, ...clean } = process.env;
+      const r = spawnSync(NODE, [path.join(root, 'bin/fixture-itch'), 'electron', 'test', ...a], { encoding: 'utf8', cwd: root, env: { ...clean, CONSOLE_KIT_GAME: '' } });
+      return { status: r.status, out: JSON.parse(r.stdout.trim().split('\n').pop()) };
+    };
+    const withSample = go('--sample', '--grep', 'boot');
+    assert.equal(withSample.status, 0);
+    assert.equal(withSample.out.sample, '1');
+    assert.ok(!withSample.out.args.includes('--sample'), '--sample is ours, not Playwright\'s');
+    assert.deepEqual(withSample.out.args.slice(-2), ['--grep', 'boot']);
+    assert.equal(go('--grep', 'boot').out.sample, null, 'without --sample nothing is set');
+  } finally { fake.cleanup(); }
 });

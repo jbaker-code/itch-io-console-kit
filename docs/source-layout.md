@@ -17,7 +17,7 @@ Source files are separated into three runtime environments by directory:
 ```text
 package.json                  @jbaker-code/itch-io-console-kit 0.1.0, "type": "module", Apache-2.0, exports map, engines.node >=20.11
 LICENSE  NOTICE               SDK license and notice; NOTICE ships in every build as NOTICE.console-kit.txt
-README.md  CHANGELOG.md  CLAUDE.md  docs/   Documentation; the changelog says what each tag changed
+README.md  CHANGELOG.md  CLAUDE.md  docs/   Documentation; the changelog says what changed, newest first
 src/
   index.mjs                   Node entry barrel: defineKit, loadKit, verifyKit, validateAdapter, createDispatcher, SDK_ROOT, importFromKit ...
   kit/                        Kit contract and loading
@@ -56,6 +56,7 @@ src/
   tools/                      CLI infrastructure
     dispatcher.mjs            createDispatcher, SUITE_TABLE
     lib/router-kit.mjs        Shared startup prelude for every suite router
+    electron/test-options.mjs   The pure parts of `electron test`: the --game/--sample parse and the choice of game folder (unit-tested; the spec imports it)
     <suite>/<suite>-router.mjs  init, build, doctor, config, rom, itch, electron, dev, vendor, release, sample (init and sample take flags, not verbs)
     README.md                 Tool ledger listing every router, its verbs, and exit codes
   electron/                   main.js, window-state.js, electron-builder.config.js (copied into desktop builds)

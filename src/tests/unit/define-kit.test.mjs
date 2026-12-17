@@ -103,3 +103,22 @@ test('shell.storagePrefix: defaults to console-kit, the fixture overrides it, an
   assert.throws(() => defineKit({ ...spec, shell: { ...spec.shell, storagePrefix: 'a b:' } }), (e) => e instanceof KitError && /storagePrefix/.test(e.message));
   assert.throws(() => defineKit({ ...spec, shell: { ...spec.shell, storagePrefix: 5 } }), (e) => e instanceof KitError && /storagePrefix/.test(e.message));
 });
+
+test('GAP-6: romCheck.presses accepts null (the SDK default schedule) and still refuses a number', () => {
+  assert.deepEqual(problems({ romCheck: { presses: null } }), []);
+  assert.equal(defineKit(clone({ romCheck: { presses: null } })).romCheck.presses, null);
+  assert.match(problems({ romCheck: { presses: 5 } }).join('\n'), /presses\?: .*string \| null/);
+});
+
+test('GAP-2: texts.licenceSentenceKit + licenceSentenceEmulator are optional as a pair; licenceSentence is required only without them', () => {
+  const kitHalf = ({ harnessVersion }) => `kit ${harnessVersion}`;
+  const emuHalf = ({ emulatorLabel }) => `emu ${emulatorLabel}`;
+  const { licenceSentence, ...noCombined } = spec.texts;
+  assert.deepEqual(problems({ texts: spec.texts }), [], 'combined only is still valid');
+  assert.deepEqual(problems({ texts: { ...spec.texts, licenceSentenceKit: kitHalf, licenceSentenceEmulator: emuHalf } }), [], 'combined plus pair is valid');
+  assert.deepEqual(problems({ texts: { ...noCombined, licenceSentenceKit: kitHalf, licenceSentenceEmulator: emuHalf } }), [], 'pair alone is valid');
+  assert.match(problems({ texts: noCombined }).join('\n'), /texts\.licenceSentence must be a function/, 'neither is refused');
+  assert.match(problems({ texts: { ...spec.texts, licenceSentenceKit: kitHalf } }).join('\n'), /must be given together/);
+  assert.match(problems({ texts: { ...spec.texts, licenceSentenceEmulator: emuHalf } }).join('\n'), /must be given together/);
+  assert.match(problems({ texts: { ...spec.texts, licenceSentenceKit: 'x', licenceSentenceEmulator: emuHalf } }).join('\n'), /must be functions/);
+});

@@ -28,3 +28,30 @@ test('an async createAdapter is awaited', async () => {
   const kit = await fixtureKit();
   assert.deepEqual(await verifyKit({ ...kit, createAdapter: async () => kit.createAdapter() }), []);
 });
+
+test('GAP-3: pad.touch, init and init.icon are checked when present, and a valid set passes', async () => {
+  const kit = await fixtureKit();
+  const make = (patch) => ({ ...kit, ...patch });
+  const touch = (t) => make({ pad: { ...kit.pad, touch: t } });
+  const first = kit.pad.keys[0].button;
+  assert.deepEqual(await verifyKit(touch({ dpad: [first], actions: [first], center: [] })), [], 'a valid pad.touch passes');
+  assert.match((await verifyKit(touch('x'))).join('\n'), /pad\.touch must be an object/);
+  assert.match((await verifyKit(touch({ dpad: 'a' }))).join('\n'), /pad\.touch\.dpad must be an array/);
+  assert.match((await verifyKit(touch({ actions: ['select'] }))).join('\n'), /pad\.touch\.actions names button "select"/);
+  assert.match((await verifyKit(make({ init: { ...kit.init, icon: 'nowhere/icon.svg' } }))).join('\n'), /init\.icon nowhere\/icon\.svg does not exist/);
+  assert.match((await verifyKit(make({ init: { ...kit.init, icon: 'example/readme.txt' } }))).join('\n'), /init\.icon must be a path to a \.png or \.svg/);
+  assert.match((await verifyKit(make({ init: { ...kit.init, about: 5 } }))).join('\n'), /init\.about must be a string or null/);
+  assert.match((await verifyKit(make({ init: 'x' }))).join('\n'), /init must be an object/);
+  assert.deepEqual(await verifyKit(make({ init: { about: null, privacy: null, icon: null } })), [], 'nulls pass');
+});
+
+test('GAP-3: a green kit with a REAL pad.touch (every adapter button, in all three groups) and the init.icon the kit really ships', async () => {
+  const kit = await fixtureKit();
+  const adapter = await kit.createAdapter();
+  const buttons = [...adapter.constants.buttons];
+  assert.ok(buttons.length > 2, 'the adapter has buttons to name');
+  const real = { ...kit, pad: { ...kit.pad, touch: { dpad: buttons.slice(0, 2), actions: buttons.slice(2), center: [buttons[0]] } } };
+  assert.deepEqual(await verifyKit(real), [], 'real button names pass');
+  assert.ok(real.init.icon && /\.(svg|png)$/.test(real.init.icon), 'the fixture init carries a real icon path');
+  assert.deepEqual(await verifyKit({ ...real, pad: { ...real.pad, touch: { ...real.pad.touch, center: [`${buttons[0]}-x`] } } }).then((p) => p.length), 1, 'one wrong name in center is one problem');
+});

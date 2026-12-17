@@ -42,23 +42,23 @@ Even if your project is not a Node.js project yet (for example, a C or assembly 
 npm init -y
 npm pkg set type=module
 
-# Install @jbaker-code/itch-io-console-kit as a dev dependency from GitHub, pinned to a tag:
-npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.git#vX.Y.Z
+# Install @jbaker-code/itch-io-console-kit as a dev dependency from GitHub:
+npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.git
 ```
 
-Replace `vX.Y.Z` with a real tag, the newest one in [CHANGELOG.md](CHANGELOG.md).
+There are no tags: npm takes the head of `main`.
 
-## Pin a version
+## Track `main`
 
-Depend on a tag, never on the bare repo URL. Without `#vX.Y.Z` npm takes whatever the default branch is today, so a kit that built yesterday can break tomorrow when I push, and `package-lock.json` only holds the commit until the next `npm update`. A kit's `package.json` looks like this:
+Depend on the bare repo URL, with no `#ref`. npm takes the head of `main` and `package-lock.json` holds that commit until the next `npm update`, so a kit builds the same tomorrow as today and only moves when you ask it to. I don't cut tags. A kit's `package.json` looks like this:
 
 ```json
 "devDependencies": {
-  "@jbaker-code/itch-io-console-kit": "git+https://github.com/jbaker-code/itch-io-console-kit.git#v0.2.0"
+  "@jbaker-code/itch-io-console-kit": "git+https://github.com/jbaker-code/itch-io-console-kit.git"
 }
 ```
 
-The kits pin it the same way, and a project that installs a kit should pin the kit's tag the same way: `npm install --save-dev git+https://github.com/jbaker-code/itch-io-nes-kit.git#vX.Y.Z`. [CHANGELOG.md](CHANGELOG.md) says what each tag changed, and what a kit has to do about it. I cut the tags by hand, so a change on `main` with no tag yet is not something a kit can depend on.
+The kits track each other the same way: `npm install --save-dev git+https://github.com/jbaker-code/itch-io-nes-kit.git`. [CHANGELOG.md](CHANGELOG.md) says what changed, newest first, and what a kit has to do about it. Read the newest entry, the "Breaking" part first, before you run `npm update`.
 
 ## Linking a local checkout
 
@@ -68,7 +68,7 @@ When you change this package and a kit together, point the kit at your checkout 
 - `npm ls` can report the link as `invalid`, or complain about the peer dependencies. The first consumer saw it and it worked anyway. I could not make it happen in a bare scratch project (`npm ls` there showed a normal link, **unverified** for a kit with the peers declared), so treat the real check as `npx <command> doctor`, not `npm ls`.
 - The link is a symlink, and a symlink in `node_modules` is a different install from a copy. If the kit and the checkout both end up with their own `@playwright/test`, `itch images` can pick the wrong one. Run `npm ls @playwright/test` in the kit and make sure it is one copy.
 
-Go back to the tag before you commit the kit's `package.json`: a `file:` path in a committed `package.json` breaks for everybody else.
+Go back to the git URL before you commit the kit's `package.json`: a `file:` path in a committed `package.json` breaks for everybody else.
 
 A console kit provides seven console-specific pieces: a manifest object (`src/kit.mjs`), an emulator adapter factory, a config schema, a ROM header module, a theme stylesheet, controller diagram pad geometry, and legal/about text strings.
 
@@ -84,7 +84,7 @@ A console kit provides seven console-specific pieces: a manifest object (`src/ki
 - [docs/source-layout.md](docs/source-layout.md): Directory tree, module responsibilities, and rules for adding files.
 - [docs/testing.md](docs/testing.md): Test suites, commands, and current status.
 - [docs/alternatives.md](docs/alternatives.md): Neighboring tools and design trade-offs.
-- [CHANGELOG.md](CHANGELOG.md): What changed in each tag.
+- [CHANGELOG.md](CHANGELOG.md): What changed, newest first.
 - [src/tools/README.md](src/tools/README.md): CLI tool ledger (every router, verb, and exit code).
 - [CLAUDE.md](CLAUDE.md): Working rules for Claude sessions in this repository.
 

@@ -32,7 +32,8 @@
     "docs",
     "LICENSE",
     "NOTICE",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "dev:tools": "npm install --no-save --no-package-lock file:../../tpm-workspace/claude-tpm-current file:../../jason-code",

@@ -286,3 +286,17 @@ test('M9: collectTexts and the about screen: credits.claude=false hides the AI p
   assert.deepEqual(ids(off.html), ids(on.html));
   assert.ok(ids(off.html).includes('fakecore') && ids(off.html).includes('sdk'));
 });
+
+test('GAP-2: a kit with the split pair gets each half under its own credit flag; without the pair the combined sentence behaves as before', () => {
+  const split = { ...kit, texts: { ...kit.texts, licenceSentenceKit: ({ harnessVersion }) => `KITHALF ${harnessVersion}.`, licenceSentenceEmulator: ({ emulatorLabel }) => `EMUHALF ${emulatorLabel}.` } };
+  const run = (k, credits) => flat(buildNotices({ ...inputs(EXAMPLE), kit: k, config: { ...inputs(EXAMPLE).config, credits: { kit: true, emulator: true, claude: true, ...credits } }, target: 'itch' }).readme);
+  assert.match(run(split, {}), /KITHALF \S+\. EMUHALF fakecore 0\.0\.1\./, 'both on: both halves');
+  const kitOnly = run(split, { emulator: false });
+  assert.match(kitOnly, /KITHALF/); assert.doesNotMatch(kitOnly, /EMUHALF/);
+  const emuOnly = run(split, { kit: false });
+  assert.match(emuOnly, /EMUHALF fakecore 0\.0\.1\./); assert.doesNotMatch(emuOnly, /KITHALF/);
+  assert.doesNotMatch(run(split, { kit: false, emulator: false }), /KITHALF|EMUHALF/);
+  assert.match(run(split, { kit: false, emulator: false }), /The licences are in /, 'the licence pointer stays');
+  assert.match(run(kit, { kit: false }), /This game runs on fakecore 0\.0\.1\./, 'no pair: the neutral emulator line as before');
+  assert.match(run(kit, {}), /built with itch-io-fixture-kit/, 'no pair: the combined sentence as before');
+});

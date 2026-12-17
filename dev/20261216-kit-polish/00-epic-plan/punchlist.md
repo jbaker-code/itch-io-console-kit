@@ -40,6 +40,10 @@ All ten build phases (01–10) DONE + verifier-PASS. Console-neutral mechanisms 
 - First-run polish (from Phase 07 verify; defer to Phase 09 or later): `build itch` with no ROM throws a raw `GameFolderError` stack instead of the tidy doctor error (`build single`/`build all` are tidy); an invalid `itch-io-kit.cfg` makes every verb die with a raw `ConfigError` stack rather than a clean message. Not init-specific.
 - `kit.init` manifest field (from Phase 07): `defineKit` passes it through unvalidated; a missing `init.icon` dies with a raw ENOENT mid-scaffold. Add a `defineKit` type check + an icon-exists check in `planInit` — Stage B or a quick follow-up.
 
+## Core patch 11-sdk-gaps (2026-12-17)
+
+- **GAP-1 deferred:** a per-game `itch-io-kit.cfg` rung (a game folder's own `itch-io-kit.cfg`) was not built. It is a D3/D3a/D3b config-precedence redesign: `resolveRawConfig` has no game-dir input, `paths.game` is itself a config value (two-pass resolve), the default game folder would silently become a new rung, and it interacts with the "both files is an error" rule. Needs its own round and a decision from Jason. Until then `--game <dir>` is documented as a legacy `build-config.json` input only (kit-contract section 19, CHANGELOG "Not done"). The NES kit's workaround is a legacy file in `example/`.
+
 ## Stage B carry items (surfaced during Stage A)
 
 - **M9 emulator credit independence (#1009):** split the kit-supplied `licenceSentence` into kit + emulator parts so `credits.emulator` works independently of `credits.kit`. Until then `credits.emulator=false` only bites when `credits.kit` is also false. License files ship regardless, so legally safe.

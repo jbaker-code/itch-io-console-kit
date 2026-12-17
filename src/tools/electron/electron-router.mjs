@@ -28,7 +28,7 @@
  *                               #   Older zips of this game for that OS move to tmp/safe-to-delete/electron/ first.
  *                               #   The run folder named by --run is never deleted by this kit: its path is printed and it is left
  *                               #   for the OS to clear. (build removes its own run folder itself, on exit 0.)
- *   <command> electron test [--game <dir>] [playwright args…]
+ *   <command> electron test [--game <dir> | --sample] [playwright args…]
  *                               # the _electron suite (src/tests/electron/): unzips the host's mac zip and launches it
  *   <command> electron --help
  *
@@ -51,6 +51,7 @@ import { buildSingleFile } from '../../build/single-file.mjs';
 import { stageApp } from '../../build/electron-app.mjs';
 import { moveAside as moveAsideTo } from '../../build/move-aside.mjs';
 import * as pkg from '../../build/electron-package.mjs';
+import { parseTestArgs } from './test-options.mjs';
 
 const SUITE = 'electron';
 const DEFAULT_VERB = null;
@@ -258,20 +259,15 @@ async function zipRun({ s, runFolder, built }) {
 
 // ---- test
 
-// --game <dir> (or --game=<dir>) is ours: it points the suite at that game folder's zips (CONSOLE_KIT_GAME); the rest goes to Playwright
+// --game <dir> (or --game=<dir>) is ours: it points the suite at that game folder's zips (CONSOLE_KIT_GAME); --sample points it at the kit's
+// example/ game instead (CONSOLE_KIT_SAMPLE); with neither the suite checks paths.game, as the build does. The rest goes to Playwright
 function electronTest(args) {
-  const rest = [];
-  let game = null;
-  for (let i = 0; i < args.length; i++) {
-    const m = /^--game(?:=(.*))?$/.exec(args[i]);
-    if (!m) { rest.push(args[i]); continue; }
-    game = m[1] ?? args[++i];
-    if (!game) { process.stderr.write(`${command} ${SUITE} test: --game needs a folder\nusage:\n${TEST_USAGE}\n`); return 2; }
-  }
+  const { rest, game, sample, error } = parseTestArgs(args);
+  if (error) { process.stderr.write(`${command} ${SUITE} test: ${error}\nusage:\n${TEST_USAGE}\n`); return 2; }
   const pw = resolveFromKit(kit, '@playwright/test/package.json', { projectRoot: PROJECT_ROOT });
   if (!pw) { process.stderr.write(`${command} ${SUITE} test: needs the @playwright/test dev dependency (npm install)\n`); return 1; }
   const cli = path.join(path.dirname(pw.path), 'cli.js');
-  const env = { ...process.env, CONSOLE_KIT_ROOT: KIT_ROOT, ...(PROJECT_ROOT !== KIT_ROOT ? { CONSOLE_KIT_PROJECT: PROJECT_ROOT } : {}), ...(game ? { CONSOLE_KIT_GAME: path.resolve(process.cwd(), game) } : {}) };
+  const env = { ...process.env, CONSOLE_KIT_ROOT: KIT_ROOT, ...(PROJECT_ROOT !== KIT_ROOT ? { CONSOLE_KIT_PROJECT: PROJECT_ROOT } : {}), ...(game ? { CONSOLE_KIT_GAME: path.resolve(process.cwd(), game) } : {}), ...(sample ? { CONSOLE_KIT_SAMPLE: '1' } : {}) };
   const r = spawnSync(process.execPath, [cli, 'test', '--config', sdkPath('src/tests/electron/playwright.config.mjs'), ...rest], { stdio: 'inherit', cwd: PROJECT_ROOT, env });
   if (r.error) { process.stderr.write(`${command} ${SUITE} test: ${r.error.message}\n`); return 1; }
   return r.status ?? 1;
@@ -280,7 +276,7 @@ function electronTest(args) {
 const STAGE_USAGE = `  ${command} electron stage [--game <dir>] [--out <dir>]`;
 const BUILD_USAGE = `  ${command} electron build [--game <dir>] [--os mac|win] [--arch x64,arm64] [--no-zip]`;
 const ZIP_USAGE = `  ${command} electron zip --run <dir> [--game <dir>] [--os mac|win] [--arch x64,arm64]`;
-const TEST_USAGE = `  ${command} electron test [--game <dir>] [playwright args…]   # build the zips first (electron build --os mac); the game folder is paths.game, as for the build`;
+const TEST_USAGE = `  ${command} electron test [--game <dir> | --sample] [playwright args…]   # build the zips first (electron build --os mac); the game folder is paths.game, as for the build; --sample checks the kit's example/ game`;
 
 const VERBS = {
   build: { summary: 'electron-builder for each target, then the zips into dist/electron/', usage: BUILD_USAGE, run: electronBuild },

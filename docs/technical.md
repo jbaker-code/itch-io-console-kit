@@ -202,13 +202,13 @@ The itch zip is flat except for `licenses/`: `checkLimits` and `itch verify` che
 
 ## Minimal kit bootstrap and local development
 
-To install from GitHub in a downstream kit, pin a tag:
+To install from GitHub in a downstream kit (it takes the head of `main`, there are no tags):
 
 ```sh
-npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.git#vX.Y.Z
+npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.git
 ```
 
-**Pin by tag.** A bare repo URL follows the default branch, so a kit's build changes when this package's `main` does, and the lockfile only holds the commit until the next `npm update`. A kit depends on `...console-kit.git#vX.Y.Z` and the three kits pin each other the same way. A tag is made by hand, and [CHANGELOG.md](../CHANGELOG.md) lists what each one changed and what a kit has to do about it (the "Breaking" part first). Bumping a kit to a new tag means reading that entry, running the kit's tests, and committing the new `package.json` and lockfile together.
+**Track `main`.** A kit depends on the bare repo URL, so npm takes the head of `main`, and the lockfile holds that commit until the next `npm update`. There are no tags. [CHANGELOG.md](../CHANGELOG.md) lists what changed, newest first, and what a kit has to do about it (the "Breaking" part first). Updating a kit means reading the newest entry, running the kit's tests, and committing the new lockfile.
 
 **Local linking.** When co-developing a kit against a local checkout of this repository, depend on it via a local path instead (`"@jbaker-code/itch-io-console-kit": "file:../itch-io-console-kit"` in `package.json`, then `npm install`). npm 11.20 creates a symlink, and the SDK resolves its own files from its real path so the symlink works cleanly. Three things to know:
 
@@ -216,7 +216,7 @@ npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.gi
 - `npm ls` may report the link as `invalid` or list missing peers, though the build works. The first consumer saw that; a bare scratch project did not reproduce it (**unverified** for a kit that declares the peers). Judge it by `<command> doctor`.
 - The symlink is one install seen from two places, but a kit that also has its own `node_modules/@playwright/test` ends up with two copies, and `itch images` and `itch verify` can load the wrong one. `npm ls @playwright/test` in the kit should show one.
 
-Do not commit a `file:` path to a kit's `package.json`; put the tag back first.
+Do not commit a `file:` path to a kit's `package.json`; put the git URL back first.
 
 The two minimal entry files every kit writes:
 
@@ -257,14 +257,14 @@ ln -s "$PWD" /tmp/fixture-kit/node_modules/@jbaker-code/itch-io-console-kit
 cd /tmp/fixture-kit
 node bin/fixture-itch --help                      # the suite menu, exit 0
 node bin/fixture-itch doctor --game example       # 34 ok, 0 warnings, 0 errors. All clear.
-node bin/fixture-itch build single --game example # wrote itch-io-kit/dist/single-file/fixture-demo.html (301279 bytes, 23 modules, ROM game.fix)
+node bin/fixture-itch build single --game example # wrote itch-io-kit/dist/single-file/fixture-demo.html (301263 bytes, 23 modules, ROM game.fix)
 node bin/fixture-itch build check                 # fresh  itch-io-kit/dist/single-file/fixture-demo.html: matches a rebuild from example/
 node bin/fixture-itch itch zip --game example     # itch-io-kit/dist/itch-io/fixture-demo-html5.zip: index.html, README.txt, the license files, privacy-policy.txt
 node bin/fixture-itch rom check --game example    # boots game.fix headless, writes PNGs, "ran 240 frames with no emulator error"
 node bin/fixture-itch sample                      # the same example, built into sample/dist/ (single file, itch zip, images, listing)
 ```
 
-`--game example` is there because an empty game folder no longer builds the example by itself. These commands were re-run on 2026-12-16 after the kit-polish phases (the first line of each output above is what it printed). The byte count will vary if the fixture or shell changes. Output is deterministic: repeated builds produce identical sha256 hashes. Passing an unknown suite exits with code `2` (`fixture-itch: unknown suite 'nope' (try fixture-itch --help)`).
+`--game example` is there because an empty game folder no longer builds the example by itself. These commands were re-run on 2026-12-17 (the byte count was 301279 on 2026-12-16) after the kit-polish phases (the first line of each output above is what it printed). The byte count will vary if the fixture or shell changes. Output is deterministic: repeated builds produce identical sha256 hashes. Passing an unknown suite exits with code `2` (`fixture-itch: unknown suite 'nope' (try fixture-itch --help)`).
 
 ### The stranger test
 

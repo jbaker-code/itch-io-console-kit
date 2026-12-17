@@ -114,7 +114,12 @@ function defineKit(spec) {
   if (!isObj(t)) p.push('texts must be { aiStatement, licenceSentence, licenceCommentIntro }');
   else {
     need(isStr(t.aiStatement), 'texts.aiStatement must be a non-empty string');
-    need(typeof t.licenceSentence === 'function', 'texts.licenceSentence must be a function ({ harnessVersion, emulatorLabel }) => string');
+    const split = [t.licenceSentenceKit, t.licenceSentenceEmulator];
+    const splitGiven = split.filter((f) => f !== undefined && f !== null).length;
+    need(splitGiven === 0 || splitGiven === 2, 'texts.licenceSentenceKit and texts.licenceSentenceEmulator must be given together (or neither)');
+    need(splitGiven !== 2 || split.every((f) => typeof f === 'function'), 'texts.licenceSentenceKit ({ harnessVersion }) => string and texts.licenceSentenceEmulator ({ emulatorLabel }) => string must be functions');
+    need(splitGiven === 2 || typeof t.licenceSentence === 'function', 'texts.licenceSentence must be a function ({ harnessVersion, emulatorLabel }) => string (required unless texts.licenceSentenceKit and texts.licenceSentenceEmulator are both given)');
+    need(t.licenceSentence === undefined || t.licenceSentence === null || typeof t.licenceSentence === 'function', 'texts.licenceSentence must be a function when given');
     need(Array.isArray(t.licenceCommentIntro) && t.licenceCommentIntro.every((l) => typeof l === 'string'), 'texts.licenceCommentIntro must be an array of strings');
     need(t.romHowToRun === undefined || t.romHowToRun === null || isStr(t.romHowToRun), 'texts.romHowToRun must be a non-empty string or absent (the console-specific blurb in the ROM zip\'s HOW-TO-RUN.txt)');
   }
@@ -130,8 +135,8 @@ function defineKit(spec) {
     need(s.fallbackIcon === undefined || s.fallbackIcon === null || isStr(s.fallbackIcon), 'shell.fallbackIcon must be a path relative to root or absent');
   }
   need(spec.vendor === undefined || spec.vendor === null || isObj(spec.vendor), 'vendor must be null or the update spec');
-  need(spec.romCheck === undefined || (isObj(spec.romCheck) && (spec.romCheck.presses === undefined || typeof spec.romCheck.presses === 'string') && (spec.romCheck.skipColumns === undefined || (Number.isInteger(spec.romCheck.skipColumns) && spec.romCheck.skipColumns >= 0))),
-    'romCheck must be { presses?: "start@60,a@60"-style string, skipColumns?: whole number }');
+  need(spec.romCheck === undefined || (isObj(spec.romCheck) && (spec.romCheck.presses === undefined || spec.romCheck.presses === null || typeof spec.romCheck.presses === 'string') && (spec.romCheck.skipColumns === undefined || (Number.isInteger(spec.romCheck.skipColumns) && spec.romCheck.skipColumns >= 0))),
+    'romCheck must be { presses?: "start@60,a@60"-style string | null, skipColumns?: whole number }');
   need(spec.itch === undefined || (isObj(spec.itch) && (spec.itch.scenes === undefined || isObj(spec.itch.scenes))), 'itch must be { scenes?: { [slug]: steps }, titleFrame?: whole number >= 1 }');
   need(spec.itch === undefined || !isObj(spec.itch) || spec.itch.titleFrame === undefined || spec.itch.titleFrame === null || (Number.isInteger(spec.itch.titleFrame) && spec.itch.titleFrame >= 1), 'itch.titleFrame must be a whole number of at least 1');
 

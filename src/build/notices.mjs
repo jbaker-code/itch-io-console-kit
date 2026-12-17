@@ -163,9 +163,13 @@ function noticesBlock({ listing, config, harnessVersion, target, os, builtOn, te
   // credits.kit / credits.emulator hide the credit sentence; the pointer to the licence files stays (the files always ship)
   const credit = { kit: config.credits?.kit !== false, emulator: config.credits?.emulator !== false, claude: config.credits?.claude !== false };
   const where = `${credit.kit || credit.emulator ? 'Their' : 'The'} licences are in ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, in the ${LICENSES_DIR} folder next to this README.`;
-  // the kit's sentence names the kit and the emulator together, so it shows while the kit credit is on; with only the emulator credit on, a neutral line names it
-  const sentence = credit.kit ? kit.texts.licenceSentence({ harnessVersion, emulatorLabel })
-    : credit.emulator ? `This game runs on ${emulatorLabel}.` : '';
+  // a kit that supplies the split pair gets each half under its own credit flag; otherwise the kit's one sentence names the kit and the
+  // emulator together, so it shows while the kit credit is on, and with only the emulator credit on a neutral line names the emulator
+  const split = kit.texts.licenceSentenceKit && kit.texts.licenceSentenceEmulator;
+  const sentence = split
+    ? [credit.kit ? kit.texts.licenceSentenceKit({ harnessVersion }) : '', credit.emulator ? kit.texts.licenceSentenceEmulator({ emulatorLabel }) : ''].filter(Boolean).join(' ')
+    : credit.kit ? kit.texts.licenceSentence({ harnessVersion, emulatorLabel })
+      : credit.emulator ? `This game runs on ${emulatorLabel}.` : '';
   parts.push(section('Built with', wrap(`${sentence} ${where}`.trim())));
   parts.push(section('Font credit', wrap(
     `${FONT_NAME} is ${FONT_COPYRIGHT}, used under the SIL Open Font License, Version 1.1. The full license text is in OFL.txt, in the ${LICENSES_DIR} folder next to this README.`)));

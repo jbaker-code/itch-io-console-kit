@@ -19,8 +19,8 @@
  *
  * The suite runs against a kit folder: CONSOLE_KIT_ROOT (the CLI's `electron test` sets it), else the fixture kit's scratch copy that
  * `node src/tests/electron/lib/build-fixture-zips.mjs` (the pretest:electron step) builds under os.tmpdir()/itch-io-console-kit/fixture-kit/.
- * It checks the zips of the game folder the build uses (the game folder with a ROM in it, in the kit's own repo example/): CONSOLE_KIT_GAME=<dir>, or
- * the CLI's `electron test --game <dir>`, names another one.
+ * It checks the zips of the game folder the build uses (paths.game): CONSOLE_KIT_GAME=<dir>, or the CLI's `electron test --game <dir>`,
+ * names another one; `electron test --sample` (CONSOLE_KIT_SAMPLE=1) checks the kit's example/ game.
  * CONSOLE_KIT_ELECTRON_DIST=<dir> reads the zips from <dir> instead of dist/electron/ (to point the suite at a broken copy).
  */
 
@@ -39,6 +39,7 @@ import { planZip, assertZipContains, inspectAsar, readFromZip, listZip } from '.
 import { appPackage } from '../../build/electron-app.mjs';
 import { place, FRAME } from '../../electron/window-state.js';
 import { scratchRoot, scratchDir } from '../../build/scratch-root.mjs';
+import { pickTestGame } from '../../tools/electron/test-options.mjs';
 
 const KIT_ROOT = process.env.CONSOLE_KIT_ROOT ? path.resolve(process.env.CONSOLE_KIT_ROOT) : path.join(scratchRoot(SDK_ROOT), 'fixture-kit');
 const PROJECT_ROOT = process.env.CONSOLE_KIT_PROJECT ? path.resolve(process.env.CONSOLE_KIT_PROJECT) : KIT_ROOT;
@@ -46,10 +47,10 @@ const { kit } = await loadKit({ kitFile: path.join(KIT_ROOT, 'src/kit.mjs'), roo
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const REPO_URL = kit.repoUrl;
-// the same folder the build picks (the game folder when it holds a ROM); in the kit's own repo, where resolveGameFolder no longer falls back to example/, the example game (the one `sample` and the fixture zips build);
-// CONSOLE_KIT_GAME=<dir> (`<command> electron test --game <dir>`) names another
+// the same folder the build picks (paths.game); the kit's example/ game only under `electron test --sample` (CONSOLE_KIT_SAMPLE=1) or the SDK's own fixture run
+// (no CONSOLE_KIT_ROOT, the zips built from example/); CONSOLE_KIT_GAME=<dir> (`<command> electron test --game <dir>`) names another
 const OWN_EXAMPLE = path.resolve(KIT_ROOT, 'example');
-const GAME = resolveGameFolder({ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process.env.CONSOLE_KIT_GAME || (PROJECT_ROOT === KIT_ROOT ? OWN_EXAMPLE : null) }).dir;
+const GAME = resolveGameFolder({ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: pickTestGame(process.env, OWN_EXAMPLE) }).dir;
 // projectRoot as the build passes it, so the project's itch-io-kit.cfg is read (found by the stranger suite: without it the zip name came from the ROM, not the configured title)
 const { config, harnessVersion } = loadConfig(GAME, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
 const LISTING = listGameFolder(GAME, { kit });

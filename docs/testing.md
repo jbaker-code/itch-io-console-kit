@@ -2,16 +2,16 @@
 
 Back to [README](../README.md). Related docs: [source-layout.md](source-layout.md) (test directory structure), [kit-contract.md](kit-contract.md) (`verifyKit` for downstream kit test suites).
 
-Four test suites live under `src/tests/` (unit, browser, Electron, and the stranger test, which is not part of `npm test`). Because the SDK bundles no emulator, all SDK tests run against the synthetic Fixture Pocket console (`src/tests/fixtures/console/`, documented in [source-layout.md](source-layout.md)). Counts below were last recorded on 2026-12-16 at the end of the kit-polish epic (phase 09); older figures carry their date. The first baseline was recorded on 2026-12-02 during `03-nes-copy-consume` on a macOS arm64 VM running Node 26.13 with a locked screen, with later updates noted inline. Downstream kits maintain their own test suites (for example, [itch-io-nes-kit](https://github.com/jbaker-code/itch-io-nes-kit)).
+Four test suites live under `src/tests/` (unit, browser, Electron, and the stranger test, which is not part of `npm test`). Because the SDK bundles no emulator, all SDK tests run against the synthetic Fixture Pocket console (`src/tests/fixtures/console/`, documented in [source-layout.md](source-layout.md)). Counts below were last recorded on 2026-12-17 for the unit suite (core patch `11-sdk-gaps`) and on 2026-12-16 or 2026-12-17 for the others, as each row says; older figures carry their date. The first baseline was recorded on 2026-12-02 during `03-nes-copy-consume` on a macOS arm64 VM running Node 26.13 with a locked screen, with later updates noted inline. Downstream kits maintain their own test suites (for example, [itch-io-nes-kit](https://github.com/jbaker-code/itch-io-nes-kit)).
 
 ## Status at a glance
 
 | Suite | Command | Last observed result |
 | --- | --- | --- |
-| Unit | `npm test` | `ℹ tests 616` and `ℹ pass 616` (2026-12-16, kit-polish phase 10: `rom-zip.test.mjs` is new, five tests; phase 09 was `ℹ tests 611`, `ℹ pass 611`), `ℹ fail 0`, `ℹ skipped 0` across 56 files, 55 s (2026-12-16, kit-polish phase 09; the epic added `kit-config`, `output-rombuild`, `init-sample` and `touch-controls` tests and grew `doctor`, `notices`, `screens` and `itch-game-listing`). Previously 576 after phase 04, 534 across 50 files after `external-project.test.mjs`, 528 on 2026-12-03. |
-| Browser | `npm run test:browser` | `50 passed (32.6s)`, 0 failed, 13 spec files (2026-12-16, phase 09; `touch.spec.mjs` is new, 6 tests with real CDP touch input). Previously `43 passed (1.0m)` on 2026-12-03. |
-| Electron | `npm run test:electron` | 7 passed, 3 skipped, 0 failed (2026-12-16, phase 09, 13 s once the zip is built; the `touch` test is new). The 3 skipped tests correspond to unbuilt non-host target zips (`mac-x64`, `win-x64`, `win-arm64`), since `pretest:electron` builds only the host target and missing zips skip explicitly by name. |
-| Stranger | `npm run test:stranger` | 11 passed, 0 failed (2026-12-16, phase 10, about 66 s; step 4 now also requires the ROM zip in `dist/rom/`, its `HOW-TO-RUN.txt` and `licenses/NOTICE.console-kit.txt`, and no loose licence file in the itch or ROM zip; step 5 requires the ROM zip in the build record and the release). Phase 09 figures: 58 s and 105 s in two runs, about 480 MB of disk. Not part of `npm test`; see [Stranger suite](#stranger-suite). |
+| Unit | `npm test` | `ℹ tests 635` and `ℹ pass 635`, `ℹ fail 0`, `ℹ skipped 0` across 58 files, 84 s (2026-12-17, core patch `11-sdk-gaps`, run by the documentarian). The patch added 19 tests to the 616 of 2026-12-16: the credit-flags matrix (`credits-matrix.test.mjs`), `stranger-env.test.mjs`, and tests for the split licence sentence, `romCheck.presses: null`, the `verifyKit` touch and init checks and `electron test --sample`. Before that: 616 at kit-polish phase 10, 611 at phase 09, 576 after phase 04, 534 across 50 files after `external-project.test.mjs`, 528 on 2026-12-03. |
+| Browser | `npm run test:browser` | `50 passed`, 0 failed (2026-12-17, run by the builder of the core patch, not re-run by the documentarian; the figures below are from 2026-12-16, phase 09: `50 passed (32.6s)`, 13 spec files; `touch.spec.mjs` is new, 6 tests with real CDP touch input). Previously `43 passed (1.0m)` on 2026-12-03. |
+| Electron | `npm run test:electron` | 7 passed, 3 skipped, 0 failed (2026-12-17, run by the builder of the core patch, not re-run by the documentarian; timing from 2026-12-16, phase 09, 13 s once the zip is built; the `touch` test is new). The 3 skipped tests correspond to unbuilt non-host target zips (`mac-x64`, `win-x64`, `win-arm64`), since `pretest:electron` builds only the host target and missing zips skip explicitly by name. |
+| Stranger | `npm run test:stranger` | 11 passed, 0 failed (2026-12-17, run by the builder of the core patch after `strangerEnv` was added, about 120 s and 617 MB, not re-run by the documentarian; the details below are from 2026-12-16, phase 10, about 66 s; step 4 now also requires the ROM zip in `dist/rom/`, its `HOW-TO-RUN.txt` and `licenses/NOTICE.console-kit.txt`, and no loose licence file in the itch or ROM zip; step 5 requires the ROM zip in the build record and the release). Phase 09 figures: 58 s and 105 s in two runs, about 480 MB of disk. Not part of `npm test`; see [Stranger suite](#stranger-suite). |
 
 For comparison on 2026-12-03, the Game Gear kit's own test suites reported 129 unit tests, 60 browser tests, and 8 passed / 2 skipped Electron tests (see its `docs/testing.md`). Markdown links were checked on 2026-12-03 with `dev/20261202-sdk-extract-gb-kit/03-nes-copy-consume/tools/check-links.mjs README.md CLAUDE.md docs/*.md` (38 links, 0 broken).
 
@@ -21,16 +21,16 @@ For comparison on 2026-12-03, the Game Gear kit's own test suites reported 129 u
 npm test
 ```
 
-Runs `node --test src/tests/unit/`, covering all 56 `*.test.mjs` files:
+Runs `node --test src/tests/unit/`, covering all 58 `*.test.mjs` files:
 
 ```text
-ℹ tests 616
-ℹ pass 616
+ℹ tests 635
+ℹ pass 635
 ℹ fail 0
 ℹ skipped 0
 ```
 
-A full run took 55 seconds on 2026-12-16 (it was 4 to 5 minutes on 2026-12-02; the CLI and itch tests still spawn child processes and drive Chromium). To run a single test file (individual file timings were not recorded):
+A full run took 84 seconds on 2026-12-17 and 55 seconds on 2026-12-16 (it was 4 to 5 minutes on 2026-12-02; the CLI and itch tests still spawn child processes and drive Chromium). To run a single test file (individual file timings were not recorded):
 
 ```sh
 node --test src/tests/unit/define-kit.test.mjs
@@ -89,6 +89,8 @@ Key implementation notes:
 npm run test:electron
 ```
 
+`npm run test:electron` is the SDK's own run, so it checks the fixture's `example/` game. For a kit, `<command> electron test` checks the game folder the build uses (`paths.game`); `--sample` checks the kit's own `example/` instead, and `--sample` with `--game <dir>` is a usage error (exit 2, run on 2026-12-17). A kit that used to lean on the `example/` default now passes `--sample`.
+
 `pretest:electron` builds the fixture's `mac-arm64` zip (roughly 35 s), and the spec launches the packaged app with Playwright's `_electron` driver. **Observed (2026-12-16):** `7 passed, 3 skipped (13.1s)` with the zip already built, 0 failed, with the three unbuilt target zips skipped by name (`6 passed, 3 skipped (3.7m)` on 2026-12-02 on a locked screen, before the `touch` test). In the NES kit (with all four target zips built), the same spec reported `9 passed (3.9m)`.
 
 ### Locked-screen VM delay
@@ -107,7 +109,7 @@ Electron test runs write under `<os.tmpdir()>/itch-io-console-kit/` (`electron/`
 npm run test:stranger
 ```
 
-Not in `npm test` or any `pretest`. It is the one test that installs the kit the way a stranger does: `npm pack` of this package and of the Fixture Pocket kit (never a real console), `npm install` of the kit tarball into an empty project, then the first consumer's steps against the installed CLI (`src/tests/stranger/stranger.test.mjs`, helpers in `lib/stranger-env.mjs`). Most of what the first consumer hit was invisible from inside the kit repo, because the kit's own sample always filled the gaps; this test has no sample.
+Not in `npm test` or any `pretest`. It is the one test that installs the kit the way a stranger does: `npm pack` of this package and of the Fixture Pocket kit (never a real console), `npm install` of the kit tarball into an empty project, then the first consumer's steps against the installed CLI (`src/tests/stranger/stranger.test.mjs`, helpers in `lib/stranger-env.mjs`, built on `strangerEnv`). Most of what the first consumer hit was invisible from inside the kit repo, because the kit's own sample always filled the gaps; this test has no sample.
 
 1. `build all` with no ROM fails and writes nothing (a snapshot of the project before and after, `node_modules` aside), both in a bare project and after `init`.
 2. A neutral ROM (`make-rom.mjs`) goes in, the project's title is set in `itch-io-kit.cfg`, and the embed size in the listing is filled.
@@ -128,7 +130,7 @@ What it leaves out on purpose: `itch-io/itch-page.md` (the developer's page draf
 - **SDK browser specs against a kit build:** Build the kit's single file and run the SDK browser specs with `CONSOLE_KIT_ROOT`, `CONSOLE_KIT_FILE`, and `CONSOLE_KIT_SLUG` set. (**Unverified** for a second kit, though mutation tests confirmed `CONSOLE_KIT_FILE` overrides work against mutated fixture builds.)
 - **Imported test helpers (`./tests/*`):** Kits can import SDK helpers such as `copyFixtureKit` (`@jbaker-code/itch-io-console-kit/tests/lib/fixture-kit.mjs`). **Observed (phase 05):** The Game Boy kit imports `startCrossOrigin` from `@jbaker-code/itch-io-console-kit/tests/browser/lib/cross-origin.mjs` and runs `check-chromium.mjs` from `pretest:browser`. `startCrossOrigin({ file, sandbox, gameHeaders })` sets the iframe `sandbox` attribute (`''` for strictest, `null` to omit) and extra HTTP response headers on the game response; covered by `cross-origin-helper.test.mjs` and the `I8-2b` browser tests.
 - **Source audits:** Run `scratchAudit` and `deleteAudit` from `@jbaker-code/itch-io-console-kit/tests/lib/source-audit.mjs` over the kit's `src/`, `scripts/`, and `bin/` ([kit-contract.md](kit-contract.md) section 17). **Observed (2026-12-03):** The Game Gear kit's `scratch-rule.test.mjs` runs both audits and catches the NES port verifier's M3 and M4 mutations in a scratch copy.
-- **A stranger test of your own:** the SDK's runs on the fixture. A kit adds its own with a sentinel only that kit has (the example game's title, its author's e-mail) and the same six steps; `src/tests/stranger/lib/stranger-env.mjs` is fixture-specific today (it packs `src/tests/fixtures/console/`), so a kit copies the shape, not the file **(unverified)**.
+- **A stranger test of your own:** the SDK's runs on the fixture. A kit adds its own with a sentinel only that kit has (the example game's title, its author's e-mail) and the same six steps. Import `strangerEnv` from `@jbaker-code/itch-io-console-kit/tests/stranger/lib/stranger-env.mjs` and call `strangerEnv({ kitDir, command, filesList, projectRoot })`. It returns `makeRun`, `packSdk`, `packKit`, `installKit`, `cli` and `moveAsideRun`, closed over the kit's folder and bin name. `packKit` copies the kit's working tree (skipping top-level `node_modules`, `dist`, `itch-io-kit`, `tmp` and `.git`) and rewrites its dependency on the SDK to the SDK tarball so the install works offline. `projectRoot` is the kit's root and names the scratch folder (`<tmpdir>/<kit folder>/stranger/<run>`); without it the scratch is the SDK's. The pure parts (the `package.json` rewrite, the copy filter, the scratch name) are unit tested in `stranger-env.test.mjs`. Running it against a real kit's `package.json` (a git or `file:` SDK dependency, `bin`, `files`) is **(unverified)**: the first kit to use it settles that.
 - **Isolating build tests:** Tests that build artifacts or invoke the CLI should copy the kit into `os.tmpdir()` and symlink the SDK into `node_modules` (as `copyFixtureKit` does) so the repository does not accumulate `dist/` or `tmp/` files.
 - **Playwright Chromium cache:** Browser tests require Playwright's Chromium binary (`~/Library/Caches/ms-playwright/chromium-1254` on macOS). Run `doctor` (`playwright-chromium` check) to verify availability.
 
