@@ -18,6 +18,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolveSampleDir } from '../../build/layout.mjs';
 import { routerKit } from '../lib/router-kit.mjs';
 
 const { command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli } = await routerKit();
@@ -37,7 +38,7 @@ function main(args) {
     process.stderr.write(`${command} sample: this builds the kit's own example game, for working on the kit; it is not a command for your project (and it will not write into it). To build your game: ${command} build all\n`);
     return 1;
   }
-  const example = path.join(KIT_ROOT, 'example');
+  const example = resolveSampleDir(KIT_ROOT);
   if (!fs.existsSync(example)) { process.stderr.write(`${command} sample: ${example} does not exist, the kit has no example game\n`); return 1; }
   const dist = path.join(KIT_ROOT, 'sample', 'dist');
   const env = { ITCH_IO_KIT_PATHS_DIST: dist };

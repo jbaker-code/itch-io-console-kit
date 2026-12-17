@@ -19,7 +19,7 @@
     "must_not_redo": [
       "Do not re-run any completed train (3 kits phase-01 + core phases 11,12 all PASS). Do NOT start the phase-02 adapt-cleanup trains until Jason re-pushes console-kit main (they npm update from main HEAD). Each phase-02 train still needs Jason's Gate B at spawn time (pretask-02 = Gate A/scaffold only). Claude does NO git/push. Do not re-vendor binjgb (GB) or mastersystem (GG). Keep de-square: a consumer's own build stays Squares-free even though example/ now ships."
     ],
-    "updatedAt": "2026-12-17T13:20:57-08:00"
+    "updatedAt": "2026-12-17T14:22:15-08:00"
   },
   "log": [
     {
@@ -392,6 +392,27 @@
       "type": "log",
       "status": "NOTE",
       "text": "Scaffolded 3 adaptation+cleanup trains (phase 02 per kit) durably on disk, to run AFTER Jasons console-kit core re-push. Created pretask-02.md + plan.md + charters + spawn-prompt stubs in: itch-io-nes-kit/dev/2026-12-16-kit-polish/02-nes-adapt-cleanup, itch-io-gameboy-kit/.../02-gb-adapt-cleanup, itch-io-game-gear-kit/.../02-gg-adapt-cleanup. Updated each kits epic-plan phase map (02 = SCAFFOLDED/QUEUED). Scope folded per Jasons decisions: ship example via src/, leave bin at root, drop 2nd sample (GB example-dmg, GG example-lab), resolve root game/ vestige, drop GAP allow-lists + revert presses, rebuild comment-free single files. Each train full-team sonnet, needs Jasons Gate B at run time (pretask-02 is Gate A only). Provided Jason the console-kit commit message in chat. Handoff rewritten (hoff-where.txt + hoff-next.txt) with the full per-train run recipe. Session being saved; safe to compact after."
+    },
+    {
+      "seq": 54,
+      "ts": "2026-12-17T13:29:30-08:00",
+      "type": "decision",
+      "what": "Console-kit core batch round (phase 12) pushed live to GitHub main as commit ed4a2a7 (prev 65ec92c). Jason batch-authorized all three adapt-cleanup trains (NES->GB->GG serial) as Gate B. NES kit npm-updated to ed4a2a7; installed core confirmed carrying batch-round code (stripJsComments, adapter-derived defaultPresses, 34 doctor checks).",
+      "why": "Gate for downstream was Jason re-pushing core; confirmed live + explicit batch Gate B. Starting NES adapt-cleanup train."
+    },
+    {
+      "seq": 55,
+      "ts": "2026-12-17T13:56:38-08:00",
+      "type": "decision",
+      "what": "NES planner surfaced the sample-dir blocker: core sample verb hard-codes <kit.root>/example (also config-router default --example, electron --sample, doctor isKitExample), so moving example->src/example breaks npm run sample. Jason's calls (apply to ALL THREE kits): Q1=NEW CORE ROUND to make the sample dir configurable/fallback, THEN move example under src/ cleanly; Q6=SCRUB the contact email from the shipped tarball (README credits mailto, sample build-config contactEmail->null, privacy line reworded to point at itch page); Q3=KEEP 'Jason Baker' name in the sample copyright/credits (its NOTICE keeps it regardless). Orchestrator-decided: Q2 game/ vestige -> move contract table to docs/game-folder.md + trash empty game/ folder; noted itch-io-kit/dist single file currently missing on disk (rebuild re-creates).",
+      "why": "Jason chose the principled SDK fix over a kit-local workaround; privacy scrub consistent with de-square; name is normal attribution for an Apache sample."
+    },
+    {
+      "seq": 56,
+      "ts": "2026-12-17T14:21:53-08:00",
+      "type": "log",
+      "status": "PASS",
+      "text": "Phase-13 (13-sample-dir) core round COMPLETE + verifier PASS. resolveSampleDir(kitRoot) in src/build/layout.mjs (example/ -> src/example/ fallback, example/ wins if both, default example/ for error wording), routed through sample-router, config-router --example default, doctor isKitExample, electron.spec.mjs OWN_EXAMPLE/CONSOLE_KIT_SAMPLE; electron.test.mjs:549 pin fixed. New src/tests/unit/resolve-sample-dir.test.mjs (5 tests, mutation-proven). Docs: kit-contract/CHANGELOG/testing(647->652)/source-layout/CLAUDE.md. Suites: unit 652/0/0, browser 55, electron 7+3, stranger 11/11. Backward-compatible, console-neutral, resolver NOT in exports map. No bug-fixer loop. Uncommitted - Jason reviews + pushes, then kits re-npm-update + adapt-cleanup trains resume with clean example->src/example move."
     }
   ],
   "punchlist": [

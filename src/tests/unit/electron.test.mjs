@@ -546,7 +546,7 @@ test('electron test: --game <dir> becomes CONSOLE_KIT_GAME (made absolute) and i
 test('the electron suite takes its game from pickTestGame: CONSOLE_KIT_GAME, else example/ for --sample or the SDK\'s own run, else paths.game', () => {
   const spec = fs.readFileSync(path.join(SDK_ROOT, 'src/tests/electron/electron.spec.mjs'), 'utf8');
   assert.match(spec, /resolveGameFolder\(\{ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: pickTestGame\(process\.env, OWN_EXAMPLE\), paths: layeredPaths\(\{ kit, projectRoot: PROJECT_ROOT, env: process\.env \}\) \}\)/);
-  assert.match(spec, /OWN_EXAMPLE = path\.resolve\(KIT_ROOT, 'example'\)/, 'in the kit\'s own repo (no silent fallback any more) the example game is named explicitly');
+  assert.match(spec, /OWN_EXAMPLE = path\.resolve\(resolveSampleDir\(KIT_ROOT\)\)/, 'in the kit\'s own repo (no silent fallback any more) the example game is named explicitly');
   assert.doesNotMatch(spec, /path\.join\((?:ROOT|KIT_ROOT|PROJECT_ROOT), 'example'\)/, 'the suite no longer hard-codes example/');
 });
 

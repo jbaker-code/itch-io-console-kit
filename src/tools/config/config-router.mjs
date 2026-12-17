@@ -40,6 +40,7 @@ import { RUNG, rungFiles, setLayer, whereResolves, resolvePaths, projectRelative
 import { extendSchema } from '../../build/base-schema.mjs';
 import { resolveGameFolder, GameFolderError } from '../../build/game-folder.mjs';
 import { walkFor, formatValue } from '../../build/config-walk.mjs';
+import { resolveSampleDir } from '../../build/layout.mjs';
 import { routerKit, layeredConfig } from '../lib/router-kit.mjs';
 import { renderConfigGuide } from '../../build/config-guide.mjs';
 import { checkVersions } from '../../build/version-check.mjs';
@@ -240,7 +241,7 @@ function schema(args) {
 function docs(args) {
   const opts = parseArgs('docs', args, { values: ['out', 'example'] });
   const out = path.resolve(one(opts, 'out') ?? path.join(PROJECT_ROOT, 'docs', 'config-guide.md'));
-  const exampleFile = path.resolve(one(opts, 'example') ?? path.join(KIT_ROOT, 'example', CONFIG_FILE));
+  const exampleFile = path.resolve(one(opts, 'example') ?? path.join(resolveSampleDir(KIT_ROOT), CONFIG_FILE));
   const example = fs.existsSync(exampleFile) ? JSON.parse(fs.readFileSync(exampleFile, 'utf8')) : defaultsObject();
   const problems = validateConfig(example, {});
   if (problems.length) throw new ConfigError(`${exampleFile}: ${problems[0].message}`);

@@ -46,6 +46,7 @@ import { configFor, CONFIG_FILE } from './config.mjs';
 import { extendSchema } from './base-schema.mjs';
 import { resolveRawConfig, resolvePaths, CFG_FILE } from './kit-config.mjs';
 import { importFromKit } from '../kit/kit-require.mjs';
+import { resolveSampleDir } from './layout.mjs';
 import { checkNameTemplates } from './names.mjs';
 import { readImage } from './image.mjs';
 import { gameLicenceRenames, kitFiles, licencePath } from './notices.mjs';
@@ -71,7 +72,7 @@ const v11Features = (kit) => kit.schema.KEYS.filter((e) => e.key.startsWith('fea
 
 const SECTIONS = Object.freeze(['environment', 'game folder', 'rom', 'boot', 'config', 'texts', 'icon', 'pass-through']);
 
-const isKitExample = (ctx) => path.resolve(ctx.game.dir) === path.resolve(ctx.root, 'example');
+const isKitExample = (ctx) => path.resolve(ctx.game.dir) === path.resolve(resolveSampleDir(ctx.root));
 const ok = (message, extra = {}) => ({ ok: true, message, ...extra });
 const fail = (message, detail, extra = {}) => ({ ok: false, message, ...(detail?.length ? { detail } : {}), ...extra });
 const skip = (why) => ({ ok: true, skipped: true, message: `skipped: ${why}` });

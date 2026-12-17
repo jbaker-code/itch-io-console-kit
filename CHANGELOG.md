@@ -2,6 +2,10 @@
 
 What changed in `@jbaker-code/itch-io-console-kit`, newest first. There are no tags: a kit tracks the head of `main` (see "Track `main`" in [README.md](README.md)), and its `package-lock.json` holds the commit until the next `npm update`. So read the newest entry here, the "Breaking" part first, before you run `npm update`. Entries are dated, not numbered.
 
+## The sample folder can live under `src/` (2026-12-17)
+
+The core finds a kit's sample game at `example/` or at `src/example/`, so a kit can ship its sample in the published tarball. `resolveSampleDir(kitRoot)` in `src/build/layout.mjs` returns `<root>/example` if it exists, else `<root>/src/example`, else `<root>/example` (so the "no example" error still names the old path). If both exist, `example/` wins. The `sample` verb, the `--example` default of `config`, the doctor's check for the kit's own example and the Electron spec all use it. Nothing in a kit has to change: a kit that keeps `example/` at its root behaves as before, and no manifest field was added. This is what lets a kit move the folder, and none of the three has yet. Five new tests in `resolve-sample-dir.test.mjs` (647 to 652 unit tests). See [docs/kit-contract.md](docs/kit-contract.md) section 20.
+
 ## Batched core round for the three kits (2026-12-17)
 
 The gaps the NES, Game Boy and Game Gear kits each hit, fixed once in the core. Console-neutral, each with a test. One behaviour change to read before you update.
