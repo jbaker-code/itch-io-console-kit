@@ -146,6 +146,9 @@ test('config docs: byte-identical on a second run, a banner, every key, the work
   assert.ok(text.includes('"title": "Fixture Demo"'), 'worked example missing');
   assert.match(text, /^# fixture-itch — Config Guide$/m, 'the guide names the kit\'s command');
   assert.match(text, /`fixture-itch config set <key>=<value>`/);
+  assert.match(text, /^Every setting the kit reads from `itch-io-kit\.cfg`\./m, 'the guide opens on itch-io-kit.cfg, not the legacy file');
+  assert.match(text, /`~\/\.itch-io-kit\/`/);
+  assert.doesNotMatch(text, /reads from a game's `build-config\.json`/);
 });
 
 test('config walk (piped): asks every key in walk order on a new file, validates, writes in schema order', () => {

@@ -55,7 +55,7 @@ src/
     dev-server.mjs release.mjs build-all.mjs output-set.mjs rom-source.mjs version-check.mjs deterministic.mjs move-aside.mjs scratch-root.mjs
   tools/                      CLI infrastructure
     dispatcher.mjs            createDispatcher, SUITE_TABLE
-    lib/router-kit.mjs        Shared startup prelude for every suite router
+    lib/router-kit.mjs        Shared startup prelude for every suite router; also exports layeredConfig and layeredPaths, the layered-config calls routers and the Electron spec share
     electron/test-options.mjs   The pure parts of `electron test`: the --game/--sample parse and the choice of game folder (unit-tested; the spec imports it)
     <suite>/<suite>-router.mjs  init, build, doctor, config, rom, itch, electron, dev, vendor, release, sample (init and sample take flags, not verbs)
     README.md                 Tool ledger listing every router, its verbs, and exit codes
@@ -63,7 +63,7 @@ src/
   itch/                       frame.html (size-generic itch.io framing page), listing.template.md
   assets/                     fonts/ (Press Start 2P, OFL.txt, SOURCE.md) and icon/cartridge.svg (fallback icon)
   tests/
-    unit/                     node:test suites, one *.test.mjs per module or boundary (55 files, including init-sample.test.mjs for init, sample and the starter listing, and external-project.test.mjs for Three Roots and kit-config.test.mjs for the config stack)
+    unit/                     node:test suites, one *.test.mjs per module or boundary (59 files, including layered-paths.test.mjs for layeredConfig and layeredPaths, init-sample.test.mjs for init, sample and the starter listing, and external-project.test.mjs for Three Roots and kit-config.test.mjs for the config stack)
     browser/                  Playwright specs against the fixture console single file, plus lib/ (build-fixture, check-chromium, env, page, variants, and cross-origin.mjs exporting startCrossOrigin({ file, sandbox, gameHeaders }) via ./tests/*)
     electron/                 Playwright _electron spec against a built fixture app, plus lib/ (build-fixture-zips.mjs)
     stranger/                 The stranger test (`npm run test:stranger`, not in `npm test`): stranger.test.mjs packs the SDK and the fixture kit, installs them into an empty project under <os.tmpdir()>/itch-io-console-kit/stranger/ and runs the six first-consumer steps; lib/stranger-env.mjs holds the disk gate, pack, install, snapshot and zip-search helpers

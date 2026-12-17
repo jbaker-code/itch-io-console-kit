@@ -19,7 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
-import { foldModules, expandTemplate, tokenize, InlineError, CSS_TOKEN, APP_TOKEN, TITLE_TOKEN } from '../../build/inline.mjs';
+import { foldModules, expandTemplate, tokenize, stripJsComments, InlineError, CSS_TOKEN, APP_TOKEN, TITLE_TOKEN } from '../../build/inline.mjs';
 import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
 import { FIXTURE_DIR, copyFixtureKit } from '../lib/fixture-kit.mjs';
 import { scratchRoot } from '../../build/scratch-root.mjs';
@@ -350,4 +350,88 @@ test('expandTemplate: refuses a missing, doubled or unknown token, no doctype, a
   assert.throws(withNotice('<!--\nhas -- inside\n-->'), /without "--" inside/);
   assert.throws(run(TEMPLATE.replace('<!doctype html>\n', '')), /must start with <!doctype html>/);
   assert.throws(run(TEMPLATE, '<!-- has -- inside -->'), /banner must be one HTML comment line/);
+});
+
+test('stripJsComments: line and block comments go, literals keep their comment-looking text, separators and newlines survive', () => {
+  const src = [
+    '// docblock <placeholder>',
+    'const a = 1; // trailing',
+    '/* block',
+    '   over lines */',
+    'const s = "// not a comment /* nor this */";',
+    'const t = `line // kept',
+    '  /* kept */ ${ /* gone */ 1 + 1 }`;',
+    'const r = /\\/\\*/.test("/*");',
+    'const x = a/*x*/+/*y*/a;',
+    'function f() { return /*',
+    '*/ 5; }',
+    '',
+    '',
+    '',
+    '/*! keep me */',
+    '/** @license MIT */',
+    'const end = 2;',
+  ].join('\n');
+  const out = stripJsComments(src, 'sample.mjs');
+  assert.doesNotMatch(out, /docblock|trailing|block\n|gone/);
+  assert.ok(out.includes('"// not a comment /* nor this */"'), 'a string is untouched');
+  assert.ok(out.includes('line // kept\n  /* kept */ ${'), 'a template is untouched byte for byte');
+  assert.ok(out.includes('/\\/\\*/'), 'a regex literal is untouched');
+  assert.ok(/a \+ ?a|a\s\+\sa/.test(out), 'a block comment between tokens leaves a separator');
+  assert.match(out, /return\n\s*5/, 'a block comment holding a newline keeps the newline (ASI)');
+  assert.ok(out.includes('/*! keep me */') && out.includes('@license MIT'), '/*! and @license survive');
+  assert.doesNotMatch(out, /\n\n\n\n/, 'at most one blank line survives');
+  assert.deepEqual(tokenize(out).map((t) => t.value), tokenize(src).map((t) => t.value), 'same tokens');
+});
+
+test('stripJsComments: the token-equality safety net throws InlineError when stripping would change the code', () => {
+  // A hashbang line is skipped by the tokenizer, but the gap scan sees its `/*` as a block comment and eats on to a `*/` on a
+  // later line that the tokenizer had read as part of a `//` comment. Stripping would leave `a` as live code, so it must refuse.
+  const hostile = '#!/*x\n//*/a';
+  assert.deepEqual(tokenize(hostile, 'hostile.mjs'), [], 'the original has no code tokens');
+  assert.throws(() => stripJsComments(hostile, 'hostile.mjs'), (err) => err instanceof InlineError && err.file === 'hostile.mjs' && /hostile\.mjs: comment strip changed the code; the inliner refuses to ship it/.test(err.message));
+  // the same shape with no hashbang is ordinary source and strips cleanly (the guard fires on the mismatch, not on the comment)
+  assert.doesNotThrow(() => stripJsComments('/*x\n//*/\nconst a = 1;\n', 'fine.mjs'));
+});
+
+test('stripJsComments: a banner, a @preserve block and every comment-looking literal survive; sentinel docblocks and trailing comments do not', () => {
+  const src = [
+    '/*! (c) banner <contact-email> */',
+    '/**',
+    ' * docblock: console-kit:one-hundred-squares, <contact-email>, https://<itch-user>.itch.io/<game>',
+    ' */',
+    '/* @preserve keep this one */',
+    'const a = 8, b = 2, c = 2;',
+    'const d = a / b / c; // <contact-email>',
+    'const e = "x" + `// <itch-user> ${ a /* one-hundred-squares */ } /* <placeholder> */`;',
+    "const f = /<contact-email>\\/\\*[/]/g; // done",
+    "const g = '// one-hundred-squares';",
+    '',
+  ].join('\n');
+  const out = stripJsComments(src, 'sentinels.mjs');
+  assert.ok(out.includes('/*! (c) banner <contact-email> */'), '/*! survives, even holding a placeholder');
+  assert.ok(out.includes('/* @preserve keep this one */'), '@preserve survives');
+  assert.ok(!out.includes('docblock') && !out.includes('console-kit:one-hundred-squares') && !out.includes('https://<itch-user>') && !out.includes('// done'), 'docblock and line comments are gone');
+  assert.ok(out.includes('`// <itch-user> ${ a  } /* <placeholder> */`') || out.includes('`// <itch-user> ${ a   } /* <placeholder> */`'), 'template text survives; a comment inside ${ } goes');
+  assert.ok(out.includes('/<contact-email>\\/\\*[/]/g'), 'a regex literal survives untouched');
+  assert.ok(out.includes("'// one-hundred-squares'"), 'a string survives untouched');
+  assert.ok(out.includes('a / b / c'), 'division is not mistaken for a regex');
+  assert.deepEqual(tokenize(out).map((t) => t.value), tokenize(src).map((t) => t.value), 'same tokens');
+});
+
+test('foldModules strips comments from folded modules but keeps its own module markers, and the page still runs', () => {
+  const dir = fs.mkdtempSync(path.join(scratchRoot(ROOT), 'strip-'));
+  fs.writeFileSync(path.join(dir, 'entry.mjs'), [
+    '/**',
+    ' * docblock with <placeholder>, https://<itch-user>.itch.io/<game> and console-kit:one-hundred-squares:',
+    ' */',
+    'globalThis.result = 40 + 2; // <contact-email>',
+    '',
+  ].join('\n'));
+  const folded = foldModules({ entry: path.join(dir, 'entry.mjs'), roots: [dir], root: dir });
+  for (const word of ['<placeholder>', '<itch-user>', 'one-hundred-squares', '<contact-email>']) assert.ok(!folded.code.includes(word), word);
+  assert.equal(folded.code.split('// ── module ').length - 1, 1, 'the generated marker stays');
+  const ctx = vm.createContext({});
+  vm.runInContext(`'use strict';\n${folded.code}`, ctx);
+  assert.equal(ctx.result, 42);
 });

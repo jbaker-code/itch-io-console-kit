@@ -21,9 +21,11 @@
  *                              #   frame-NNNN.png (NNNN = frames since power-on, zero-padded to 4) at each
  *                              #   press and at the end. <button>@<frames>: frames count from the previous
  *                              #   press; each press is held --hold frames (default 4). --frames defaults to
- *                              #   the last press + 120. Output: --out, else tmp/rom-check/<rom slug>/ in the
- *                              #   project. PNGs from an earlier run there move to tmp/safe-to-delete/
- *                              #   rom-check/ (or, for an --out outside the project, each beside itself as <file>.previous-<time>).
+ *                              #   the last press + 120. Without --presses the schedule is verify.romCheck.presses
+ *                              #   (itch-io-kit.cfg; for --game <dir> also that folder's legacy build-config.json), else the
+ *                              #   kit's, else start then the pad's first action button (derived from the adapter).
+ *                              #   Output: --out, else <tmpdir>/<project folder>/rom-check/<rom slug>/. PNGs from an
+ *                              #   earlier run there move beside themselves as <file>.previous-<time>.
  *                              #   Warns when every captured frame is one colour.
  *   <command> rom --help
  *
@@ -36,20 +38,19 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { resolveGameFolder, listGameFolder, GameFolderError } from '../../build/game-folder.mjs';
-import { slugify } from '../../build/config.mjs';
+import { slugify, ConfigError } from '../../build/config.mjs';
 import { moveAside as moveAsideTo, stampNow } from '../../build/move-aside.mjs';
 import { encodePng } from '../../build/png.mjs';
 import { scratchDir } from '../../build/scratch-root.mjs';
-import { DEFAULT_PRESSES, DEFAULT_HOLD, RomCheckError, parsePresses, defaultFrames, runRomCheck } from '../../build/rom-check.mjs';
-import { routerKit } from '../lib/router-kit.mjs';
+import { defaultPresses, DEFAULT_HOLD, RomCheckError, parsePresses, defaultFrames, runRomCheck } from '../../build/rom-check.mjs';
+import { routerKit, layeredConfig } from '../lib/router-kit.mjs';
 
 const SUITE = "rom";
 const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, paths: PATHS, resolved } = await routerKit();
 const { readHeader, formatSize, RomError } = kit.rom;
 const DEFAULT_VERB = null;
 const ROM_EXT = new RegExp(`(${kit.romExtensions.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`, 'i');
-// the game's verify.romCheck.presses (itch-io-kit.cfg or ITCH_IO_KIT_VERIFY_ROM_CHECK_PRESSES), else the kit's, else the SDK's neutral default
-const PRESSES = resolved.raw.verify?.romCheck?.presses ?? kit.romCheck.presses ?? DEFAULT_PRESSES;
+const LEGACY_CONFIG = 'build-config.json';
 
 function info(args) {
   let game = null;
@@ -122,7 +123,7 @@ function emulatorLabel() {
 }
 
 // Moves earlier frame-*.png out of `out` (never deletes them) through the shared mover: into
-// tmp/safe-to-delete/rom-check/<slug>-<time>/ when `out` is inside the project, else beside each file as <file>.previous-<time>.
+// tmp/safe-to-delete/rom-check/<slug>-<time>/ when `out` is inside the project (an --out there), else beside each file as <file>.previous-<time>.
 function moveAsideOld(out, slug) {
   if (!fs.existsSync(out)) return null;
   const old = fs.readdirSync(out).filter((f) => /^frame-\d+\.png$/.test(f));
@@ -133,9 +134,22 @@ function moveAsideOld(out, slug) {
   return aside;
 }
 
+// The press schedule the project asks for: verify.romCheck.presses from the layered config (itch-io-kit.cfg, or the env var
+// ITCH_IO_KIT_VERIFY_ROM_CHECK_PRESSES), read through the --game folder's own legacy build-config.json when that flag is given, else the kit's
+// romCheck.presses, else null (the caller derives one from the adapter's buttons). Having that legacy file and an itch-io-kit.cfg is the
+// same error every other verb gives.
+function configuredPresses(game) {
+  let raw = resolved.raw;
+  if (game) {
+    const dir = path.resolve(game);
+    raw = layeredConfig({ kit, projectRoot: PROJECT_ROOT, legacyFiles: [path.join(dir, LEGACY_CONFIG), path.join(PROJECT_ROOT, LEGACY_CONFIG)] }).raw;
+  }
+  return raw.verify?.romCheck?.presses ?? kit.romCheck.presses ?? null;
+}
+
 async function check(args) {
-  const usage = `usage: check [<file>] [--game <dir>] [--frames N] [--presses "${PRESSES}"] [--hold N] [--out <dir>]`;
-  const opts = { game: null, frames: null, presses: PRESSES, hold: String(DEFAULT_HOLD), out: null };
+  const usage = 'usage: check [<file>] [--game <dir>] [--frames N] [--presses "<button>@<frames>,…"] [--hold N] [--out <dir>]';
+  const opts = { game: null, frames: null, presses: null, hold: String(DEFAULT_HOLD), out: null };
   const files = [];
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
@@ -154,7 +168,11 @@ async function check(args) {
 
   const adapter = await kit.createAdapter();
   let presses;
-  try { presses = parsePresses(opts.presses, { buttons: adapter.constants.buttons, hold }); } catch (err) {
+  try {
+    const schedule = opts.presses ?? configuredPresses(opts.game) ?? defaultPresses({ buttons: adapter.constants.buttons, readmeOrder: kit.pad.readmeOrder });
+    presses = parsePresses(schedule, { buttons: adapter.constants.buttons, hold });
+  } catch (err) {
+    if (err instanceof ConfigError) { process.stderr.write(`${command} ${SUITE} check: ${err.message}\n`); return 1; }
     return usageError('check', err.message, usage);
   }
   const frames = opts.frames === null ? defaultFrames(presses) : Number(opts.frames);
@@ -177,7 +195,7 @@ async function check(args) {
   }
   const shown = path.relative(process.cwd(), file) || file;
   const slug = slugify(path.basename(file).replace(ROM_EXT, ''));
-  const out = opts.out ? path.resolve(opts.out) : path.join(PROJECT_ROOT, 'tmp/rom-check', slug);
+  const out = opts.out ? path.resolve(opts.out) : scratchDir(PROJECT_ROOT, 'rom-check', slug);
 
   console.log(`rom       ${shown}`);
   const emulator = emulatorLabel();
@@ -240,7 +258,7 @@ function usageError(verb, msg, usage) {
 
 const VERBS = {
   "info"         : { summary: "read the ROM header", usage: `  ${command} rom info [<file>] [--game <dir>] [--json]\n  No file: the ROM of the game folder the build would use.`, run: info },
-  "check"        : { summary: "boot headless, apply scripted presses, write PNG screenshots", usage: `  ${command} rom check [<file>] [--game <dir>] [--frames N] [--presses "<button>@<frames>,…"] [--hold N] [--out <dir>]\n  Boots the ROM headless, writes frame-NNNN.png at each press and at the end (default out: tmp/rom-check/<slug>/).`, run: check },
+  "check"        : { summary: "boot headless, apply scripted presses, write PNG screenshots", usage: `  ${command} rom check [<file>] [--game <dir>] [--frames N] [--presses "<button>@<frames>,…"] [--hold N] [--out <dir>]\n  Boots the ROM headless, writes frame-NNNN.png at each press and at the end (default out: <tmpdir>/<project folder>/rom-check/<slug>/; the default presses come from the adapter's buttons).`, run: check },
 };
 
 function help() {
@@ -250,7 +268,7 @@ function help() {
 Usage:
   ${command} ${SUITE} <verb> [args…]
   ${command} ${SUITE} info [<file>] [--game <dir>] [--json]
-  ${command} ${SUITE} check [<file>] [--game <dir>] [--frames N] [--presses "${DEFAULT_PRESSES}"] [--hold N] [--out <dir>]
+  ${command} ${SUITE} check [<file>] [--game <dir>] [--frames N] [--presses "<button>@<frames>,…"] [--hold N] [--out <dir>]
 
 Verbs:
 ${lines.join('\n')}${DEFAULT_VERB ? `\n\nWith no verb, runs '${DEFAULT_VERB}'.` : ''}`);

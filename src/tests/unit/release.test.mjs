@@ -128,6 +128,7 @@ test('release snapshot: copies dist/ (not the icon sizes) into releases/<version
     const second = run();
     assert.equal(second.status, 1);
     assert.match(second.stderr, /releases\/1\.0\.0 already exists/);
+    assert.match(second.stderr, /bump the version in itch-io-kit\.cfg/);
     assert.equal(fs.readFileSync(path.join(dir, 'single-file/fixture-demo.html')).equals(html), true, 'the first release is untouched');
   } finally { f.done(); }
 });

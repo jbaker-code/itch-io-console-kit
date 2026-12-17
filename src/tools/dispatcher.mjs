@@ -37,7 +37,7 @@ const SUITE_TABLE = Object.freeze({
   init: ['init/init-router.mjs', 'set up this project: itch-io-kit.cfg, the itch-io-kit/ folder, starter texts (never overwrites)'],
   build: ['build/build-router.mjs', 'build the single file, the itch kit and the desktop zips'],
   doctor: ['doctor/doctor-router.mjs', 'check the game folder, config and ROM; no build'],
-  config: ['config/config-router.mjs', 'build-config.json: walk, init, get, set, schema, docs'],
+  config: ['config/config-router.mjs', 'the layered itch-io-kit.cfg: walk, init, get, set, where, schema, docs'],
   rom: ['rom/rom-router.mjs', 'read a ROM header, boot it headless'],
   itch: ['itch/itch-router.mjs', 'the itch.io HTML5 zip, images, listing and checks'],
   electron: ['electron/electron-router.mjs', 'the unsigned desktop apps'],

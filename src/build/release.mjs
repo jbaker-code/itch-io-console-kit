@@ -55,7 +55,7 @@ const sha256Of = (file) => {
 };
 
 function writeSnapshot({ root, plan, now = () => new Date(), game = null }) {
-  if (fs.existsSync(plan.dir)) throw new ReleaseError(`${path.relative(root, plan.dir) || plan.dir} already exists: a release is never overwritten (bump the version in build-config.json, or move that folder aside)`);
+  if (fs.existsSync(plan.dir)) throw new ReleaseError(`${path.relative(root, plan.dir) || plan.dir} already exists: a release is never overwritten (bump the version in itch-io-kit.cfg, or move that folder aside)`);
   if (plan.files.length === 0) throw new ReleaseError('the dist folder holds nothing to release; build first (npm run build)');
   const partial = `${plan.dir.replace(/[\\/]$/, '')}.partial`;
   if (fs.existsSync(partial)) moveAside(partial, 'releases', { root });

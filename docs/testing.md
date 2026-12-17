@@ -8,10 +8,10 @@ Four test suites live under `src/tests/` (unit, browser, Electron, and the stran
 
 | Suite | Command | Last observed result |
 | --- | --- | --- |
-| Unit | `npm test` | `ℹ tests 635` and `ℹ pass 635`, `ℹ fail 0`, `ℹ skipped 0` across 58 files, 84 s (2026-12-17, core patch `11-sdk-gaps`, run by the documentarian). The patch added 19 tests to the 616 of 2026-12-16: the credit-flags matrix (`credits-matrix.test.mjs`), `stranger-env.test.mjs`, and tests for the split licence sentence, `romCheck.presses: null`, the `verifyKit` touch and init checks and `electron test --sample`. Before that: 616 at kit-polish phase 10, 611 at phase 09, 576 after phase 04, 534 across 50 files after `external-project.test.mjs`, 528 on 2026-12-03. |
-| Browser | `npm run test:browser` | `50 passed`, 0 failed (2026-12-17, run by the builder of the core patch, not re-run by the documentarian; the figures below are from 2026-12-16, phase 09: `50 passed (32.6s)`, 13 spec files; `touch.spec.mjs` is new, 6 tests with real CDP touch input). Previously `43 passed (1.0m)` on 2026-12-03. |
-| Electron | `npm run test:electron` | 7 passed, 3 skipped, 0 failed (2026-12-17, run by the builder of the core patch, not re-run by the documentarian; timing from 2026-12-16, phase 09, 13 s once the zip is built; the `touch` test is new). The 3 skipped tests correspond to unbuilt non-host target zips (`mac-x64`, `win-x64`, `win-arm64`), since `pretest:electron` builds only the host target and missing zips skip explicitly by name. |
-| Stranger | `npm run test:stranger` | 11 passed, 0 failed (2026-12-17, run by the builder of the core patch after `strangerEnv` was added, about 120 s and 617 MB, not re-run by the documentarian; the details below are from 2026-12-16, phase 10, about 66 s; step 4 now also requires the ROM zip in `dist/rom/`, its `HOW-TO-RUN.txt` and `licenses/NOTICE.console-kit.txt`, and no loose licence file in the itch or ROM zip; step 5 requires the ROM zip in the build record and the release). Phase 09 figures: 58 s and 105 s in two runs, about 480 MB of disk. Not part of `npm test`; see [Stranger suite](#stranger-suite). |
+| Unit | `npm test` | `ℹ tests 647` and `ℹ pass 647`, `ℹ fail 0`, `ℹ skipped 0` across 59 files, 140 s (2026-12-17, batched core round `12-core-batch`, run by the documentarian). The round added 12 tests to the 635 of the core patch: the comment strip and its safety net (`inline.test.mjs`, `single-file.test.mjs`), the derived default press schedule, the `--game` legacy presses and the both-files error (`rom-check.test.mjs`), the `rom check` and `build all` scratch folders, the layered `paths` helper (`layered-paths.test.mjs`, new), and `config where` printing `resolves to` (`kit-config.test.mjs`). Before that: 635 on 2026-12-17 at `11-sdk-gaps`, 616 at kit-polish phase 10, 611 at phase 09, 576 after phase 04, 534 across 50 files after `external-project.test.mjs`, 528 on 2026-12-03. |
+| Browser | `npm run test:browser` | `55 passed`, 0 failed, 35.9 s, 13 spec files (2026-12-17, `12-core-batch`, run by the documentarian). The round added 5 to the 50 of the core patch, all in `touch.spec.mjs`: with a synthetic pad that has a Select/Start centre group, every box stays inside the viewport at 390x844 and 360x640 portrait, the centre row sits above the d-pad and is centred, and in 844x390 landscape the centre group stays between the d-pad and the actions. Previously `43 passed (1.0m)` on 2026-12-03. |
+| Electron | `npm run test:electron` | 7 passed, 3 skipped, 0 failed (2026-12-17, run by the builder of the core patch, not re-run by the documentarian, figure quoted from the builder of `12-core-batch`, who ran it with the round's changes; timing from 2026-12-16, phase 09, 13 s once the zip is built; the `touch` test is new). The 3 skipped tests correspond to unbuilt non-host target zips (`mac-x64`, `win-x64`, `win-arm64`), since `pretest:electron` builds only the host target and missing zips skip explicitly by name. |
+| Stranger | `npm run test:stranger` | 11 passed, 0 failed (2026-12-17, run by the builder of `12-core-batch`, 60 s and 486 MB, quoted here and not re-run by the documentarian; step 3a now parses the full log folder that `build all` prints and step 5 reads that folder, no "newest folder" guess; the earlier run, after `strangerEnv` was added, took about 120 s and 617 MB; the details below are from 2026-12-16, phase 10, about 66 s; step 4 now also requires the ROM zip in `dist/rom/`, its `HOW-TO-RUN.txt` and `licenses/NOTICE.console-kit.txt`, and no loose licence file in the itch or ROM zip; step 5 requires the ROM zip in the build record and the release). Phase 09 figures: 58 s and 105 s in two runs, about 480 MB of disk. Not part of `npm test`; see [Stranger suite](#stranger-suite). |
 
 For comparison on 2026-12-03, the Game Gear kit's own test suites reported 129 unit tests, 60 browser tests, and 8 passed / 2 skipped Electron tests (see its `docs/testing.md`). Markdown links were checked on 2026-12-03 with `dev/20261202-sdk-extract-gb-kit/03-nes-copy-consume/tools/check-links.mjs README.md CLAUDE.md docs/*.md` (38 links, 0 broken).
 
@@ -21,11 +21,11 @@ For comparison on 2026-12-03, the Game Gear kit's own test suites reported 129 u
 npm test
 ```
 
-Runs `node --test src/tests/unit/`, covering all 58 `*.test.mjs` files:
+Runs `node --test src/tests/unit/`, covering all 59 `*.test.mjs` files:
 
 ```text
-ℹ tests 635
-ℹ pass 635
+ℹ tests 647
+ℹ pass 647
 ℹ fail 0
 ℹ skipped 0
 ```
@@ -75,7 +75,7 @@ npm run test:browser
 
 Specs: `audio`, `boot`, `config`, `dev`, `itch`, `keyboard`, `layout`, `runtime`, `screens`, `wiring` (the ten ported from the NES kit), plus `boot-async.spec.mjs`, `fold.spec.mjs` and `touch.spec.mjs` (13 files).
 
-**Observed (2026-12-16):** Exited 0 with `50 passed (32.6s)`. History: `41 passed` on 2026-12-02, `43 passed` after phase 05 added two sandboxed-iframe tests (`I8-2b` in `itch.spec.mjs`, via `startCrossOrigin({ sandbox })`), then 50 after kit-polish phase 08 added `touch.spec.mjs` and the config-driven changes. `fold.spec.mjs` verifies in Chromium that native module scripts support top-level `await` (confirming the restriction belongs to the inliner, not the browser) and that `import.meta.url` resolves to the page URL.
+**Observed (2026-12-17):** Exited 0 with `55 passed (35.9s)`. History: `50 passed (32.6s)` on 2026-12-16, `41 passed` on 2026-12-02, `43 passed` after phase 05 added two sandboxed-iframe tests (`I8-2b` in `itch.spec.mjs`, via `startCrossOrigin({ sandbox })`), then 50 after kit-polish phase 08 added `touch.spec.mjs` and the config-driven changes. `touch.spec.mjs` grew from 6 tests to 11 in `12-core-batch` (the narrow-screen Select/Start row). `fold.spec.mjs` verifies in Chromium that native module scripts support top-level `await` (confirming the restriction belongs to the inliner, not the browser) and that `import.meta.url` resolves to the page URL.
 
 Key implementation notes:
 

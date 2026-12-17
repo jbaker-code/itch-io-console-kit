@@ -308,14 +308,16 @@ test('config set writes ./itch-io-kit.cfg (--sub the subfolder, --global ~), val
   let r = run(['config', 'get', 'paths.dist']);
   assert.equal(r.out, '{root}/dist\n', r.err);
   r = run(['config', 'where', 'paths.dist']);
-  assert.match(r.out, /^paths\.dist = \{root\}\/dist\n  from rung 5 \(sdk defaults\): /);
+  assert.match(r.out, /^paths\.dist = \{root\}\/dist\n  from rung 5 \(sdk defaults\): .*\n  resolves to itch-io-kit\/dist\n$/, 'the raw value stays, and a resolves-to line says where it points');
+  assert.equal(JSON.parse(run(['config', 'where', 'paths.dist', '--json']).out).resolved, 'itch-io-kit/dist');
+  assert.doesNotMatch(run(['config', 'where', 'icon']).out, /resolves to/, 'only paths.* keys get one');
   r = run(['config', 'set', 'paths.dist=./project-out']);
   assert.equal(r.code, 0, r.err);
   assert.match(r.out, /wrote .*itch-io-kit\.cfg/);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(project, CFG_FILE), 'utf8')), { paths: { dist: './project-out' } });
   assert.equal(run(['config', 'get', 'paths.dist']).out, './project-out\n');
   r = run(['config', 'where', 'paths.dist']);
-  assert.equal(r.out, `paths.dist = ./project-out\n  from rung 2 (project): ${path.join(project, CFG_FILE)}\n`);
+  assert.equal(r.out, `paths.dist = ./project-out\n  from rung 2 (project): ${path.join(project, CFG_FILE)}\n  resolves to project-out\n`);
   assert.equal(run(['config', 'set', '--sub', 'paths.dist=./sub-out', 'icon=art/i.png']).code, 0);
   assert.equal(run(['config', 'where', 'paths.dist']).out.includes('rung 2'), true, 'rung 2 still beats the subfolder');
   assert.match(run(['config', 'where', 'icon']).out, /^icon = art\/i\.png\n  from rung 3 \(subfolder\): /);
@@ -325,8 +327,24 @@ test('config set writes ./itch-io-kit.cfg (--sub the subfolder, --global ~), val
   assert.equal(run(['config', 'get', 'credits.claude']).out, 'false\n');
   // env beats every file
   r = run(['config', 'where', 'paths.dist', '--json'], { ITCH_IO_KIT_PATHS_DIST: './env-out' });
-  assert.deepEqual(JSON.parse(r.out), { key: 'paths.dist', value: './env-out', rung: 1, name: 'env', file: '(environment)' });
+  assert.deepEqual(JSON.parse(r.out), { key: 'paths.dist', value: './env-out', resolved: 'env-out', rung: 1, name: 'env', file: '(environment)' });
   assert.equal(run(['config', 'get', 'paths.dist'], { ITCH_IO_KIT_PATHS_DIST: './env-out' }).out, './env-out\n');
+});
+
+test('config where --game <dir>: the folder\'s legacy build-config.json is the project rung, and a paths.* key from it gets its resolves-to line', () => {
+  const project = cliProject();
+  const game = path.join(project, 'legacy-game');
+  fs.cpSync(path.join(FIXTURE_DIR, 'example'), game, { recursive: true });
+  const file = path.join(game, 'build-config.json');
+  fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), paths: { dist: './legacy-out' } }));
+  const r = cli(['config', 'where', 'paths.dist', '--game', game], { project });
+  assert.equal(r.code, 0, r.err);
+  assert.match(r.out, /^paths\.dist = \.\/legacy-out\n  from rung 2 \(project \(legacy build-config\.json\)\): .*legacy-game\/build-config\.json\n  resolves to legacy-out\n$/);
+  const json = JSON.parse(cli(['config', 'where', 'paths.dist', '--game', game, '--json'], { project }).out);
+  assert.equal(json.resolved, 'legacy-out');
+  assert.equal(json.value, './legacy-out', 'the raw value stays beside it');
+  // with no --game the legacy file is not read at all
+  assert.match(cli(['config', 'where', 'paths.dist'], { project }).out, /from rung 5 .*\n  resolves to itch-io-kit\/dist\n$/);
 });
 
 test('config set refuses a bad value or an unknown key and writes nothing; config where names an unknown key as an error', () => {

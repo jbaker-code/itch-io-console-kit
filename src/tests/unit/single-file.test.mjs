@@ -24,7 +24,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { buildSingleFile, bannerFor, parseBanner, collectCss, cssFileOrder, inlineData } from '../../build/single-file.mjs';
 import { firstDifference, lineOf } from '../../build/deterministic.mjs';
-import { tokenize } from '../../build/inline.mjs';
+import { tokenize, stripJsComments } from '../../build/inline.mjs';
 import { fitScale, createDisplay } from '../../shell/runtime/display.mjs';
 import { framesDue, createLoop } from '../../shell/runtime/loop.mjs';
 import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
@@ -447,4 +447,13 @@ test('the embedded page config leaves out <placeholder> metadata, and keeps real
     fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
     assert.equal(JSON.parse(parts(buildSingleFile({ root: copy.dir, gameDir: 'example', kit }).html).config).contactEmail, 'me@example.com');
   } finally { copy.cleanup(); }
+});
+
+test('the built fixture page carries no source comment: no sentinel text, and stripping its script again changes nothing', () => {
+  const html = built.html;
+  const { code } = parts(html);
+  for (const word of ['one-hundred-squares', '<contact-email>', '<itch-user>', '<placeholder>']) assert.ok(!code.includes(word), `${word} is not in the module script`);
+  // the fold's own two marker lines are the only comments it adds on purpose; leave them out of both sides
+  const flat = (text) => text.split('\n').filter((l) => !/^\/\/ (Folded by|── module )/.test(l) && l.trim() !== '').map((l) => l.trimEnd()).join('\n');
+  assert.equal(flat(stripJsComments(code, 'built page')), flat(code), 'the build already stripped every comment');
 });

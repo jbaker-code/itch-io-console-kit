@@ -3,7 +3,7 @@
  *
  * renderConfigGuide({ kit, example, exampleFile }) → string
  *   kit: the kit (its schema, its command name and its rom extensions are what the text is made from).
- *   example: the worked example (the example game's build-config.json, as parsed JSON); exampleFile: the
+ *   example: the worked example (the example game's config file, as parsed JSON); exampleFile: the
  *   path to name for it. Output: GENERATED banner, intro, one table per section (key, type, default,
  *   description), the worked example, then notes for the keys that have longer help. Third person.
  *   Deterministic: same schema and example, same bytes (no dates, no environment).
@@ -23,7 +23,7 @@ function renderConfigGuide({ kit, example, exampleFile = 'example/build-config.j
   const { serializeConfig } = configFor(kit);
   const L = [];
   L.push(BANNER, '', `# ${kit.command} — Config Guide`, '');
-  L.push('Every setting the kit reads from a game\'s `build-config.json`. The file lives in the game folder (`game/` or `example/`, or wherever `--game` points), not at the repo root, because the kit builds other people\'s games and the example needs its own. Every key is optional: a missing key takes the default shown below, and a missing file means all defaults. An unknown key or a bad value stops the build with a message naming the key, the value and what was expected.');
+  L.push('Every setting the kit reads from `itch-io-kit.cfg`. The file lives at the project root, or in the project\'s `itch-io-kit/` folder, or in `~/.itch-io-kit/` for a setting shared by every project, and an `ITCH_IO_KIT_*` environment variable beats all three. The game folder is `itch-io-kit/game/` unless `paths.game` says otherwise. A game folder named with `--game <dir>` may still carry the older `build-config.json`, read as the project file for that build (having both it and an `itch-io-kit.cfg` is an error). Every key is optional: a missing key takes the default shown below, and a missing file means all defaults. An unknown key or a bad value stops the build with a message naming the key, the value and what was expected.');
   L.push('');
   L.push(`The file is edited by hand, by \`npm run config\` (a walk through the settings that need attention, \`--all\` for every one), or by \`${kit.command} config set <key>=<value>\`. \`${kit.command} config get <key>\` prints one value and \`${kit.command} config schema\` prints this table in the terminal. Keys are written to the file in the order they appear here.`);
   L.push('');

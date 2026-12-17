@@ -15,7 +15,7 @@ import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
 import { loadKit } from '../../kit/load-kit.mjs';
 import { resolveFromKit } from '../../kit/kit-require.mjs';
 import { electronVersion } from '../../build/electron-package.mjs';
-import { scratchDir } from '../../build/scratch-root.mjs';
+import { scratchDir, scratchRoot } from '../../build/scratch-root.mjs';
 import { FIXTURE_DIR } from '../lib/fixture-kit.mjs';
 
 const BASE = fs.mkdtempSync(path.join(scratchDir(SDK_ROOT, 'external-project'), 'run-'));
@@ -118,10 +118,11 @@ test('external ROM project: doctor, config, build single, build check, itch zip 
   assert.equal(zip.status, 0, zip.stdout + zip.stderr);
   assert.ok(fs.existsSync(path.join(proj, 'itch-io-kit/dist/itch-io/my-homebrew-html5.zip')));
 
-  // 6. rom check writes screenshots under projectRoot/tmp/rom-check/
+  // 6. rom check writes screenshots under the scratch root (os.tmpdir()), not into the project
   const rom = run(['rom', 'check', '--frames', '15', '--presses', '']);
   assert.equal(rom.status, 0, rom.stdout + rom.stderr);
-  assert.ok(fs.existsSync(path.join(proj, 'tmp/rom-check/game/frame-0015.png')));
+  assert.ok(fs.existsSync(path.join(scratchRoot(proj), 'rom-check/game/frame-0015.png')));
+  assert.equal(fs.existsSync(path.join(proj, 'tmp/rom-check')), false, 'no tmp/rom-check in the project');
 
   // 7. node_modules/kitDir was never mutated
   assert.deepEqual(treeOf(kitDir), kitTreeBefore, 'kit inside node_modules/ is completely untouched');

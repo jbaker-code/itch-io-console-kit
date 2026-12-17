@@ -12,7 +12,7 @@
  *                                      # the doctor first (exit 1 on errors), then icon, single, itch zip, images and listing,
  *                                      #   the ROM zip, electron build (the host's OS; `all` adds the other, cross-built and not run), each
  *                                      #   through its own verb. One line per stage, then every output path and size.
- *                                      #   The output of each goes to tmp/builds/build-<time>/build.log and a JSON pointer
+ *                                      #   The output of each goes to <tmpdir>/<project folder>/builds/build-<time>/build.log and a JSON pointer
  *                                      #   (build.json) beside it. Stops at the first failure; under 3 GB free it builds nothing.
  *   <command> build single [--game <dir>] [--out <dir>]
  *                                      # the doctor first (exit 1 on errors), then dist/single-file/<slug>.html;
@@ -66,7 +66,7 @@ const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli, paths
 const { loadConfig } = configFor(kit);
 
 // build all: the doctor first (its report is printed in full, errors stop here with exit 1), then every stage in
-// order through its own verb (src/build/build-all.mjs), a log and a pointer under tmp/builds/.
+// order through its own verb (src/build/build-all.mjs), a log and a pointer under <tmpdir>/<project folder>/builds/.
 async function buildAll(args) {
   const { opts, error } = parseOpts(args, ['game', 'os']);
   if (error) { process.stderr.write(`${command} ${SUITE} all: ${error}\nusage:\n${ALL_USAGE}\n`); return 2; }
@@ -141,7 +141,7 @@ const moveAside = (file, bucket = 'single-file') => moveAsideTo(file, bucket, { 
 
 const pkgFree = (dir) => { const st = fs.statfsSync(dir); return st.bavail * st.bsize; };
 
-const ALL_USAGE = `  ${command} build all [--game <dir>] [--os mac|win|all]   # doctor, icon, single, itch zip + images + listing, rom zip, electron build; a log under tmp/builds/`;
+const ALL_USAGE = `  ${command} build all [--game <dir>] [--os mac|win|all]   # doctor, icon, single, itch zip + images + listing, rom zip, electron build; a log under <tmpdir>/<project folder>/builds/`;
 
 const SINGLE_USAGE = `  ${command} build single [--game <dir>] [--out <dir>]   # doctor, then dist/single-file/<slug>.html (or <dir>/<slug>.html)`;
 

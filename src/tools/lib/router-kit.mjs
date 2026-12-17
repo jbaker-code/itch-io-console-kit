@@ -25,7 +25,7 @@ import { loadKit } from '../../kit/load-kit.mjs';
 import { extendSchema } from '../../build/base-schema.mjs';
 import { resolveRawConfig, resolvePaths, LEGACY_FILE } from '../../build/kit-config.mjs';
 
-export { routerKit };
+export { routerKit, layeredConfig, layeredPaths };
 
 async function routerKit({ env = process.env } = {}) {
   let loaded;
@@ -42,11 +42,23 @@ async function routerKit({ env = process.env } = {}) {
   };
   let resolved;
   try {
-    resolved = resolveRawConfig({ projectRoot, env, schema: extendSchema(kit.schema), kitDefaults: kit.configDefaults, legacyFiles: [path.join(projectRoot, LEGACY_FILE)] });
+    resolved = layeredConfig({ kit, projectRoot, env });
   } catch (err) {
     err.stack = err.message;
     throw err;
   }
   const paths = resolvePaths({ projectRoot, raw: resolved.raw });
   return { kit, command, root, projectRoot, bin, spawnCli, resolved, paths };
+}
+
+// The layered itch-io-kit.cfg stack for a project, the one call every router and the Electron spec share. `legacyFiles` are the
+// build-config.json files that may stand in for the project rung (default: the project's own); `rom check --game <dir>` adds that folder's.
+function layeredConfig({ kit, projectRoot, env = process.env, legacyFiles = [path.join(projectRoot, LEGACY_FILE)] }) {
+  return resolveRawConfig({ projectRoot, env, schema: extendSchema(kit.schema), kitDefaults: kit.configDefaults, legacyFiles });
+}
+
+// { root, game, dist, releases } for a project with every config rung applied: what a caller outside a router (the Electron
+// spec) passes as `paths` to resolveGameFolder so a rung-3 paths.game is honoured the way the build honours it.
+function layeredPaths({ kit, projectRoot, env = process.env }) {
+  return resolvePaths({ projectRoot, raw: layeredConfig({ kit, projectRoot, env }).raw });
 }

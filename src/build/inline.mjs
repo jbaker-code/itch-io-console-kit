@@ -52,7 +52,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export { InlineError, tokenize, foldModules, expandTemplate, splitBare, resolveExport, CSS_TOKEN, APP_TOKEN, TITLE_TOKEN };
+export { InlineError, tokenize, stripJsComments, foldModules, expandTemplate, splitBare, resolveExport, CSS_TOKEN, APP_TOKEN, TITLE_TOKEN };
 
 const CSS_TOKEN = '<<console-kit:css>>';
 const APP_TOKEN = '<<console-kit:app>>';
@@ -635,6 +635,7 @@ function foldModules({ entry, roots, packages = {}, root, read = (f) => fs.readF
     let body = m.src;
     for (const e of [...m.scan.edits].sort((a, b) => b.start - a.start)) body = body.slice(0, e.start) + e.text + body.slice(e.end);
     if (body.startsWith('#!')) body = body.replace(/^#![^\n]*/, '');
+    body = stripJsComments(body, rel(file));
     const getterList = [...m.getters.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([name, expr]) => `[${JSON.stringify(name)}, () => ${expr(nsVar)}]`);
     lines.push(
       '',
@@ -648,6 +649,55 @@ function foldModules({ entry, roots, packages = {}, root, read = (f) => fs.readF
   }
   const code = `${lines.join('\n')}\n`.replace(/<\/(script)/gi, '<\\/$1');
   return { code, modules: order.map(rel) };
+}
+
+// ── the comment strip ─────────────────────────────────────────────────────────────────────────────────────
+// Comments are source, not shipped code: a docblock in a module would otherwise land in every built page. The
+// strip walks only the gaps between tokens, so a string, template or regex literal is never touched (the tokenizer
+// already decided what is one). `/*!`, `@license` and `@preserve` block comments are kept. A line comment goes to
+// its newline; a block comment becomes a newline when it held one (ASI) else a space. Comment-only lines vanish
+// and at most one blank line survives. After the strip the token values are compared with the original's.
+
+const KEEP_COMMENT = /^\/\*!|@license|@preserve/;
+
+function stripGap(gap) {
+  const pieces = [];                      // alternating whitespace runs and kept comments
+  let ws = '';
+  let i = 0;
+  while (i < gap.length) {
+    if (gap.startsWith('//', i)) {
+      const j = gap.indexOf('\n', i);
+      i = j < 0 ? gap.length : j;
+    } else if (gap.startsWith('/*', i)) {
+      const end = gap.indexOf('*/', i + 2);
+      const j = end < 0 ? gap.length : end + 2;
+      const c = gap.slice(i, j);
+      if (KEEP_COMMENT.test(c)) { pieces.push(ws, c); ws = ''; } else ws += c.includes('\n') ? '\n' : ' ';
+      i = j;
+    } else ws += gap[i++];
+  }
+  pieces.push(ws);
+  return pieces.map((w, k) => {
+    if (k % 2 === 1 || !w.includes('\n')) return w;
+    const lines = w.split('\n');
+    return '\n'.repeat(Math.min(lines.length - 1, 2)) + lines[lines.length - 1];
+  }).join('');
+}
+
+function stripJsComments(src, file = '<source>') {
+  const tokens = tokenize(src, file);
+  let out = '';
+  let pos = 0;
+  for (const t of tokens) {
+    out += stripGap(src.slice(pos, t.start)) + src.slice(t.start, t.end);
+    pos = t.end;
+  }
+  out += stripGap(src.slice(pos));
+  const before = tokens.map((t) => t.value);
+  const after = tokenize(out, file).map((t) => t.value);
+  const same = before.length === after.length && before.every((v, k) => v === after[k]);
+  if (!same) throw new InlineError(`${file}: comment strip changed the code; the inliner refuses to ship it`, { file });
+  return out;
 }
 
 // What an importer is told when a name is missing: either the module does not export it, or two `export *`

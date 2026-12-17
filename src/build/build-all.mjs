@@ -12,17 +12,18 @@
  * hostOs(platform?) → 'mac' | 'win' ('linux' has no desktop build here and is refused by the caller)
  * listOutputs(distDir) → [{ file, bytes }]   every file under distDir, '/'-separated relative paths, sorted
  * runBuildAll({ root, command, game, os, doctorText, spawn, now, stamp, minFree, freeBytes, out, distDir }) → { code, record, buildDir }
- *   Checks the free disk (minFree bytes, default 3 GB; freeBytes() reports it), makes <root>/tmp/builds/build-<stamp>/,
+ *   Checks the free disk (minFree bytes, default 3 GB; freeBytes() reports it), makes <scratch root>/builds/build-<stamp>/ (scratchDir(root, 'builds'): under os.tmpdir(), never in the project),
  *   runs each step through spawn(step, logFd) → { status } (its output goes to build.log, one step line is printed to
  *   `out`), stops at the first failure, then writes build.json: a small pointer (steps, seconds, every output path (relative to root, under distDir = paths.dist; only files the build itself makes: isOwn(rel) when given, else the known kinds in single-file/, itch-io/, rom/ and electron/ (not electron/build/), never an unknown file) and
  *   size, and the electron run folder's path, taken from the `run folder <path>` line the electron build prints, or null) that lives in
- *   the project's disposable tmp/. Prints every output path and size at the end.
+ *   the same scratch folder. Prints every output path and size at the end.
  *   Nothing here deletes anything: older outputs are moved aside by the verbs themselves (move-aside.mjs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolvePaths, projectRelative } from './kit-config.mjs';
 import { structuralOutput } from './output-set.mjs';
+import { scratchDir } from './scratch-root.mjs';
 
 export { planSteps, itchVerbs, hostOs, listOutputs, runBuildAll, formatSize, MIN_FREE_BYTES };
 
@@ -86,7 +87,7 @@ function runBuildAll({
     }
   }
   const started = now();
-  const buildDir = path.join(root, 'tmp', 'builds', `build-${stamp ?? stampOf(started)}`);
+  const buildDir = path.join(scratchDir(root, 'builds'), `build-${stamp ?? stampOf(started)}`);
   if (fs.existsSync(buildDir)) { err(`${buildDir} already exists`); return { code: 1, record: null, buildDir }; }
   fs.mkdirSync(buildDir, { recursive: true });
   const logFile = path.join(buildDir, 'build.log');
@@ -132,6 +133,6 @@ function runBuildAll({
   out(`built in ${record.wallSeconds}s; outputs:`);
   for (const o of record.outputs) out(`  ${o.file}  ${formatSize(o.bytes)}`);
   if (os !== 'mac' && steps.some((s) => s.id === 'electron')) out('the Windows zips were cross-built on macOS and NOT run: try each on a real Windows machine before shipping.');
-  out(`log and pointer: ${path.relative(root, buildDir)}/ (build.log, build.json)`);
+  out(`log and pointer: ${buildDir}${path.sep} (build.log, build.json)`);
   return { code: 0, record, buildDir };
 }

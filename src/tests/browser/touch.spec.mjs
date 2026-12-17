@@ -14,6 +14,8 @@
  *   toggle     the overlay's Touch controls button hides the pad, ui:v1 remembers it across a reload, and it comes back on
  *   dev-off    features.touchControls false in the config: no pad and no toggle even on a touch device
  *   absent     a context without touch shows no pad at all
+ *   fit        a pad with a Select/Start centre group (the fixture has none, so this one is synthetic) fits inside a 390 or 360 px portrait
+ *              viewport with no button past an edge and no two overlapping, and in landscape the action buttons stay one row
  *
  * Run: npm run test:browser
  */
@@ -24,6 +26,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openGame, screen, TITLE_FRAME } from './lib/page.mjs';
 import { FILE, scratch } from './lib/env.mjs';
+import { renderTouch } from '../../shell/screens/touch-controls.mjs';
+import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
 
 test.describe('touch device', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
@@ -155,5 +159,62 @@ test.describe('no touch device', () => {
     await expect(page.getByTestId('overlay-panel')).toBeVisible();
     await expect(page.getByTestId('overlay-touch')).toHaveCount(0);
     expect(problems, problems.join('\n')).toEqual([]);
+  });
+});
+
+// GAP-11: the fixture's pad has no centre group, so the real overhang (d-pad + Select/Start + two action buttons in one 390 px row) never
+// showed. This pad is synthetic: the real markup (renderTouch) and the real touch.css on a bare page.
+test.describe('pad with a centre group', () => {
+  const PAD = {
+    names: { up: 'Up', down: 'Down', left: 'Left', right: 'Right', a: 'A', b: 'B', select: 'Select', start: 'Start' },
+    touch: { dpad: ['up', 'down', 'left', 'right'], actions: ['a', 'b'], center: ['select', 'start'] },
+  };
+  const BUTTONS = ['up', 'down', 'left', 'right', 'a', 'b', 'select', 'start'];
+  const css = fs.readFileSync(path.join(SDK_ROOT, 'src/shell/styles/touch.css'), 'utf8');
+
+  async function boxes(page, width, height) {
+    await page.setViewportSize({ width, height });
+    await page.setContent(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%}${css}</style><div id="console-kit-touch" class="touch-root">${renderTouch({ pad: PAD, buttons: BUTTONS })}</div>`);
+    const out = {};
+    for (const n of BUTTONS) out[n] = await page.locator(`[data-touch="${n}"]`).boundingBox();
+    return out;
+  }
+  const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+  for (const [width, height] of [[390, 844], [360, 640]]) {
+    test(`at ${width} x ${height} portrait every button is inside the viewport, finger-sized and clear of the others`, async ({ page }) => {
+      const b = await boxes(page, width, height);
+      for (const [name, r] of Object.entries(b)) {
+        expect(r.x, `${name} left edge`).toBeGreaterThanOrEqual(0);
+        expect(r.x + r.width, `${name} right edge past ${width}`).toBeLessThanOrEqual(width);
+        expect(r.y, `${name} top edge`).toBeGreaterThanOrEqual(0);
+        expect(r.y + r.height, `${name} bottom edge`).toBeLessThanOrEqual(height);
+        expect(r.width, `${name} width`).toBeGreaterThanOrEqual(44);
+        expect(r.height, `${name} height`).toBeGreaterThanOrEqual(44);
+      }
+      const names = Object.keys(b);
+      for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) expect(overlaps(b[names[i]], b[names[j]]), `${names[i]} overlaps ${names[j]}`).toBe(false);
+    });
+  }
+
+  test('in portrait Select and Start sit on their own row above the d-pad and the action buttons, centred', async ({ page }) => {
+    const b = await boxes(page, 390, 844);
+    const centreBottom = Math.max(b.select.y + b.select.height, b.start.y + b.start.height);
+    const padTop = Math.min(...['up', 'down', 'left', 'right', 'a', 'b'].map((n) => b[n].y));
+    expect(centreBottom, 'the centre row ends above the d-pad and the actions').toBeLessThanOrEqual(padTop);
+    const mid = (b.select.x + b.start.x + b.start.width) / 2;
+    expect(Math.abs(mid - 390 / 2), 'the centre pair is centred in the row').toBeLessThan(2);
+  });
+
+  test('in landscape Select and Start stay between the d-pad and the actions on the same row', async ({ page }) => {
+    const b = await boxes(page, 844, 390);
+    expect(b.select.x, 'after the d-pad').toBeGreaterThan(b.right.x + b.right.width - 1);
+    expect(b.start.x + b.start.width, 'before the actions').toBeLessThan(Math.min(b.a.x, b.b.x) + 1);
+  });
+
+  test('in landscape the action buttons are still one row and nothing is clipped', async ({ page }) => {
+    const b = await boxes(page, 844, 390);
+    expect(Math.abs(b.a.y - b.b.y), 'A and B on one row').toBeLessThan(2);
+    for (const [name, r] of Object.entries(b)) expect(r.x + r.width, `${name} inside 844`).toBeLessThanOrEqual(844);
   });
 });

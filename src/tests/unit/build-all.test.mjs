@@ -18,7 +18,8 @@ after(() => copy.cleanup());
 function fake() {
   fs.mkdirSync(BASE, { recursive: true });
   const dir = fs.mkdtempSync(path.join(BASE, `build-all-${process.pid}-`));
-  return { root: dir, done: () => { if (dir.startsWith(BASE + path.sep)) fs.rmSync(dir, { recursive: true, force: true }); } };
+  // build folders land in the shared scratch root (<tmpdir>/<project folder>/builds/), so each fake root gets its own stamp: its folder name
+  return { root: dir, stamp: path.basename(dir), done: () => { if (dir.startsWith(BASE + path.sep)) fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 const write = (root, rel, text) => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
 
@@ -34,7 +35,7 @@ test('planSteps: icon, single, itch zip, images, listing, rom zip, electron, in 
   assert.equal(hostOs('win32'), 'win');
 });
 
-test('runBuildAll: runs every step in order, writes build.log and build.json under tmp/builds/, lists every output', () => {
+test('runBuildAll: runs every step in order, writes build.log and build.json under the scratch root (os.tmpdir()), lists every output', () => {
   const f = fake();
   try {
     const seen = [];
@@ -47,10 +48,11 @@ test('runBuildAll: runs every step in order, writes build.log and build.json und
       if (step.id === 'electron') write(f.root, 'itch-io-kit/dist/electron/g-1.0.0-mac-arm64.zip', 'zip!');
       return { status: 0 };
     };
-    const { code, record, buildDir } = runBuildAll({ root: f.root, command: CMD, game: 'example', os: 'mac', doctorText: 'doctor said ok', spawn, stamp: '20261201-100000', out: (s) => lines.push(s) });
+    const { code, record, buildDir } = runBuildAll({ root: f.root, command: CMD, game: 'example', os: 'mac', doctorText: 'doctor said ok', spawn, stamp: f.stamp, out: (s) => lines.push(s) });
     assert.equal(code, 0);
     assert.deepEqual(seen.map((a) => a.split(' ').slice(0, 2).join(' ')), ['build icon', 'build single', 'itch zip', 'itch images', 'itch listing', 'build rom', 'electron build']);
-    assert.equal(buildDir, path.join(f.root, 'tmp', 'builds', 'build-20261201-100000'));
+    assert.equal(buildDir, path.join(scratchRoot(f.root), 'builds', `build-${f.stamp}`));
+    assert.equal(fs.existsSync(path.join(f.root, 'tmp')), false, 'nothing under the project tmp/');
     const json = JSON.parse(fs.readFileSync(path.join(buildDir, 'build.json'), 'utf8'));
     assert.equal(json.ok, true);
     assert.equal(json.electronRunFolder, '/tmp/itch-io-console-kit/electron/run-X-1-abc123', 'build.json points at the electron scratch folder like build.log does');
@@ -61,7 +63,7 @@ test('runBuildAll: runs every step in order, writes build.log and build.json und
     assert.match(log, /doctor said ok[\s\S]*output of icon[\s\S]*output of single[\s\S]*output of electron/);
     assert.equal(lines.filter((l) => /^\[\d\/8\]/.test(l) && /ok/.test(l)).length, 8, 'one ok line per stage, the doctor included');
     assert.ok(lines.some((l) => l.includes('itch-io-kit/dist/single-file/g.html  6 bytes')), 'ends with every output path and size');
-    assert.ok(lines.at(-1).includes('tmp/builds/build-20261201-100000'));
+    assert.ok(lines.at(-1).includes(path.join(scratchRoot(f.root), 'builds', `build-${f.stamp}`)), 'the last line names the log folder in full');
   } finally { f.done(); }
 });
 
@@ -71,7 +73,7 @@ test('runBuildAll: stops at the first failing stage, names it, prints the log ta
     const seen = [];
     const errs = [];
     const spawn = (step, fd) => { seen.push(step.id); fs.writeSync(fd, `line from ${step.id}\n`); return { status: step.id === 'itch-zip' ? 7 : 0 }; };
-    const { code, buildDir } = runBuildAll({ root: f.root, command: CMD, os: 'mac', spawn, stamp: 's', out: () => {}, err: (s) => errs.push(s) });
+    const { code, buildDir } = runBuildAll({ root: f.root, command: CMD, os: 'mac', spawn, stamp: f.stamp, out: () => {}, err: (s) => errs.push(s) });
     assert.equal(code, 7);
     assert.deepEqual(seen, ['icon', 'single', 'itch-zip']);
     assert.match(errs.join('\n'), /itch zip failed \(exit 7\)[\s\S]*line from itch-zip/);
@@ -109,11 +111,12 @@ test('the CLI: --os needs mac, win or all; a doctor error builds nothing and wri
   const bad = spawnSync(process.execPath, [cli, 'build', 'all', '--os', 'linux'], { encoding: 'utf8', cwd: copy.dir });
   assert.equal(bad.status, 2);
   assert.equal(spawnSync(process.execPath, [cli, 'build', 'all', '--bogus'], { encoding: 'utf8', cwd: copy.dir }).status, 2);
-  const before = fs.existsSync(path.join(copy.dir, 'tmp/builds')) ? fs.readdirSync(path.join(copy.dir, 'tmp/builds')).length : 0;
+  const builds = path.join(scratchRoot(copy.dir), 'builds');
+  const before = fs.existsSync(builds) ? fs.readdirSync(builds).length : 0;
   const r = spawnSync(process.execPath, [cli, 'build', 'all', '--game', path.join(FIX, 'no-rom')], { encoding: 'utf8', cwd: copy.dir });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /the doctor found errors, nothing was built/);
-  const afterCount = fs.existsSync(path.join(copy.dir, 'tmp/builds')) ? fs.readdirSync(path.join(copy.dir, 'tmp/builds')).length : 0;
+  const afterCount = fs.existsSync(builds) ? fs.readdirSync(builds).length : 0;
   assert.equal(afterCount, before);
 });
 
@@ -130,7 +133,7 @@ test('runBuildAll: a skipped listing step is not run, is said so, and the electr
     const seen = [];
     const lines = [];
     const spawn = (step, fd) => { seen.push(step.id); fs.writeSync(fd, `output of ${step.id}\n`); return { status: step.id === 'itch-listing' ? 1 : 0 }; };
-    const { code, record, buildDir } = runBuildAll({ root: f.root, command: CMD, os: 'mac', hasListing: false, spawn, stamp: '20261201-100001', out: (s) => lines.push(s) });
+    const { code, record, buildDir } = runBuildAll({ root: f.root, command: CMD, os: 'mac', hasListing: false, spawn, stamp: f.stamp, out: (s) => lines.push(s) });
     assert.equal(code, 0);
     assert.deepEqual(seen, ['icon', 'single', 'itch-zip', 'itch-images', 'rom-zip', 'electron']);
     assert.ok(lines.some((l) => /^\[6\/8\] itch listing: skipped \(no itch-listing\.md/.test(l)), lines.join('\n'));

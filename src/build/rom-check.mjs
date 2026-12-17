@@ -19,11 +19,22 @@
  *     its kit set kit.romCheck.skipColumns, so a game that never turns rendering on still counts as "nothing drawn".
  */
 
-export { DEFAULT_PRESSES, DEFAULT_HOLD, RomCheckError, parsePresses, defaultFrames, runRomCheck, countColours, isOneColour };
+export { DEFAULT_PRESSES, defaultPresses, DEFAULT_HOLD, RomCheckError, parsePresses, defaultFrames, runRomCheck, countColours, isOneColour };
 
-// The SDK's default schedule: wait a second, tap Start, wait, tap A. A kit sets its own in kit.romCheck.presses (a game's
-// menus decide how long to wait and which buttons start play).
+// The fallback shape of the default schedule: wait a second, tap Start, wait, tap an action button. Kept exported for the
+// kits that import it; `rom check` itself uses defaultPresses(), which reads the adapter's buttons. A kit sets its own in
+// kit.romCheck.presses (a game's menus decide how long to wait and which buttons start play).
 const DEFAULT_PRESSES = 'start@60,a@60';
+const DIRECTIONS = new Set(['up', 'down', 'left', 'right']);
+
+// The default schedule for a console: tap `start` when the adapter has it, then the first action button, that is the first
+// name of `readmeOrder` (the pad's order, falling back to the adapter's own) that is neither a direction nor `start`.
+// No `start` gives only the action tap; no action button gives '' (no presses).
+function defaultPresses({ buttons, readmeOrder = [] }) {
+  const has = new Set(buttons);
+  const action = [...readmeOrder.filter((b) => has.has(b)), ...buttons].find((b) => !DIRECTIONS.has(b) && b !== 'start');
+  return [has.has('start') ? 'start@60' : null, action ? `${action}@60` : null].filter(Boolean).join(',');
+}
 const DEFAULT_HOLD = 4;
 
 class RomCheckError extends Error {

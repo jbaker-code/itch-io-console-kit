@@ -137,11 +137,11 @@ function listGameFolder(dir, { rom, kit } = {}) {
   const roms = top.filter(isRomName);
   if (romKey) {
     const hit = roms.find((f) => f.toLowerCase() === romKey.toLowerCase());
-    if (!hit) problems.push({ code: 'rom-missing', file: romKey, message: `build-config.json names rom "${romKey}" but there is no such ${exts} file here` });
+    if (!hit) problems.push({ code: 'rom-missing', file: romKey, message: `the config names rom "${romKey}" but there is no such ${exts} file here` });
     else result.rom = hit;
   } else if (roms.length === 1) result.rom = roms[0];
   else if (roms.length === 0) problems.push({ code: 'no-rom', message: `no ${exts} file (the game folder needs exactly one ROM; put one in ${gameLabel(dir)} or pass --game <dir>)` });
-  else problems.push({ code: 'two-roms', message: `${roms.length} ${exts} files (${roms.join(', ')}); set "rom" in build-config.json to pick one` });
+  else problems.push({ code: 'two-roms', message: `${roms.length} ${exts} files (${roms.join(', ')}); set "rom" in itch-io-kit.cfg to pick one (build-config.json for a --game folder)` });
   for (const f of roms) if (f !== result.rom) result.ignored.push({ file: f, reason: 'another ROM, not the one picked' });
 
   for (const f of top) {

@@ -124,7 +124,11 @@ test('itch images: the configured shots are what the browser takes, they differ,
 });
 
 test('rom check presses: the game\'s verify.romCheck.presses (cfg) beats the kit and the SDK; env beats the file; --presses beats all', () => {
-  const run = (args, env = {}) => spawnSync(process.execPath, [CLI, 'rom', 'check', '--game', 'example', '--out', path.join(scratch, 'romcheck'), ...args], { cwd: copy.dir, encoding: 'utf8', env: { ...process.env, ...env } });
+  // a game folder with no legacy build-config.json: with one, a project itch-io-kit.cfg beside it is the both-files error (rom-check.test.mjs)
+  const game = path.join(scratch, 'plain-game');
+  fs.mkdirSync(game, { recursive: true });
+  fs.copyFileSync(path.join(copy.dir, 'example/game.fix'), path.join(game, 'game.fix'));
+  const run = (args, env = {}) => spawnSync(process.execPath, [CLI, 'rom', 'check', '--game', game, '--out', path.join(scratch, 'romcheck'), ...args], { cwd: copy.dir, encoding: 'utf8', env: { ...process.env, ...env } });
   const cfg = path.join(copy.dir, 'itch-io-kit.cfg');
   const line = (r) => (r.stdout.match(/^presses .*$/m) ?? [''])[0];
   try {

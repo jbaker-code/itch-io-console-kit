@@ -24,7 +24,9 @@ const { config } = configFor(kit).loadConfig(path.join(ROOT, 'example'), { harne
 function fake() {
   fs.mkdirSync(BASE, { recursive: true });
   const dir = fs.mkdtempSync(path.join(BASE, `t-${process.pid}-`));
-  return { root: dir, done: () => { if (dir.startsWith(BASE + path.sep)) fs.rmSync(dir, { recursive: true, force: true }); } };
+  // build folders land in the shared scratch root (<tmpdir>/<project folder>/builds/), so a stamp carries the fake root's own name
+  const name = path.basename(dir);
+  return { root: dir, stamp: (tag) => `${name}-${tag}`, done: () => { if (dir.startsWith(BASE + path.sep)) fs.rmSync(dir, { recursive: true, force: true }); } };
 }
 const write = (root, rel, data = 'x') => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); return f; };
 const D = 'itch-io-kit/dist';
@@ -43,7 +45,7 @@ test('build all: an unrelated file in dist/ is not in record.outputs; the build\
       write(f.root, `${D}/electron/build/icon.png`, 'icon');
       return { status: 0 };
     };
-    const { code, record } = runBuildAll({ root: f.root, command: 'x', os: 'mac', spawn, stamp: 's', out: () => {} });
+    const { code, record } = runBuildAll({ root: f.root, command: 'x', os: 'mac', spawn, stamp: f.stamp('s'), out: () => {} });
     assert.equal(code, 0);
     assert.deepEqual(record.outputs.map((o) => o.file), [`${D}/electron/g-1.0.0-mac-arm64.zip`, `${D}/single-file/g.html`]);
   } finally { f.done(); }
@@ -58,7 +60,7 @@ test('build all: with an isOwn predicate (the router passes this game\'s names) 
       write(f.root, `${D}/itch-io/cover.png`); write(f.root, `${D}/itch-io/fixture-demo-html5.zip`); write(f.root, `${D}/itch-io/night-lamp-html5.zip`); write(f.root, `${D}/itch-io/trailer.png`);
       return { status: 0 };
     };
-    const { record } = runBuildAll({ root: f.root, command: 'x', os: 'mac', spawn, stamp: 's', out: () => {}, isOwn });
+    const { record } = runBuildAll({ root: f.root, command: 'x', os: 'mac', spawn, stamp: f.stamp('s'), out: () => {}, isOwn });
     assert.deepEqual(record.outputs.map((o) => o.file.slice(D.length + 1)), ['itch-io/cover.png', 'itch-io/fixture-demo-html5.zip', 'single-file/fixture-demo.html']);
   } finally { f.done(); }
 });
@@ -97,13 +99,13 @@ test('runBuildAll: the romBuild runs first; a failing one stops the build non-ze
     const ran = [];
     const spawn = (step) => { ran.push(step.id); return { status: step.id === 'rom-build' ? 7 : 0 }; };
     const errs = [];
-    const bad = runBuildAll({ root: f.root, command: 'x', os: 'mac', romBuild: 'compile-it', spawn, stamp: 'a', out: () => {}, err: (s) => errs.push(s) });
+    const bad = runBuildAll({ root: f.root, command: 'x', os: 'mac', romBuild: 'compile-it', spawn, stamp: f.stamp('a'), out: () => {}, err: (s) => errs.push(s) });
     assert.equal(bad.code, 7);
     assert.deepEqual(ran, ['rom-build']);
     assert.deepEqual(bad.record.outputs, []);
     assert.match(errs.join('\n'), /rom build \(compile-it\) failed \(exit 7\)/);
     ran.length = 0;
-    const good = runBuildAll({ root: f.root, command: 'x', os: 'mac', romBuild: 'compile-it', spawn: (s) => { ran.push(s.id); return { status: 0 }; }, stamp: 'b', out: () => {} });
+    const good = runBuildAll({ root: f.root, command: 'x', os: 'mac', romBuild: 'compile-it', spawn: (s) => { ran.push(s.id); return { status: 0 }; }, stamp: f.stamp('b'), out: () => {} });
     assert.equal(good.code, 0);
     assert.deepEqual(ran.slice(0, 2), ['rom-build', 'icon']);
     assert.equal(good.record.steps[1].command, 'compile-it');
@@ -125,7 +127,7 @@ test('build all CLI: a failing romBuild in itch-io-kit.cfg exits non-zero with i
     const r = spawnSync(process.execPath, [CLI, '--project', f.root, 'build', 'all'], { encoding: 'utf8', cwd: ROOT });
     assert.equal(r.status, 3, r.stdout + r.stderr);
     assert.match(r.stderr, /romBuild failed \(exit 3\)/);
-    assert.equal(fs.existsSync(path.join(f.root, 'tmp/builds')), false);
+    assert.equal(fs.existsSync(path.join(f.root, 'tmp')), false, 'a build that did not start leaves nothing in the project');
     assert.equal(fs.existsSync(path.join(f.root, D)), false);
   } finally { f.done(); }
 });

@@ -247,7 +247,7 @@ const checks = Object.freeze([
   // 3. ROM
   {
     id: 'rom-count', level: 'error', section: 'rom',
-    describe: 'exactly one ROM, or `rom` in build-config.json names it',
+    describe: 'exactly one ROM, or `rom` in itch-io-kit.cfg names it',
     run(ctx) {
       if (!ctx.game) return skip('no game folder');
       const bad = listingProblems(ctx, ['no-rom', 'two-roms', 'rom-missing']);
@@ -324,7 +324,7 @@ const checks = Object.freeze([
   // 5. config
   {
     id: 'config-valid', level: 'error', section: 'config',
-    describe: 'build-config.json parses, every key is known, every value is valid',
+    describe: 'itch-io-kit.cfg parses, every key is known, every value is valid',
     run(ctx) {
       if (!ctx.game) return skip('no game folder');
       if (!ctx.configError) return ok(ctx.config?.exists ? `${CONFIG_FILE} is valid` : `no ${CONFIG_FILE}, so every setting uses its default`);
@@ -470,7 +470,7 @@ const checks = Object.freeze([
     describe: "the game has its own itch page text (itch-listing.md) with no template placeholders left in it",
     run(ctx) {
       if (!ctx.listing) return skip('the folder was not listed');
-      if (!ctx.listing.itchListing) return fail(`no itch-listing.md; ${ctx.kit.command} itch listing --init writes a first draft from build-config.json (the itch zip does not need it, the itch page does)`);
+      if (!ctx.listing.itchListing) return fail(`no itch-listing.md; ${ctx.kit.command} itch listing --init writes a first draft from the config (the itch zip does not need it, the itch page does)`);
       const text = ctx.texts?.itchListing;
       if (!text) return fail(`${ctx.listing.itchListing} could not be read`);
       const left = findPlaceholders(text.text);

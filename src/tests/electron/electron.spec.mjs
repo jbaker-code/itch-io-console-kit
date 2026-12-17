@@ -40,6 +40,7 @@ import { appPackage } from '../../build/electron-app.mjs';
 import { place, FRAME } from '../../electron/window-state.js';
 import { scratchRoot, scratchDir } from '../../build/scratch-root.mjs';
 import { pickTestGame } from '../../tools/electron/test-options.mjs';
+import { layeredPaths } from '../../tools/lib/router-kit.mjs';
 
 const KIT_ROOT = process.env.CONSOLE_KIT_ROOT ? path.resolve(process.env.CONSOLE_KIT_ROOT) : path.join(scratchRoot(SDK_ROOT), 'fixture-kit');
 const PROJECT_ROOT = process.env.CONSOLE_KIT_PROJECT ? path.resolve(process.env.CONSOLE_KIT_PROJECT) : KIT_ROOT;
@@ -47,10 +48,10 @@ const { kit } = await loadKit({ kitFile: path.join(KIT_ROOT, 'src/kit.mjs'), roo
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const REPO_URL = kit.repoUrl;
-// the same folder the build picks (paths.game); the kit's example/ game only under `electron test --sample` (CONSOLE_KIT_SAMPLE=1) or the SDK's own fixture run
+// the same folder the build picks (paths.game, through the layered config: a rung-3 paths.game needs no --game); the kit's example/ game only under `electron test --sample` (CONSOLE_KIT_SAMPLE=1) or the SDK's own fixture run
 // (no CONSOLE_KIT_ROOT, the zips built from example/); CONSOLE_KIT_GAME=<dir> (`<command> electron test --game <dir>`) names another
 const OWN_EXAMPLE = path.resolve(KIT_ROOT, 'example');
-const GAME = resolveGameFolder({ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: pickTestGame(process.env, OWN_EXAMPLE) }).dir;
+const GAME = resolveGameFolder({ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: pickTestGame(process.env, OWN_EXAMPLE), paths: layeredPaths({ kit, projectRoot: PROJECT_ROOT, env: process.env }) }).dir;
 // projectRoot as the build passes it, so the project's itch-io-kit.cfg is read (found by the stranger suite: without it the zip name came from the ROM, not the configured title)
 const { config, harnessVersion } = loadConfig(GAME, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
 const LISTING = listGameFolder(GAME, { kit });

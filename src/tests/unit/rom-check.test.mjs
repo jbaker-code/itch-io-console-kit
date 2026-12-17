@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { parsePresses, defaultFrames, runRomCheck, countColours, isOneColour, RomCheckError, DEFAULT_PRESSES } from '../../build/rom-check.mjs';
+import { parsePresses, defaultFrames, runRomCheck, countColours, isOneColour, RomCheckError, DEFAULT_PRESSES, defaultPresses } from '../../build/rom-check.mjs';
 import { decodePng } from '../lib/png-decode.mjs';
 import { copyFixtureKit, FIXTURE_DIR } from '../lib/fixture-kit.mjs';
 import { makeRom } from '../fixtures/console/make-rom.mjs';
@@ -154,32 +154,31 @@ test('rom check: an earlier run\'s PNGs are moved aside, not deleted', () => {
   assert.equal(fs.readFileSync(path.join(out, aside), 'utf8'), 'old');
 });
 
-test('rom check: without --out the PNGs go to tmp/rom-check/<rom slug>/ in the project, and a second run moves them to tmp/safe-to-delete/rom-check/', async () => {
-  const project = await copyFixtureKit();   // a scratch kit folder: the default output and the move-aside land under os.tmpdir()
+test('rom check: without --out the PNGs go to scratch under os.tmpdir(), never into the project, and a second run keeps the first beside itself', async () => {
+  const project = await copyFixtureKit();   // a scratch kit folder
   made.push(project.dir);
-  const rom = path.join(project.dir, 'My Game.fix');
+  const rom = path.join(project.dir, `Scratch Run ${process.pid}-${Date.now()}.fix`);
+  const slug = path.basename(rom, '.fix').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   fs.copyFileSync(GOOD, rom);
   const cli = path.join(project.dir, 'bin/fixture-itch');
   const first = spawnSync(process.execPath, [cli, 'rom', 'check', rom, '--presses', '', '--frames', '30'], { cwd: project.dir, encoding: 'utf8' });
   assert.equal(first.status, 0, first.stderr);
-  const out = path.join(project.dir, 'tmp/rom-check/my-game');
+  const out = path.join(scratchRoot(project.dir), 'rom-check', slug);
   assert.deepEqual(fs.readdirSync(out), ['frame-0030.png']);
-  assert.match(first.stdout, /wrote {5}tmp\/rom-check\/my-game\/frame-0030\.png/);
+  assert.ok(first.stdout.includes(`wrote     ${path.join(out, 'frame-0030.png')}`), first.stdout);
+  assert.equal(fs.existsSync(path.join(project.dir, 'tmp/rom-check')), false, 'nothing written into the project tmp/');
   assert.doesNotMatch(first.stdout, /moved/);
   const before = fs.readFileSync(path.join(out, 'frame-0030.png'));
 
   const second = spawnSync(process.execPath, [cli, 'rom', 'check', rom, '--presses', '', '--frames', '40'], { cwd: project.dir, encoding: 'utf8' });
   assert.equal(second.status, 0, second.stderr);
-  assert.deepEqual(fs.readdirSync(out), ['frame-0040.png']);
-  assert.match(second.stdout, /moved {5}the previous run's PNGs to tmp\/safe-to-delete\/rom-check\/my-game-/);
-  const aside = path.join(project.dir, 'tmp/safe-to-delete/rom-check');
-  const [folder, ...more] = fs.readdirSync(aside);
-  assert.equal(more.length, 0);
-  assert.match(folder, /^my-game-\d{4}-\d{2}-\d{2}T/);
-  const [moved, ...none] = fs.readdirSync(path.join(aside, folder));
-  assert.equal(none.length, 0);
-  assert.match(moved, /^frame-0030\.png-\d{4}-\d{2}-\d{2}T/);
-  assert.deepEqual(fs.readFileSync(path.join(aside, folder, moved)), before);
+  const names = fs.readdirSync(out).sort();
+  assert.equal(names.length, 2);
+  assert.equal(names.find((n) => n.startsWith('frame-0040.png')), 'frame-0040.png');
+  const aside = names.find((n) => n.startsWith('frame-0030.png.previous-'));
+  assert.ok(aside, 'the first run\'s PNG is kept beside itself as .previous-<time>');
+  assert.deepEqual(fs.readFileSync(path.join(out, aside)), before);
+  assert.equal(fs.existsSync(path.join(project.dir, 'tmp')), false, 'no tmp/ in the project at all');
 });
 
 test('rom check: an unsupported cart type is refused before booting, exit 1', () => {
@@ -230,4 +229,54 @@ test('rom check: the default schedule comes from kit.romCheck.presses when the k
   const r = spawnSync(process.execPath, [path.join(project.dir, 'bin/fixture-itch'), 'rom', 'check', '--game', 'example', '--out', path.join(project.dir, 'o')], { cwd: project.dir, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /presses {3}start@30 /);
+});
+
+// ---- GAP-14: the default schedule comes from the adapter's buttons
+
+test('defaultPresses: start then the first action button of the pad order, whatever the console calls it', () => {
+  assert.equal(defaultPresses({ buttons: BUTTONS, readmeOrder: ['a', 'b', 'start'] }), 'start@60,a@60', 'the fixture: same as the old constant');
+  const sms = ['up', 'down', 'left', 'right', 'one', 'two', 'start'];
+  assert.equal(defaultPresses({ buttons: sms, readmeOrder: ['one', 'two', 'start'] }), 'start@60,one@60');
+  assert.deepEqual(parsePresses(defaultPresses({ buttons: sms, readmeOrder: ['one', 'two', 'start'] }), { buttons: sms }).map((p) => p.button), ['start', 'one'], 'the parser accepts it against those buttons');
+  assert.equal(defaultPresses({ buttons: ['up', 'one', 'two'], readmeOrder: ['one', 'two'] }), 'one@60', 'no start: only the action tap');
+  assert.equal(defaultPresses({ buttons: ['up', 'down'], readmeOrder: [] }), '', 'directions only: no presses');
+  assert.equal(defaultPresses({ buttons: sms, readmeOrder: ['x', 'start', 'two'] }), 'start@60,two@60', 'a name the adapter lacks is skipped');
+  assert.equal(defaultPresses({ buttons: sms }), 'start@60,one@60', 'no readmeOrder: the adapter\'s own order');
+  assert.equal(DEFAULT_PRESSES, 'start@60,a@60', 'the exported constant stays for the kits that import it');
+});
+
+// ---- GAP-10: --game <dir> reads that folder's legacy build-config.json
+
+async function projectWithGame(romConfig) {
+  const project = await copyFixtureKit();
+  made.push(project.dir);
+  const gameDir = path.join(project.dir, 'other-game');
+  fs.mkdirSync(gameDir);
+  fs.copyFileSync(GOOD, path.join(gameDir, 'game.fix'));
+  if (romConfig) fs.writeFileSync(path.join(gameDir, 'build-config.json'), JSON.stringify(romConfig));
+  const cli = path.join(project.dir, 'bin/fixture-itch');
+  const run = (args, env = {}) => spawnSync(process.execPath, [cli, 'rom', 'check', ...args], { cwd: project.dir, encoding: 'utf8', env: { ...process.env, ...env } });
+  return { project, gameDir, run };
+}
+
+test('rom check --game <dir>: that folder\'s legacy verify.romCheck.presses is used; --presses and the env var order over it', async () => {
+  const { project, gameDir, run } = await projectWithGame({ verify: { romCheck: { presses: 'start@90' } } });
+  const out = path.join(project.dir, 'o');
+  const legacy = run(['--game', gameDir, '--out', out]);
+  assert.equal(legacy.status, 0, legacy.stderr);
+  assert.match(legacy.stdout, /presses {3}start@90 /);
+  const flag = run(['--game', gameDir, '--presses', 'a@50', '--out', out]);
+  assert.match(flag.stdout, /presses {3}a@50 /, 'the flag wins');
+  const env = run(['--game', gameDir, '--out', out], { ITCH_IO_KIT_VERIFY_ROM_CHECK_PRESSES: 'start@70' });
+  assert.match(env.stdout, /presses {3}start@70 /, 'the env var wins over the file');
+  const none = (await projectWithGame(null)).run(['--game', 'other-game', '--out', out]);
+  assert.match(none.stdout, /presses {3}start@60, a@120/, 'no setting: the derived default');
+});
+
+test('rom check --game <dir>: that folder\'s build-config.json beside a project itch-io-kit.cfg is the both-files error, exit 1', async () => {
+  const { project, gameDir, run } = await projectWithGame({ verify: { romCheck: { presses: 'start@90' } } });
+  fs.writeFileSync(path.join(project.dir, 'itch-io-kit.cfg'), '{}\n');
+  const r = run(['--game', gameDir, '--out', path.join(project.dir, 'o')]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /both .*itch-io-kit\.cfg and .*build-config\.json exist/);
 });

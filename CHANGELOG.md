@@ -2,6 +2,28 @@
 
 What changed in `@jbaker-code/itch-io-console-kit`, newest first. There are no tags: a kit tracks the head of `main` (see "Track `main`" in [README.md](README.md)), and its `package-lock.json` holds the commit until the next `npm update`. So read the newest entry here, the "Breaking" part first, before you run `npm update`. Entries are dated, not numbered.
 
+## Batched core round for the three kits (2026-12-17)
+
+The gaps the NES, Game Boy and Game Gear kits each hit, fixed once in the core. Console-neutral, each with a test. One behaviour change to read before you update.
+
+### Breaking, and what to do about it
+
+- **`rom check --game <dir>` now reads that folder's legacy `build-config.json`, and a folder that has one while the project has an `itch-io-kit.cfg` is an error.** It used to ignore the folder's file for `verify.romCheck.presses`. Now the schedule comes from it, and having both files stops with the both-files error (exit 1), the same rule `build single --game` already had. A test that runs `rom check --game <dir>` on a game folder with an old `build-config.json` while the project has a config file needs a legacy-free folder, or the old file moved into `itch-io-kit.cfg`.
+- **Kits go red until they adapt.** The built page no longer carries source comments, so a kit's stranger allow-list that pins a hit count for the placeholder words now sees zero, and a single file a kit committed no longer matches a rebuild. Rebuild it, and drop the allow-list entries.
+
+### Fixed
+
+- **The single file ships no source comments.** The inliner strips every `//` and `/* */` comment from the folded modules, except a `/*!` banner and a block holding `@license` or `@preserve`. A one-word comment in the console-kit `storage.mjs` and others that leaked "one-hundred-squares", `<contact-email>`, `<itch-user>` and `<placeholder>` into every built page are gone with the rest, and the fixture's single file is 260598 bytes, was 301263. A check that the code is the same before and after throws an `InlineError` naming the file if the strip ever misreads a token. See [docs/technical.md](docs/technical.md).
+- **`rom check` has a default schedule that fits the console.** The fixed `start@60,a@60` is now derived from the adapter's buttons: tap Start when there is one, then the first action button in the pad's order. A console with no Start gets only the action tap. The order is still `--presses`, the game's `verify.romCheck.presses`, the kit's, then the default. `DEFAULT_PRESSES` is still exported.
+- **`<command> electron test` honours a `paths.game` set in `itch-io-kit/itch-io-kit.cfg` or the environment.** The spec read only the project-root file. `layeredConfig` and `layeredPaths` in `src/tools/lib/router-kit.mjs` are the shared calls now.
+- **The touch pad wraps its Select/Start row on a narrow screen.** At 520 px wide or less the centre group moves to its own row above the d-pad and the action cluster, so nothing passes the screen edge (the NES kit measured it 6 px over). Wider screens are unchanged.
+- **`rom check` and `build all` write their scratch under the OS temp folder**, in `<os.tmpdir()>/<project folder>/rom-check/<slug>/` and `.../builds/build-<time>/`, not the project's `tmp/`. The last line of `build all` prints the full path of the log folder, and the stranger test reads that folder instead of guessing the newest one.
+- **Wording that still named `build-config.json` first now names `itch-io-kit.cfg` first**, in the config guide, three doctor messages, the `release` and `config` help, the dispatcher help and the game-folder errors. The old file is described as the one `--game` still reads.
+
+### Added
+
+- **`config where paths.<name>` prints a `resolves to` line** with the project-relative folder the value points at, and `--json` has a `resolved` field. The raw value is unchanged.
+
 ## Core patch for the first kit (2026-12-17)
 
 Seven gaps the NES kit hit while it was brought onto Stage A. Console-neutral, each with a test. One of them is breaking.
@@ -50,7 +72,7 @@ Everything below came out of the first outside consumer's notes on the NES kit, 
 ### Changed
 
 - **Licence files live in a `licenses/` folder.** The itch zip, the desktop zip's folder and the new ROM zip carry `LICENSE.txt`, `NOTICE.txt`, `NOTICE.console-kit.txt`, the emulator's licence, `OFL.txt` and the game's own licence under `licenses/`, not loose in the root; the README says so. On Windows, Electron's own two licence files move from beside the exe into `<app folder>/licenses/`. The itch zip is no longer entirely flat (`licenses/` is the one folder), so a kit's own check that counts zip entries or expects flat names needs the `licenses/` prefix.
-- **Unset metadata is left out, not printed as a placeholder.** A `<contact-email>` or `<copyright>` that was never filled in no longer shows in the about screen or the README, and the doctor warns the developer instead (`copyright-set`, `share-url-set`, `contact-email`). 33 doctor checks now, was 31.
+- **Unset metadata is left out, not printed as a placeholder.** A `<contact-email>` or `<copyright>` that was never filled in no longer shows in the about screen or the README, and the doctor warns the developer instead (`copyright-set`, `share-url-set`, `contact-email`). 34 doctor checks now, was 31.
 - **`build all` and `release snapshot` own only what the build made.** The build record used to list every file under `dist/`, and the release copied every file it did not recognise (a trailer, a prototype ROM). Now an unknown file is left where it is and listed as ignored.
 - **`itch verify` check 3 only fails on a crash, a console error or a page error.** "The picture did not change after Start" is a note on a passing check.
 - **The starter `itch-listing.md` is neutral.** Developer-specific habits, the pre-answered AI disclosure and the private convention paths are gone. The run commands are the kit's own (`npx <command> itch listing`).

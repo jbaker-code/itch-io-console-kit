@@ -90,9 +90,13 @@ step('2: a neutral ROM goes in; an unrelated file sits in dist/', () => {
 });
 
 // ---- 3: the four commands pass
+let buildDir = null;   // the log folder `build all` printed (under os.tmpdir(): the scratch root is shared, so no "newest folder" guess)
 step('3a: `build all` passes', () => {
   const r = cli(run, ['build', 'all'], { timeout: STEP_MS });
   assert.equal(r.status, 0, r.out.slice(-4000));
+  buildDir = /^log and pointer: (.+?)[\\/]? \(build\.log, build\.json\)$/m.exec(r.out)?.[1] ?? null;
+  assert.ok(buildDir && fs.existsSync(path.join(buildDir, 'build.json')), `build all names its log folder (${buildDir})`);
+  assert.ok(!fs.existsSync(P('tmp')), 'build all wrote nothing into the project tmp/');
   for (const f of ['single-file', 'itch-io', 'electron']) assert.ok(fs.existsSync(path.join(DIST, f)), `dist/${f} exists`);
 });
 step('3b: `build check` passes', () => { const r = cli(run, ['build', 'check']); assert.equal(r.status, 0, r.out); });
@@ -151,9 +155,7 @@ step('4: nothing in dist/, zips included, holds a `<placeholder>` marker or the 
 
 // ---- 5: an unrelated file in dist/ is left alone
 step('5: an unrelated file in dist/ is not listed, moved or released', () => {
-  const dir = P('tmp/builds');
-  const latest = fs.readdirSync(dir).filter((n) => fs.existsSync(path.join(dir, n, 'build.json'))).sort().pop();
-  const listed = fs.readFileSync(path.join(dir, latest, 'build.json'), 'utf8');
+  const listed = fs.readFileSync(path.join(buildDir, 'build.json'), 'utf8');
   assert.ok(listed.includes('.zip'), 'the build record lists the build\'s own outputs');
   assert.ok(listed.includes('rom/') && listed.includes('-rom.zip'), 'the build record lists the ROM zip (M5: a kit-made output)');
   assert.ok(!listed.includes('trailer.mp4') && !listed.includes('notes.txt'), 'the build record does not list the stranger\'s files');

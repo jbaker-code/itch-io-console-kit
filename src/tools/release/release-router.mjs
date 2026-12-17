@@ -46,7 +46,7 @@ async function snapshot(args) {
     const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
     const root = opts.root ? path.resolve(process.cwd(), opts.root) : PROJECT_ROOT;
     const plan = planSnapshot({ root, config, kit, hasListing: listGameFolder(dir, { kit }).itchListing != null });
-    if (fs.existsSync(plan.dir)) throw new ReleaseError(`${path.relative(root, plan.dir)} already exists: a release is never overwritten (bump the version in build-config.json, or move that folder aside)`);
+    if (fs.existsSync(plan.dir)) throw new ReleaseError(`${path.relative(root, plan.dir)} already exists: a release is never overwritten (bump the version in itch-io-kit.cfg, or move that folder aside)`);
     const versions = await checkVersions({ root, config, kit });
     if (versions.stale.length) throw new ReleaseError(`built outputs are not version ${versions.version}: ${versions.stale.join(', ')}; rebuild first (${command} build all)`);
     const r = writeSnapshot({ root, plan, game: config.title });

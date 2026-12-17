@@ -36,11 +36,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import { CONFIG_FILE, ConfigError, configFor } from '../../build/config.mjs';
-import { RUNG, rungFiles, setLayer, whereResolves, resolvePaths } from '../../build/kit-config.mjs';
+import { RUNG, rungFiles, setLayer, whereResolves, resolvePaths, projectRelative } from '../../build/kit-config.mjs';
 import { extendSchema } from '../../build/base-schema.mjs';
 import { resolveGameFolder, GameFolderError } from '../../build/game-folder.mjs';
 import { walkFor, formatValue } from '../../build/config-walk.mjs';
-import { routerKit } from '../lib/router-kit.mjs';
+import { routerKit, layeredConfig } from '../lib/router-kit.mjs';
 import { renderConfigGuide } from '../../build/config-guide.mjs';
 import { checkVersions } from '../../build/version-check.mjs';
 
@@ -199,16 +199,26 @@ function where(args) {
   const key = opts._[0];
   let dirFile = null;
   try { dirFile = path.join(readFolder(opts), CONFIG_FILE); } catch (err) { if (!(err instanceof GameFolderError)) throw err; }
-  const r = whereResolves({ key, projectRoot: PROJECT_ROOT, schema: extendSchema(kit.schema), kitDefaults: kit.configDefaults, legacyFiles: [dirFile, path.join(PROJECT_ROOT, CONFIG_FILE)].filter(Boolean) });
+  const legacyFiles = [dirFile, path.join(PROJECT_ROOT, CONFIG_FILE)].filter(Boolean);
+  const r = whereResolves({ key, projectRoot: PROJECT_ROOT, schema: extendSchema(kit.schema), kitDefaults: kit.configDefaults, legacyFiles });
   if (!r.found) {
     process.stderr.write(`${command} ${SUITE} where: unknown key "${key}" (${command} config schema lists them)\n`);
     return 1;
   }
-  if (opts.json) { console.log(JSON.stringify({ key: r.key, value: r.value, rung: r.rung, name: r.name, file: r.file }, null, 2)); return 0; }
+  // a paths.* value is shown as written (`{root}/dist`); `resolved` is where that points, relative to the project
+  const resolved = key.startsWith('paths.') ? resolvedPath(key.slice(6), legacyFiles) : null;
+  if (opts.json) { console.log(JSON.stringify({ key: r.key, value: r.value, ...(resolved ? { resolved } : {}), rung: r.rung, name: r.name, file: r.file }, null, 2)); return 0; }
   const shown = r.value !== null && typeof r.value === 'object' ? JSON.stringify(r.value) : formatValue(r.value);
   console.log(`${key} = ${shown}`);
   console.log(`  from rung ${r.rung} (${r.name}): ${r.file === '(environment)' || r.file.startsWith('(') ? r.file : rel(r.file)}`);
+  if (resolved) console.log(`  resolves to ${resolved}`);
   return 0;
+}
+
+function resolvedPath(name, legacyFiles) {
+  const raw = layeredConfig({ kit, projectRoot: PROJECT_ROOT, legacyFiles }).raw;
+  const p = resolvePaths({ projectRoot: PROJECT_ROOT, raw })[name];
+  return typeof p === 'string' ? projectRelative(p, PROJECT_ROOT) : null;
 }
 
 function schema(args) {
@@ -325,7 +335,7 @@ const VERBS = {
 
 function help() {
   const lines = Object.entries(VERBS).map(([name, v]) => `  ${name.padEnd(14)}${v.summary}`);
-  console.log(`${command} ${SUITE} — build-config.json
+  console.log(`${command} ${SUITE} — the layered itch-io-kit.cfg
 
 Usage:
   ${command} ${SUITE} <verb> [args…]
