@@ -13,7 +13,7 @@
  *   <command> rom info [<file>] [--game <dir>] [--json]
  *                              # read the ROM header (the kit's rom module says how it is shown).
  *                              #   No file: the ROM of the game folder the build would use (--game, else
- *                              #   game/ when it holds a ROM, else example/), honouring build-config's `rom`.
+ *                              #   paths.game, itch-io-kit/game/ by default; never example/), honouring the config's `rom`.
  *   <command> rom check [<file>] [--game <dir>] [--frames N] [--presses "start@180,start@76,a@76,a@136"]
  *                      [--hold N] [--out <dir>]
  *                              # boot the ROM headless in the kit's adapter (no window, no audio out),
@@ -44,11 +44,12 @@ import { DEFAULT_PRESSES, DEFAULT_HOLD, RomCheckError, parsePresses, defaultFram
 import { routerKit } from '../lib/router-kit.mjs';
 
 const SUITE = "rom";
-const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, paths: PATHS, resolved } = await routerKit();
 const { readHeader, formatSize, RomError } = kit.rom;
 const DEFAULT_VERB = null;
 const ROM_EXT = new RegExp(`(${kit.romExtensions.map((e) => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})$`, 'i');
-const PRESSES = kit.romCheck.presses ?? DEFAULT_PRESSES;
+// the game's verify.romCheck.presses (itch-io-kit.cfg or ITCH_IO_KIT_VERIFY_ROM_CHECK_PRESSES), else the kit's, else the SDK's neutral default
+const PRESSES = resolved.raw.verify?.romCheck?.presses ?? kit.romCheck.presses ?? DEFAULT_PRESSES;
 
 function info(args) {
   let game = null;
@@ -66,7 +67,7 @@ function info(args) {
   try {
     let file = files[0];
     if (!file) {
-      const { dir } = resolveGameFolder({ cwd: process.cwd(), root: KIT_ROOT, projectRoot: PROJECT_ROOT, game, kit });
+      const { dir } = resolveGameFolder({ cwd: process.cwd(), root: KIT_ROOT, projectRoot: PROJECT_ROOT, game, kit, paths: PATHS });
       try {
         file = path.join(dir, listGameFolder(dir, { kit }).rom);
       } catch (err) {
@@ -106,7 +107,7 @@ function info(args) {
 // The ROM file named on the command line, or the one in the game folder the build would use.
 function pickRom(file, game) {
   if (file) return path.resolve(file);
-  const { dir } = resolveGameFolder({ cwd: process.cwd(), root: KIT_ROOT, projectRoot: PROJECT_ROOT, game, kit });
+  const { dir } = resolveGameFolder({ cwd: process.cwd(), root: KIT_ROOT, projectRoot: PROJECT_ROOT, game, kit, paths: PATHS });
   try {
     return path.join(dir, listGameFolder(dir, { kit }).rom);
   } catch (err) {

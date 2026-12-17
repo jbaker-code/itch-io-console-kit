@@ -34,8 +34,11 @@
  *               screen, and only with none of them open do they reach the game. The stage's data-theme is
  *               `shell.theme`;
  *   fullscreen  the stage element (every screen lives inside it), toggled by the key and the screens' buttons;
+ *   touch       the on-screen touch pad (screens/touch-controls.mjs) in #console-kit-touch: only in a browser (not the
+ *               desktop app: told by user agent and scheme, see the comment in wire()), on a device with touch, unless `features.touchControls` is explicitly false (unset = auto-show); the overlay's toggle
+ *               stores `ui.touch` (false = off on this device); released with the keys on blur, hidden tab, or a screen opening;
  *   storage     the one localStorage choke point (memory fallback in a sandboxed iframe); reads and
- *               normalises the `ui:v1` record at boot ({ volume } is the only field so far);
+ *               normalises the `ui:v1` record at boot ({ volume, touch }; touch is only ever written as a boolean);
  *   platform    window.ConsoleKitPlatform, if a wrapper filled it (L13);
  *   test hooks  window.__consoleKit (testhooks.mjs).
  * A boot failure is shown on the page and logged.
@@ -49,6 +52,7 @@ import { createFullscreen } from './runtime/fullscreen.mjs';
 import { createStorage } from './runtime/storage.mjs';
 import { readPlatform } from './platform.mjs';
 import { createTestHooks } from './testhooks.mjs';
+import { createTouchControls } from './screens/touch-controls.mjs';
 import { createStartScreen } from './screens/start-screen.mjs';
 import { createControlsOverlay } from './screens/controls-overlay.mjs';
 import { createAboutScreen } from './screens/about-screen.mjs';
@@ -168,9 +172,25 @@ function bringUp(opts) {
   // ── screens ──
   let input = null;
   const activeElement = () => document.activeElement;
-  const releaseAll = () => { if (input) input.releaseAll(); };
+  let touch = null;
+  const releaseAll = () => { if (input) input.releaseAll(); if (touch) touch.releaseAll(); };
   const soundLabel = () => `Sound: ${LEVEL_NAMES.get(level)}`;
   let overlay = null;
+  // on-screen touch pad: a browser only (never the desktop wrapper), on a device that reports touch, unless the developer set features.touchControls to false (unset or true = on: auto-show, D6);
+  // ui.touch === false is the player's per-device hide switch (the overlay's toggle, default visible); a developer-off build has neither pad nor toggle
+  const touchRoot = document.getElementById('console-kit-touch');
+  // The desktop app has no preload (E5), so window.ConsoleKitPlatform is never filled there and `platform.provided` alone cannot tell it
+  // from a browser: it is also told by its user agent ("Electron/45") and by its own scheme (<scheme>://app, not http, https or file).
+  const inBrowser = !platform.provided && !/\bElectron\//.test(window.navigator?.userAgent ?? '') && ['http:', 'https:', 'file:'].includes(window.location?.protocol);
+  const touchWanted = features.touchControls !== false && inBrowser && !!touchRoot && (window.navigator?.maxTouchPoints ?? 0) > 0;
+  const touchLabel = () => `Touch controls: ${ui.touch === false ? 'off' : 'on'}`;
+  const toggleTouch = () => {
+    if (!touch) return;
+    ui.touch = ui.touch === false;
+    storage.setJSON(UI_KEY, ui);
+    if (ui.touch === false) touch.unmount(); else touch.mount();
+    if (overlay) overlay.setTouchLabel(touchLabel());
+  };
   const cycleVolume = () => {
     level = LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length];
     audio.setVolume(master * level);
@@ -180,6 +200,11 @@ function bringUp(opts) {
     toast(soundLabel());
   };
   const toggleFullscreen = () => { fullscreen.toggle(); };
+
+  if (touchWanted) {
+    touch = createTouchControls({ root: touchRoot, pad, buttons, setButton, config, platform });
+    if (ui.touch !== false) touch.mount();
+  }
 
   const about = features.aboutScreen === false ? null : createAboutScreen({
     root: document.getElementById('console-kit-about'),
@@ -194,6 +219,8 @@ function bringUp(opts) {
     config, pad, activeElement,
     canFullscreen: fullscreen.supported,
     soundLabel: soundLabel(),
+    touchLabel: touchWanted ? touchLabel() : null,
+    onTouch: toggleTouch,
     onOpen: () => { releaseAll(); pause('overlay'); },
     onClose: () => { resume('overlay'); },
     onAbout: openAbout,
@@ -260,10 +287,10 @@ function bringUp(opts) {
   for (const g of gestures) window.addEventListener(g, startAudio, true);
 
   const pauseOnBlur = config.features?.pauseOnBlur !== false;
-  window.addEventListener('blur', () => { input.releaseAll(); if (pauseOnBlur) pause('blur'); });
+  window.addEventListener('blur', () => { releaseAll(); if (pauseOnBlur) pause('blur'); });
   window.addEventListener('focus', () => { resume('blur'); });
   const onVisibility = () => {
-    if (document.hidden) { input.releaseAll(); pause('hidden'); } else resume('hidden');
+    if (document.hidden) { releaseAll(); pause('hidden'); } else resume('hidden');
   };
   document.addEventListener('visibilitychange', onVisibility);
   onVisibility();
@@ -287,6 +314,7 @@ function bringUp(opts) {
       storage: storage.mode,
       platform: platform.provided,
       volume: master * level,
+      touch: touch ? { active: touch.isActive(), held: touch.held() } : null,
     }),
   });
 

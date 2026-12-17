@@ -41,7 +41,8 @@
     "pretest:browser": "node src/tests/browser/lib/build-fixture.mjs && node src/tests/browser/lib/check-chromium.mjs",
     "test:browser": "playwright test --config src/tests/browser/playwright.config.mjs",
     "pretest:electron": "node src/tests/electron/lib/build-fixture-zips.mjs",
-    "test:electron": "playwright test --config src/tests/electron/playwright.config.mjs"
+    "test:electron": "playwright test --config src/tests/electron/playwright.config.mjs",
+    "test:stranger": "node --test --test-concurrency=1 src/tests/stranger/stranger.test.mjs"
   },
   "peerDependencies": {
     "@playwright/test": "1.65.0",

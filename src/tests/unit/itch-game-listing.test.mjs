@@ -18,7 +18,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { chromium } from '@playwright/test';
 import { planItchZip, writeItchZip, ItchZipError } from '../../build/itch-zip.mjs';
-import { namedImages, renderPage } from '../../build/itch-listing.mjs';
+import { namedImages, renderPage, fillTemplate } from '../../build/itch-listing.mjs';
 import { renderImages } from '../../build/itch-images.mjs';
 import { sceneNames } from '../../build/itch-scenes.mjs';
 import { collectTexts } from '../../build/shell-texts.mjs';
@@ -196,4 +196,22 @@ test('992 pass-through files make a 1000-file zip and pass; 993 make 1001 and ar
   l = await limits();
   assert.equal(l.status, 'error');
   assert.match(l.message, /1001 files, itch allows 1000/);
+});
+
+const TEMPLATE = fs.readFileSync(path.join(SDK_ROOT, 'src/itch/listing.template.md'), 'utf8');
+const shotCfg = (screenshots) => ({ slug: 'one-game', title: 'One Game', version: '1.0.0', itch: { screenshots } });
+const shot = (name, caption) => ({ name, steps: [['wait', 10]], ...(caption ? { caption } : {}) });
+
+test('a game with one configured shot gets one picture row after the start screen, naming only that file', () => {
+  const text = fillTemplate(TEMPLATE, shotCfg([shot('play', 'the play')]), kit);
+  assert.ok(text.includes('`screenshot-2-play.png`'));
+  assert.doesNotMatch(text, /^\| 3 \|/m, 'no row 3');
+  assert.doesNotMatch(text, /screenshot-3-|<screenshot-3-file>|third picture/);
+  assert.match(text, /^\| 2 \| `screenshot-2-play\.png` \| the play \|$/m);
+});
+
+test('a caption for shot 4 with <...> text is kept as written, not substituted', () => {
+  const text = fillTemplate(TEMPLATE, shotCfg([shot('a'), shot('b'), shot('c'), shot('d', 'the <slug> and <version> screen')]), kit);
+  assert.match(text, /^\| 5 \| `screenshot-5-d\.png` \| the <slug> and <version> screen \|$/m);
+  assert.match(text, /^\| 3 \| `screenshot-3-b\.png` \|/m);
 });

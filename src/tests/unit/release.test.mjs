@@ -38,7 +38,7 @@ async function desktopZip(root, name, version) {
     fs.writeFileSync(path.join(stage, 'src', 'package.json'), JSON.stringify({ name: 'x', version }));
     fs.mkdirSync(path.join(stage, 'top', 'resources'), { recursive: true });
     await asar.createPackage(path.join(stage, 'src'), path.join(stage, 'top', 'resources', 'app.asar'));
-    const zip = path.join(root, 'dist/electron', name);
+    const zip = path.join(root, 'itch-io-kit/dist/electron', name);
     fs.mkdirSync(path.dirname(zip), { recursive: true });
     const r = spawnSync('zip', ['-q', '-r', zip, 'top'], { cwd: stage });
     assert.equal(r.status, 0);
@@ -48,17 +48,17 @@ function itchZip(root, name, version) {
   const stage = fs.mkdtempSync(path.join(BASE, 'itch-'));
   try {
     fs.writeFileSync(path.join(stage, 'index.html'), page(version));
-    const zip = path.join(root, 'dist/itch-io', name);
+    const zip = path.join(root, 'itch-io-kit/dist/itch-io', name);
     fs.mkdirSync(path.dirname(zip), { recursive: true });
     assert.equal(spawnSync('zip', ['-q', '-j', zip, path.join(stage, 'index.html')]).status, 0);
   } finally { if (stage.startsWith(BASE + path.sep)) fs.rmSync(stage, { recursive: true, force: true }); }
 }
 async function goodDist(root) {
-  write(root, 'dist/single-file/fixture-demo.html', page('1.0.0'));
+  write(root, 'itch-io-kit/dist/single-file/fixture-demo.html', page('1.0.0'));
   itchZip(root, 'fixture-demo-html5.zip', '1.0.0');
-  write(root, 'dist/itch-io/cover.png', 'png');
+  write(root, 'itch-io-kit/dist/itch-io/cover.png', 'png');
   await desktopZip(root, 'fixture-demo-1.0.0-mac-arm64.zip', '1.0.0');
-  write(root, 'dist/electron/build/icon.png', 'icon');
+  write(root, 'itch-io-kit/dist/electron/build/icon.png', 'icon');
 }
 
 test('configVersionIn reads the inline config, null when there is none', () => {
@@ -73,7 +73,7 @@ test('checkVersions: all current artifacts pass', async () => {
     const r = await checkVersions({ root: f.root, config, kit });
     assert.equal(r.version, '1.0.0');
     assert.deepEqual(r.stale, []);
-    assert.deepEqual(r.found.map((x) => x.artifact).sort(), ['dist/electron/fixture-demo-1.0.0-mac-arm64.zip', 'dist/itch-io/fixture-demo-html5.zip', 'dist/single-file/fixture-demo.html']);
+    assert.deepEqual(r.found.map((x) => x.artifact).sort(), ['itch-io-kit/dist/electron/fixture-demo-1.0.0-mac-arm64.zip', 'itch-io-kit/dist/itch-io/fixture-demo-html5.zip', 'itch-io-kit/dist/single-file/fixture-demo.html']);
   } finally { f.done(); }
 });
 
@@ -81,13 +81,13 @@ test('checkVersions: one stale zip, a stale name, a stale page and a stale asar 
   const f = fake();
   try {
     await goodDist(f.root);
-    write(f.root, 'dist/single-file/fixture-demo.html', page('0.9.0'));
+    write(f.root, 'itch-io-kit/dist/single-file/fixture-demo.html', page('0.9.0'));
     await desktopZip(f.root, 'fixture-demo-0.9.0-mac-x64.zip', '0.9.0');           // old name
     await desktopZip(f.root, 'fixture-demo-1.0.0-win-x64.zip', '0.9.0');           // right name, old app inside
-    const before = fs.readdirSync(path.join(f.root, 'dist/electron')).sort();
+    const before = fs.readdirSync(path.join(f.root, 'itch-io-kit/dist/electron')).sort();
     const r = await checkVersions({ root: f.root, config, kit });
-    assert.deepEqual(r.stale.sort(), ['dist/electron/fixture-demo-0.9.0-mac-x64.zip', 'dist/electron/fixture-demo-1.0.0-win-x64.zip', 'dist/single-file/fixture-demo.html']);
-    assert.deepEqual(fs.readdirSync(path.join(f.root, 'dist/electron')).sort(), before);
+    assert.deepEqual(r.stale.sort(), ['itch-io-kit/dist/electron/fixture-demo-0.9.0-mac-x64.zip', 'itch-io-kit/dist/electron/fixture-demo-1.0.0-win-x64.zip', 'itch-io-kit/dist/single-file/fixture-demo.html']);
+    assert.deepEqual(fs.readdirSync(path.join(f.root, 'itch-io-kit/dist/electron')).sort(), before);
   } finally { f.done(); }
 });
 
@@ -101,11 +101,11 @@ test('config sync-version CLI: exit 1 naming the stale artifact, exit 0 when all
     const ok = run();
     assert.equal(ok.status, 0, ok.stderr);
     assert.match(ok.stdout, /all 3 built artifacts are version 1\.0\.0/);
-    write(f.root, 'dist/single-file/fixture-demo.html', page('0.9.0'));
+    write(f.root, 'itch-io-kit/dist/single-file/fixture-demo.html', page('0.9.0'));
     const bad = run();
     assert.equal(bad.status, 1);
     assert.match(bad.stderr, /1 stale artifact.*dist\/single-file\/fixture-demo\.html/);
-    assert.match(bad.stdout, /STALE dist\/single-file\/fixture-demo\.html: 0\.9\.0/);
+    assert.match(bad.stdout, /STALE itch-io-kit\/dist\/single-file\/fixture-demo\.html: 0\.9\.0/);
   } finally { f.done(); }
 });
 
@@ -116,7 +116,7 @@ test('release snapshot: copies dist/ (not the icon sizes) into releases/<version
     const run = () => spawnSync(process.execPath, [CLI, 'release', 'snapshot', '--game', 'example', '--root', f.root], { encoding: 'utf8', cwd: ROOT });
     const first = run();
     assert.equal(first.status, 0, first.stderr);
-    const dir = path.join(f.root, 'releases/1.0.0');
+    const dir = path.join(f.root, 'itch-io-kit/releases/1.0.0');
     assert.deepEqual(fs.readdirSync(dir).sort(), ['MANIFEST.txt', 'electron', 'itch-io', 'single-file']);
     assert.equal(fs.existsSync(path.join(dir, 'electron/build')), false);
     const manifest = fs.readFileSync(path.join(dir, 'MANIFEST.txt'), 'utf8');
@@ -138,11 +138,11 @@ test('release snapshot refuses a stale build and an empty dist/, and writes noth
     const run = () => spawnSync(process.execPath, [CLI, 'release', 'snapshot', '--game', 'example', '--root', f.root], { encoding: 'utf8', cwd: ROOT });
     assert.match(run().stderr, /no built artifact|nothing to release/);
     await goodDist(f.root);
-    write(f.root, 'dist/single-file/fixture-demo.html', page('0.9.0'));
+    write(f.root, 'itch-io-kit/dist/single-file/fixture-demo.html', page('0.9.0'));
     const r = run();
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /not version 1\.0\.0: dist\/single-file/);
-    assert.equal(fs.existsSync(path.join(f.root, 'releases')), false);
+    assert.match(r.stderr, /not version 1\.0\.0: itch-io-kit\/dist\/single-file/);
+    assert.equal(fs.existsSync(path.join(f.root, 'itch-io-kit/releases')), false);
   } finally { f.done(); }
 });
 
@@ -150,10 +150,10 @@ test('planSnapshot: dist/ holding another game as well: only this game\'s single
   const f = fake();
   try {
     for (const rel of [
-      'dist/single-file/fixture-demo.html', 'dist/single-file/night-lamp.html',
-      'dist/itch-io/fixture-demo-html5.zip', 'dist/itch-io/night-lamp-html5.zip', 'dist/itch-io/cover.png', 'dist/itch-io/itch-page.md',
-      'dist/electron/fixture-demo-1.0.0-mac-arm64.zip', 'dist/electron/fixture-demo-1.0.0-win-x64.zip', 'dist/electron/night-lamp-0.2.0-mac-arm64.zip',
-      'dist/electron/build/icon.png',
+      'itch-io-kit/dist/single-file/fixture-demo.html', 'itch-io-kit/dist/single-file/night-lamp.html',
+      'itch-io-kit/dist/itch-io/fixture-demo-html5.zip', 'itch-io-kit/dist/itch-io/night-lamp-html5.zip', 'itch-io-kit/dist/itch-io/cover.png', 'itch-io-kit/dist/itch-io/itch-page.md',
+      'itch-io-kit/dist/electron/fixture-demo-1.0.0-mac-arm64.zip', 'itch-io-kit/dist/electron/fixture-demo-1.0.0-win-x64.zip', 'itch-io-kit/dist/electron/night-lamp-0.2.0-mac-arm64.zip',
+      'itch-io-kit/dist/electron/build/icon.png',
     ]) write(f.root, rel, 'x');
     const plan = planSnapshot({ root: f.root, config, kit });
     assert.deepEqual(plan.files.map((x) => x.rel), [
@@ -167,9 +167,9 @@ test('planSnapshot: dist/ holding another game as well: only this game\'s single
 test('planSnapshot: the page kit is the images itch images writes for this slug; another game\'s screenshots and, with no itch-listing.md, a stale itch-page.md are left out', () => {
   const f = fake();
   try {
-    for (const rel of ['dist/single-file/night-lamp.html', 'dist/itch-io/night-lamp-html5.zip', 'dist/itch-io/cover.png', 'dist/itch-io/favicon-512.png', 'dist/itch-io/promo-social-1200x630.png',
-      'dist/itch-io/screenshot-1-start.png', 'dist/itch-io/screenshot-2-play.png', 'dist/itch-io/screenshot-3-later.png',
-      'dist/itch-io/screenshot-2-fun-board-mid-play.png', 'dist/itch-io/screenshot-3-ripple-board.png', 'dist/itch-io/itch-page.md']) write(f.root, rel, 'x');
+    for (const rel of ['itch-io-kit/dist/single-file/night-lamp.html', 'itch-io-kit/dist/itch-io/night-lamp-html5.zip', 'itch-io-kit/dist/itch-io/cover.png', 'itch-io-kit/dist/itch-io/favicon-512.png', 'itch-io-kit/dist/itch-io/promo-social-1200x630.png',
+      'itch-io-kit/dist/itch-io/screenshot-1-start.png', 'itch-io-kit/dist/itch-io/screenshot-2-play.png', 'itch-io-kit/dist/itch-io/screenshot-3-later.png',
+      'itch-io-kit/dist/itch-io/screenshot-2-fun-board-mid-play.png', 'itch-io-kit/dist/itch-io/screenshot-3-ripple-board.png', 'itch-io-kit/dist/itch-io/itch-page.md']) write(f.root, rel, 'x');
     const mine = { ...config, slug: 'night-lamp', title: 'Night Lamp', version: '0.2.0' };
     const noListing = planSnapshot({ root: f.root, config: mine, kit, hasListing: false });
     assert.deepEqual(noListing.files.map((x) => x.rel), ['itch-io/cover.png', 'itch-io/favicon-512.png', 'itch-io/night-lamp-html5.zip', 'itch-io/promo-social-1200x630.png', 'itch-io/screenshot-1-start.png', 'itch-io/screenshot-2-play.png', 'itch-io/screenshot-3-later.png', 'single-file/night-lamp.html']);
@@ -184,35 +184,35 @@ test('the release verb says which files of another game it left out of the snaps
   const f = fake();
   try {
     await goodDist(f.root);
-    write(f.root, 'dist/single-file/night-lamp.html', page('0.2.0'));
+    write(f.root, 'itch-io-kit/dist/single-file/night-lamp.html', page('0.2.0'));
     const r = spawnSync(process.execPath, [CLI, 'release', 'snapshot', '--root', f.root], { encoding: 'utf8', cwd: ROOT });
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /left out, they are not Fixture Demo 1\.0\.0: single-file\/night-lamp\.html/);
-    assert.ok(!fs.existsSync(path.join(f.root, 'releases/1.0.0/single-file/night-lamp.html')));
-    assert.ok(fs.existsSync(path.join(f.root, 'releases/1.0.0/single-file/fixture-demo.html')));
+    assert.ok(!fs.existsSync(path.join(f.root, 'itch-io-kit/releases/1.0.0/single-file/night-lamp.html')));
+    assert.ok(fs.existsSync(path.join(f.root, 'itch-io-kit/releases/1.0.0/single-file/fixture-demo.html')));
   } finally { f.done(); }
 });
 
 test('writeSnapshot: a leftover .partial folder is moved aside, never deleted; the plan refuses nothing outside dist/', async () => {
   const f = fake();
   try {
-    write(f.root, 'dist/single-file/fixture-demo.html', 'a');
-    write(f.root, 'releases/1.0.0.partial/junk.txt', 'old');
+    write(f.root, 'itch-io-kit/dist/single-file/fixture-demo.html', 'a');
+    write(f.root, 'itch-io-kit/releases/1.0.0.partial/junk.txt', 'old');
     const plan = planSnapshot({ root: f.root, config, kit });
     assert.deepEqual(plan.files.map((x) => x.rel), ['single-file/fixture-demo.html']);
     writeSnapshot({ root: f.root, plan });
-    assert.equal(fs.existsSync(path.join(f.root, 'releases/1.0.0/MANIFEST.txt')), true);
+    assert.equal(fs.existsSync(path.join(f.root, 'itch-io-kit/releases/1.0.0/MANIFEST.txt')), true);
     const aside = path.join(f.root, 'tmp/safe-to-delete/releases');
     assert.equal(fs.readFileSync(path.join(aside, fs.readdirSync(aside)[0], 'junk.txt'), 'utf8'), 'old');
     assert.throws(() => writeSnapshot({ root: f.root, plan }), ReleaseError);
-    assert.throws(() => writeSnapshot({ root: f.root, plan: { ...plan, dir: path.join(f.root, 'releases/9.9.9'), files: [] } }), /nothing to release/);
+    assert.throws(() => writeSnapshot({ root: f.root, plan: { ...plan, dir: path.join(f.root, 'itch-io-kit/releases/9.9.9'), files: [] } }), /nothing to release/);
   } finally { f.done(); }
 });
 
 test('planSnapshot: a kit\'s own itch scenes (kit.itch.scenes) name the screenshots that belong to its game; the SDK default names are then another game\'s', () => {
   const f = fake();
   try {
-    for (const rel of ['dist/itch-io/screenshot-2-custom-play.png', 'dist/itch-io/screenshot-3-custom-mode.png', 'dist/itch-io/screenshot-2-play.png', 'dist/itch-io/screenshot-3-later.png']) write(f.root, rel, 'x');
+    for (const rel of ['itch-io-kit/dist/itch-io/screenshot-2-custom-play.png', 'itch-io-kit/dist/itch-io/screenshot-3-custom-mode.png', 'itch-io-kit/dist/itch-io/screenshot-2-play.png', 'itch-io-kit/dist/itch-io/screenshot-3-later.png']) write(f.root, rel, 'x');
     const scenes = { 'night-lamp': { play: { name: 'screenshot-2-custom-play.png', steps: [] }, mode: { name: 'screenshot-3-custom-mode.png', steps: [] } } };
     const mine = { ...config, slug: 'night-lamp', title: 'Night Lamp', version: '0.2.0' };
     const plan = planSnapshot({ root: f.root, config: mine, kit: { ...kit, itch: { scenes } }, hasListing: false });

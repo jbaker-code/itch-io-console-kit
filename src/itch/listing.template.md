@@ -1,16 +1,16 @@
 # itch.io project page - answers for the "Edit game" form
 
 <!--
-The kit's template for a game's itch page text, made from jason-code conventions/build-and-ship/templates/itch-page.md.
+The kit's template for a game's itch page text.
 `<command> itch listing --init` copies it to the game folder as itch-listing.md with the fields the game's build-config.json
 knows already filled in (title, slug, version, copyright, contact, screenshot names). Fill the rest, then delete these comments.
-`npm run build:itch` writes the filled file to dist/itch-io/itch-page.md beside the images it names.
+`npx <command> itch listing` writes the filled file to dist/itch-io/itch-page.md beside the images it names.
 The kit adds its own paragraph in front of the game's "Statement of AI usage" when the page is written, and the about screen
 and README.txt show both, so write only the game's own paragraph and keep that heading as is.
 The doctor warns while any angle-bracket placeholder is left in this file.
 -->
 
-Everything needed to fill in itch's "Edit game" form for **<Product Name>**, in the order the form asks. The files referenced live next to this document in `dist/itch-io/`. Source of this text: `itch-listing.md` in the game folder (edit that; `npm run build:itch` regenerates the folder).
+Everything needed to fill in itch's "Edit game" form for **<Product Name>**, in the order the form asks. The files referenced live next to this document in `dist/itch-io/`. Source of this text: `itch-listing.md` in the game folder (edit that; `npx <command> itch listing` regenerates the folder).
 
 Project URL: **https://<itch-user>.itch.io/<slug>**
 
@@ -30,7 +30,7 @@ Project URL: **https://<itch-user>.itch.io/<slug>**
 
 <one sentence, no more than about 100 characters, that doesn't repeat the title>
 
-*(shown wherever itch links to the project. Mine usually end with what the game doesn't have: no ads, no sign-up.)*
+*(shown wherever itch links to the project.)*
 
 ## Classification
 
@@ -44,7 +44,7 @@ HTML - *"This file will be played in the browser"*
 
 <Released | In development | Prototype | On hold>
 
-*(Released only once the build is the one I'd hand to anyone.)*
+*(Pick Released once the build is ready for anyone to play.)*
 
 ## Pricing
 
@@ -56,11 +56,11 @@ HTML - *"This file will be played in the browser"*
 
 | File | Tick | Platform flags | Notes |
 | --- | --- | --- | --- |
-| `<slug>-html5.zip` | **This file will be played in the browser** | none | `index.html` at the root with the whole game and the emulator inlined, plus `README.txt`, the licence files and `privacy-policy.txt`. About <size> KB. |
+| `<slug>-html5.zip` | **This file will be played in the browser** | none | `index.html` at the root with the whole game and the emulator inlined, plus `README.txt`, the licence files, and your privacy policy if the game folder has one. About <size> KB. |
 
 ## Embed options
 
-Measured (itch-io.md I3): the canvas at each candidate viewport, and whether every piece of start-screen text and the about screen sits inside the frame. The game scales in whole steps (integer scaling, <picture-size> per step), so a frame between two steps wastes the difference. Measure this game, do not copy another game's table.
+Measure the canvas at each candidate viewport, and whether every piece of start-screen text and the about screen sits inside the frame. The game scales in whole steps (integer scaling, <picture-size> per step), so a frame between two steps wastes the difference. Measure this game, do not copy another game's table.
 
 | Viewport (W × H) | What the player gets | Verdict |
 | --- | --- | --- |
@@ -171,13 +171,13 @@ none
 | Inputs | <Keyboard | Keyboard, Gamepad> |
 | Accessibility | none claimed |
 | Multiplayer | No |
-| Links | the privacy text is `privacy-policy.txt` in the zip and on the game's about screen. Contact: <contact> |
+| Links | <links, or none>. Privacy policy: <where it is, or none>. Contact: <contact> |
 
 ---
 
 ## AI generation disclosure
 
-**Yes - this project contains the output of generative AI.**
+**<Yes | No>** *(itch asks whether this project contains generative AI output. Answer for this game; the kit does not answer for you.)*
 
 ### Statement of AI usage *(this game's own paragraph; the kit's paragraph about its code is added in front of it on the page, the about screen and README.txt)*
 

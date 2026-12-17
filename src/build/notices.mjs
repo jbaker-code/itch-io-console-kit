@@ -15,12 +15,15 @@
  *                   kit paragraph + the game's own from its itch-listing.md (shell-texts.mjs readAiStatement)
  *   readme          the README.txt text for that zip (\n line ends, the template's wording)
  *   notices         the NOTICES block alone (version to credits), the part both targets share
- *   licenceFiles    [{ name, source, owner }] in zip order: LICENSE.txt, NOTICE.txt, NOTICE.console-kit.txt (the SDK's),
+ *   licenceFiles    [{ name, zipPath, source, owner }] in zip order (`zipPath` is `licenses/<name>`: every licence file ships in that subfolder, never loose in the root): LICENSE.txt, NOTICE.txt, NOTICE.console-kit.txt (the SDK's),
  *                   the emulator's licence (kit.emulator.licenceName), OFL.txt,
  *                   then the game's own licence renamed LICENSE.game.<ext>, then for electron ELECTRON_ONLY_FILES.
  *                   `source` is an absolute path (null for Electron's own, whose bytes the staging step takes from
  *                   the Electron release zip's `fromDist` file); `owner` is 'kit' | 'game' | 'electron'; Electron's
- *                   entries also carry `insideApp` (true on Windows: they sit next to the exe, not the README).
+ *                   entries also carry `insideApp` (true on Windows: their `licenses/` folder is inside the app folder next to the exe, not next to the README).
+ *   config.credits.{kit,emulator,claude} (default true) hide credit TEXT only, in the README: `kit` the kit's licenceSentence (which
+ *   names the kit and the emulator together), `emulator` the emulator's name when `kit` is also off, `claude` the "How this was made"
+ *   section. Unset or <placeholder> copyright, shareUrl, contactEmail and privacyUrl are left out. licenceFiles is never gated.
  *   The electron README names the app by desktop.appName (the .app / .exe), the title everywhere else.
  *   passThrough     [{ name, source }] every other file of the game folder, riding along at its own name
  *                   (the game's licence is not here: it is in licenceFiles under its new name)
@@ -38,11 +41,17 @@ import path from 'node:path';
 import { collectTexts, gameLicenceFiles, FONT_NAME } from './shell-texts.mjs';
 import { hotkeyList, keyLabel } from '../shell/screens/markup.mjs';
 import { sdkPath, FONT_LICENCE } from './layout.mjs';
+import { isSet } from '../shell/placeholder.mjs';
 
-export { TARGETS, kitFiles, ELECTRON_ONLY_FILES, buildNames, buildNotices, gameLicenceRenames, controlsLines, SDK_NOTICE_NAME };
+export { TARGETS, kitFiles, ELECTRON_ONLY_FILES, buildNames, buildNotices, gameLicenceRenames, controlsLines, SDK_NOTICE_NAME, LICENSES_DIR, licencePath, ROM_ZIP_LICENCE_NAMES };
 
 const TARGETS = Object.freeze(['itch', 'electron']);
 const SDK_NOTICE_NAME = 'NOTICE.console-kit.txt';
+// every licence and notice file ships in this subfolder of each output (the itch zip, the desktop zip's folder, the ROM zip), never loose in the root (#1019)
+const LICENSES_DIR = 'licenses';
+const licencePath = (name) => `${LICENSES_DIR}/${name}`;
+// the ROM zip holds no font, so it carries the kit's files but not the font licence
+const ROM_ZIP_LICENCE_NAMES = Object.freeze(['LICENSE.txt', 'NOTICE.txt', SDK_NOTICE_NAME]);
 // the licence files every zip carries: name in the zip, and `abs` (a file in the SDK) or `file` (relative to the kit root)
 const kitFiles = (kit) => Object.freeze([
   { name: 'LICENSE.txt', file: 'LICENSE' },
@@ -53,8 +62,8 @@ const kitFiles = (kit) => Object.freeze([
 ]);
 // Electron's own licences. `source: null`: the bytes come from the Electron distribution the app is built from, not
 // from the kit. `fromDist` is the file's name at the root of Electron's release zip (src/build/electron-package.mjs
-// reads it from there). On Windows electron-builder already puts both next to the exe, so the staging step checks them
-// there; on macOS it leaves them out of the .app, so the staging step copies them beside the README (electron.md assets).
+// reads it from there). On Windows electron-builder already puts both next to the exe, so the staging step moves them into the app folder's
+// licenses/ (or copies them there if missing); on macOS it leaves them out of the .app, so the staging step copies them into licenses/ beside the README.
 const ELECTRON_ONLY_FILES = Object.freeze([
   Object.freeze({ name: 'LICENSE.electron.txt', source: null, fromDist: 'LICENSE' }),
   Object.freeze({ name: 'LICENSES.chromium.html', source: null, fromDist: 'LICENSES.chromium.html' }),
@@ -124,14 +133,14 @@ function gameLicenceRenames(passThrough = []) {
 }
 
 function fileLists({ root, gameDir, listing, target, os, kit }) {
-  const licenceFiles = kitFiles(kit).map((f) => ({ name: f.name, source: f.abs ?? path.join(root, f.file), owner: 'kit' }));
+  const licenceFiles = kitFiles(kit).map((f) => ({ name: f.name, zipPath: licencePath(f.name), source: f.abs ?? path.join(root, f.file), owner: 'kit' }));
   const renames = gameLicenceRenames(listing?.passThrough);
-  for (const r of renames) licenceFiles.push({ name: r.to, source: path.join(gameDir, r.from), owner: 'game' });
+  for (const r of renames) licenceFiles.push({ name: r.to, zipPath: licencePath(r.to), source: path.join(gameDir, r.from), owner: 'game' });
   if (target === 'electron') {
-    for (const f of ELECTRON_ONLY_FILES) licenceFiles.push({ name: f.name, source: f.source, owner: 'electron', fromDist: f.fromDist, insideApp: os === 'win' });
+    for (const f of ELECTRON_ONLY_FILES) licenceFiles.push({ name: f.name, zipPath: licencePath(f.name), source: f.source, owner: 'electron', fromDist: f.fromDist, insideApp: os === 'win' });
   }
   const renamed = new Set(renames.map((r) => r.from));
-  const taken = new Set(licenceFiles.map((f) => lc(f.name)).concat(['readme.txt', 'index.html']));
+  const taken = new Set(licenceFiles.map((f) => lc(f.name)).concat(['readme.txt', 'index.html', LICENSES_DIR]));
   const passThrough = [];
   const collisions = [];
   for (const f of listing?.passThrough ?? []) {
@@ -148,31 +157,34 @@ function noticesBlock({ listing, config, harnessVersion, target, os, builtOn, te
   const version = config.version;
   const parts = [];
   parts.push(section('Version', `${version}${builtOn ? ` (built ${builtOn})` : ''}`));
-  if (config.copyright) parts.push(section('Copyright', config.copyright));
+  if (isSet(config.copyright)) parts.push(section('Copyright', config.copyright));
   const emulatorLabel = texts.licences.find((l) => l.id === kit.emulator.id)?.name ?? kit.emulator.name;
   const names = kitFiles(kit).filter((f) => f.name !== 'OFL.txt').map((f) => f.name);
-  parts.push(section('Built with', wrap(
-    `${kit.texts.licenceSentence({ harnessVersion, emulatorLabel })} Their licences are in ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, next to this README.`)));
+  // credits.kit / credits.emulator hide the credit sentence; the pointer to the licence files stays (the files always ship)
+  const credit = { kit: config.credits?.kit !== false, emulator: config.credits?.emulator !== false, claude: config.credits?.claude !== false };
+  const where = `${credit.kit || credit.emulator ? 'Their' : 'The'} licences are in ${names.slice(0, -1).join(', ')} and ${names.at(-1)}, in the ${LICENSES_DIR} folder next to this README.`;
+  // the kit's sentence names the kit and the emulator together, so it shows while the kit credit is on; with only the emulator credit on, a neutral line names it
+  const sentence = credit.kit ? kit.texts.licenceSentence({ harnessVersion, emulatorLabel })
+    : credit.emulator ? `This game runs on ${emulatorLabel}.` : '';
+  parts.push(section('Built with', wrap(`${sentence} ${where}`.trim())));
   parts.push(section('Font credit', wrap(
-    `${FONT_NAME} is ${FONT_COPYRIGHT}, used under the SIL Open Font License, Version 1.1. The full license text is in OFL.txt, next to this README.`)));
+    `${FONT_NAME} is ${FONT_COPYRIGHT}, used under the SIL Open Font License, Version 1.1. The full license text is in OFL.txt, in the ${LICENSES_DIR} folder next to this README.`)));
   if (renames.length) {
-    parts.push(section('This game\'s licence', wrap(`The game's own licence is in ${renames.map((r) => r.to).join(' and ')}, next to this README.`)));
+    parts.push(section('This game\'s licence', wrap(`The game's own licence is in ${renames.map((r) => r.to).join(' and ')}, in the ${LICENSES_DIR} folder next to this README.`)));
   }
   if (target === 'electron') {
-    const where = os === 'mac' ? 'in this folder next to this README' : `inside the "${productName(config)}" folder next to the exe`;
+    const where = os === 'mac' ? `in the ${LICENSES_DIR} folder next to this README` : `in the ${LICENSES_DIR} folder inside the "${productName(config)}" folder, next to the exe`;
     parts.push(section('Electron and Chromium', wrap(
       `This desktop app is built on Electron and Chromium. Their licenses and the licenses of the open-source components they include are in LICENSE.electron.txt and LICENSES.chromium.html, ${where}.`)));
   }
   parts.push(section('Privacy', [
     wrap('This game collects nothing and sends nothing anywhere. There are no accounts, no analytics, no ads, and it works fully offline.'),
-    ...(config.privacyUrl ? [`Privacy policy: ${config.privacyUrl}`] : []),
-    wrap(listing?.privacy
-      ? `The full policy is on the about screen inside the game, and in ${listing.privacy} next to this README.`
-      : 'The about screen inside the game says the same.'),
+    ...(isSet(config.privacyUrl) ? [`Privacy policy: ${config.privacyUrl}`] : []),
+    ...(listing?.privacy ? [wrap(`The full policy is on the about screen inside the game, and in ${listing.privacy} next to this README.`)] : []),
   ].join('\n')));
-  if (config.shareUrl) parts.push(section('Get the game', `Latest version and updates: ${config.shareUrl}`));
-  if (config.contactEmail) parts.push(section('Contact', config.contactEmail));
-  if (aiStatement) parts.push(section('How this was made', wrap(aiStatement)));
+  if (isSet(config.shareUrl)) parts.push(section('Get the game', `Latest version and updates: ${config.shareUrl}`));
+  if (isSet(config.contactEmail)) parts.push(section('Contact', config.contactEmail));
+  if (credit.claude && aiStatement) parts.push(section('How this was made', wrap(aiStatement)));
   return parts.join('\n\n');
 }
 

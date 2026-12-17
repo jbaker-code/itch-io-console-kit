@@ -94,3 +94,12 @@ test('an explicit command is kept; a bad one is refused', () => {
   assert.equal(defineKit(clone({ command: 'fx-itch' })).command, 'fx-itch');
   assert.match(problems({ command: 'Bad Command' }).join('\n'), /command, when given/);
 });
+
+test('shell.storagePrefix: defaults to console-kit, the fixture overrides it, and a bad one is refused', () => {
+  const { storagePrefix: _drop, ...shellNoPrefix } = spec.shell;
+  assert.equal(defineKit({ ...spec, shell: shellNoPrefix }).shell.storagePrefix, 'console-kit');
+  const k = defineKit(spec);
+  assert.equal(k.shell.storagePrefix, 'fixture-itch');
+  assert.throws(() => defineKit({ ...spec, shell: { ...spec.shell, storagePrefix: 'a b:' } }), (e) => e instanceof KitError && /storagePrefix/.test(e.message));
+  assert.throws(() => defineKit({ ...spec, shell: { ...spec.shell, storagePrefix: 5 } }), (e) => e instanceof KitError && /storagePrefix/.test(e.message));
+});

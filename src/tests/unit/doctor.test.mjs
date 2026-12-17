@@ -38,8 +38,8 @@ const IDS = [
   'game-folder', 'game-listing',
   'rom-count', 'rom-header', 'rom-size', 'rom-mapper',
   'rom-boot', 'rom-picture',
-  'config-valid', 'config-slug', 'config-version', 'config-keymap', 'config-names', 'config-desktop', 'config-features',
-  'privacy-policy', 'about-text', 'itch-listing', 'contact-email', 'text-placeholders',
+  'config-valid', 'config-slug', 'config-version', 'config-keymap', 'config-names', 'config-desktop', 'config-features', 'config-legacy-file', 'paths-legacy-layout',
+  'privacy-policy', 'about-text', 'itch-listing', 'title-set', 'contact-email', 'copyright-set', 'share-url-set', 'text-placeholders',
   'icon-present', 'icon-format',
   'passthrough-reserved', 'passthrough-limits', 'passthrough-names',
 ];
@@ -223,12 +223,27 @@ test('config-features: a v1.1 features switch turned on is a warning that names 
   assert.equal(one.status, 'warn');
   assert.match(one.message, /^features\.gamepad is on, and nothing in this version reads it/);
   assert.match(one.detail[0], /config set features\.gamepad=false/);
-  const two = run('config-features', withFeatures({ saveStates: true, runtimeRemap: true, touchControls: true }));
-  assert.match(two.message, /^features\.runtimeRemap, features\.saveStates, features\.touchControls are on/);
+  const two = run('config-features', withFeatures({ saveStates: true, runtimeRemap: true, gamepad: true }));
+  assert.match(two.message, /^features\.runtimeRemap, features\.saveStates, features\.gamepad are on/);
   assert.equal(run('config-features', withFeatures({ startScreen: false })).status, 'ok', 'a shipped switch turned off is not this warning');
   assert.equal(run('config-features', fineCtx({ game: null })).status, 'skip');
   const dir = goodCopy('features-on', editConfig((c) => { c.features = { saveStates: true }; }));
   assert.match(byId(await report(dir), 'config-features').message, /^features\.saveStates is on/);
+});
+
+test('config-features: touchControls is a real switch now (N4): on never warns, even when the kit schema still tags it (v1.1); the other three still do', () => {
+  const withFeatures = (features) => fineCtx({ config: { config: { features } } });
+  assert.equal(run('config-features', withFeatures({ touchControls: true })).status, 'ok');
+  const tagged = fineCtx({ config: { config: { features: { touchControls: true } } } });
+  assert.ok(tagged.kit.schema.KEYS.some((e) => e.key === 'features.touchControls'), 'the fixture schema defines the switch');
+  const mixed = run('config-features', withFeatures({ touchControls: true, gamepad: true, runtimeRemap: true, saveStates: true }));
+  assert.equal(mixed.status, 'warn');
+  assert.match(mixed.message, /^features\.runtimeRemap, features\.saveStates, features\.gamepad are on/);
+  assert.doesNotMatch(mixed.message, /touchControls/);
+  const staleSchema = fineCtx({ config: { config: { features: { touchControls: true } } } });
+  const keys = staleSchema.kit.schema.KEYS.map((e) => (e.key === 'features.touchControls' ? { ...e, description: 'On-screen touch controls for phones (v1.1).' } : e));
+  const old = { ...staleSchema, kit: { ...staleSchema.kit, schema: { ...staleSchema.kit.schema, KEYS: keys } } };
+  assert.equal(run('config-features', old).status, 'ok', 'a schema that still says (v1.1) does not bring the warning back');
 });
 
 test('free-disk: null says "not checked", little space is an error, plenty is ok', async () => {
@@ -282,7 +297,7 @@ for (const [fixture, errors, warns] of TABLE) {
 
 test('fixture good: the only warnings are the v1.1 feature switch and the missing itch-listing.md (the fixture ROM\'s picture changes, so no rom-picture warning); the game\'s LICENSE.txt is a conventional name, not a capitals warning', async () => {
   const o = await report(path.join(FIX, 'good'));
-  assert.deepEqual(ids(o.warnings), ['config-features', 'itch-listing'], 'the fixture turns features.gamepad on, which the doctor says nothing reads yet');
+  assert.deepEqual(ids(o.warnings), ['config-features', 'config-legacy-file', 'itch-listing'], 'the fixture turns features.gamepad on, which the doctor says nothing reads yet, and keeps its settings in the old build-config.json');
   assert.equal(byId(o, 'passthrough-names').status, 'ok');
 });
 
@@ -302,6 +317,13 @@ test('passthrough-reserved: LICENSE.txt and LICENSE.game.txt together is an erro
   assert.equal(r.status, 'error');
   assert.match([r.message, ...(r.detail ?? [])].join(' '), /LICENSE\.txt and LICENSE\.game\.txt are both here/);
   assert.ok(ids(o.errors).includes('passthrough-reserved'));
+});
+
+test('title-set: a placeholder title warns (a null one is named after the ROM, so it is set), a real title is ok', async () => {
+  const bad = await report(goodCopy('title', editConfig((c) => { c.title = '<Product Name>'; })));
+  assert.equal(byId(bad, 'title-set').status, 'warn');
+  assert.match(byId(bad, 'title-set').message, /title is still the placeholder <Product Name>/);
+  assert.equal(byId(await report(path.join(FIX, 'good')), 'title-set').status, 'ok');
 });
 
 test('findPlaceholders: real HTML element names (section, center, …) are not placeholders; a template slot still is', async () => {
@@ -341,7 +363,7 @@ test('fixture placeholder-text: both texts are scanned and the lines are named',
   assert.ok(r.detail.some((d) => d.startsWith('privacy-policy.txt line')));
 });
 
-test('example/: every check is ok (29 of 29): no warning, no error, nothing skipped', async () => {
+test('example/: every check is ok (33 of 33): no warning, no error, nothing skipped', async () => {
   const o = await report(path.join(ROOT, 'example'));
   assert.deepEqual(ids(o.errors), []);
   assert.deepEqual(ids(o.warnings), []);
@@ -510,6 +532,18 @@ test('contact-email: the placeholder warns, a real address is ok', async () => {
   assert.equal(byId(warn, 'contact-email').status, 'warn');
   assert.deepEqual(ids(warn.errors), []);
   assert.equal(byId(await report(path.join(FIX, 'good')), 'contact-email').message, 'fixture@example.com');
+});
+
+test('copyright-set and share-url-set: unset (null) or placeholder warns naming the key, a real value is ok; contact-email warns when unset too', async () => {
+  const bad = await report(goodCopy('meta', editConfig((c) => { c.copyright = '<copyright>'; c.shareUrl = null; c.contactEmail = '<contact-email>'; })));
+  assert.deepEqual(ids(bad.errors), []);
+  for (const id of ['copyright-set', 'share-url-set', 'contact-email']) assert.equal(byId(bad, id).status, 'warn', id);
+  assert.match(byId(bad, 'copyright-set').message, /copyright is still the placeholder <copyright>/);
+  assert.match(byId(bad, 'share-url-set').message, /shareUrl is not set/);
+  assert.match(byId(bad, 'contact-email').message, /contactEmail is still the placeholder <contact-email>/);
+  const good = await report(path.join(FIX, 'good'));
+  assert.equal(byId(good, 'copyright-set').message, 'Copyright 2026, Fixture Maker.');
+  assert.equal(byId(good, 'share-url-set').status, 'ok');
 });
 
 test('findPlaceholders: <…>, [Insert …] and TODO, with line numbers; links in angle brackets are not placeholders', async () => {
@@ -731,11 +765,11 @@ test(`doctor --game example: one line per check, no warning, the folder listing`
   assert.match(r.out, /\n\d+ ok, 0 warnings, [01] errors?\. /);
 });
 
-test('doctorReport on example/ with plenty of disk: 29 ok, 0 warnings, 0 errors, exit code 0, "All clear."', async () => {
+test('doctorReport on example/ with plenty of disk: 34 ok, 0 warnings, 0 errors, exit code 0, "All clear."', async () => {
   const r = await doctorReport({ kit, root: ROOT, cwd: ROOT, game: path.join(ROOT, 'example'), freeDisk: PLENTY });
   assert.equal(r.code, 0);
-  assert.match(r.text, /\n29 ok, 0 warnings, 0 errors\. All clear\.\n$/);
-  assert.deepEqual(JSON.parse((await doctorReport({ kit, root: ROOT, cwd: ROOT, game: path.join(ROOT, 'example'), json: true, freeDisk: PLENTY })).text).summary, { ok: 29, warn: 0, error: 0, skip: 0 });
+  assert.match(r.text, /\n34 ok, 0 warnings, 0 errors\. All clear\.\n$/);
+  assert.deepEqual(JSON.parse((await doctorReport({ kit, root: ROOT, cwd: ROOT, game: path.join(ROOT, 'example'), json: true, freeDisk: PLENTY })).text).summary, { ok: 34, warn: 0, error: 0, skip: 0 });
   // too little disk: the one error, naming the temp dir it measured
   const low = await doctorReport({ kit, root: ROOT, cwd: ROOT, game: path.join(ROOT, 'example'), freeDisk: () => 100 * 1024 ** 2 });
   assert.equal(low.code, 1);

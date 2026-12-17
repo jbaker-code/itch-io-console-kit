@@ -11,6 +11,7 @@
  *   ai       the AI-usage statement: the kit's paragraph (kit.texts.aiStatement) followed by
  *            the game's own, read from the game folder's itch-listing.md (readAiStatement(gameDir)); the about screen's
  *            credits, every README.txt and the itch page show the same text. A game without a listing gets the kit's paragraph alone.
+ *            null when config.credits.claude is false (the credit text is hidden; the licence list below is never gated).
  *   licences, in this order: the kit (id 'harness': NOTICE, then LICENSE), the SDK (id 'sdk': its NOTICE, then LICENSE),
  *            the emulator (id kit.emulator.id: kit.emulator.licenceFile, version from kit.emulator.versionFile), the font (the SDK's OFL.txt), and the game's own licence file when the
  *            folder has one at its top level (LICENSE, LICENCE or COPYING, optionally .txt or .md). A file that
@@ -108,7 +109,7 @@ function collectTexts({ root, gameDir, listing, config = {}, kit }) {
   return {
     about: listing?.about ? read(path.join(gameDir, listing.about)) : null,
     privacy: listing?.privacy ? read(path.join(gameDir, listing.privacy)) : null,
-    ai: readAiStatement(gameDir, kit),
+    ai: config.credits?.claude === false ? null : readAiStatement(gameDir, kit),   // credits.claude=false hides the paragraph, never the licences
     licences,
   };
 }

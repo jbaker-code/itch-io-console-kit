@@ -1,22 +1,102 @@
 {
   "schemaVersion": "1.0.0",
   "kind": "task-index",
-  "generatedAt": "2026-12-03T16:24:40-08:00",
-  "nextId": "1001",
+  "generatedAt": "2026-12-16T22:08:48-08:00",
+  "nextId": "1021",
   "startId": "1000",
   "counts": {
-    "open": 1,
+    "open": 20,
     "in-progress": 0,
-    "finished": 0,
+    "finished": 1,
     "dropped": 0,
     "removed": 0
   },
   "labels": {
+    "core": [
+      "1002",
+      "1003",
+      "1004",
+      "1005",
+      "1006",
+      "1008",
+      "1009",
+      "1010",
+      "1012",
+      "1013",
+      "1014",
+      "1016",
+      "1017",
+      "1018",
+      "1019"
+    ],
     "decisions": [
       "1000"
     ],
+    "docs": [
+      "1007",
+      "1011",
+      "1015"
+    ],
+    "future": [
+      "1020"
+    ],
     "gg-kit": [
       "1000"
+    ],
+    "kit": [
+      "1001"
+    ],
+    "kit-polish": [
+      "1001",
+      "1002",
+      "1003",
+      "1004",
+      "1005",
+      "1006",
+      "1007",
+      "1008",
+      "1009",
+      "1010",
+      "1011",
+      "1012",
+      "1013",
+      "1014",
+      "1015",
+      "1016",
+      "1017",
+      "1018",
+      "1019"
+    ],
+    "phase-a-sdk": [
+      "1002",
+      "1003",
+      "1004",
+      "1005",
+      "1006",
+      "1007",
+      "1008",
+      "1009",
+      "1010",
+      "1012",
+      "1013",
+      "1014",
+      "1015",
+      "1016",
+      "1017",
+      "1018",
+      "1019"
+    ],
+    "phase-b-kits": [
+      "1001",
+      "1002",
+      "1003",
+      "1006",
+      "1008",
+      "1010",
+      "1011",
+      "1016",
+      "1017",
+      "1018"
     ]
   },
   "tasks": [
@@ -35,6 +115,352 @@
         "total": 24
       },
       "path": "bodies/1000-1999/task-1000.json"
+    },
+    {
+      "id": "1001",
+      "state": "open",
+      "headline": "M1: Keep the sample game out of a stranger license/NOTICE (per-kit)",
+      "labels": [
+        "kit-polish",
+        "phase-b-kits",
+        "kit"
+      ],
+      "createdAt": "2026-12-16T14:56:07-08:00",
+      "updatedAt": "2026-12-16T14:56:07-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1001.json"
+    },
+    {
+      "id": "1002",
+      "state": "open",
+      "headline": "M2: Read store-screenshot steps from the game folder, not the kit (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:07-08:00",
+      "updatedAt": "2026-12-16T14:56:07-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1002.json"
+    },
+    {
+      "id": "1003",
+      "state": "open",
+      "headline": "M3: Neutral rom-check / itch-verify defaults, nothing-after-Start is a warning (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:07-08:00",
+      "updatedAt": "2026-12-16T14:56:07-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1003.json"
+    },
+    {
+      "id": "1004",
+      "state": "open",
+      "headline": "M4: Omit unset placeholder lines from the build; warn the developer, not the player (core)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:08-08:00",
+      "updatedAt": "2026-12-16T14:56:08-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1004.json"
+    },
+    {
+      "id": "1005",
+      "state": "open",
+      "headline": "M5: Build and release should own only what the kit made in dist/ (core)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:08-08:00",
+      "updatedAt": "2026-12-16T14:56:08-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1005.json"
+    },
+    {
+      "id": "1006",
+      "state": "open",
+      "headline": "M6: Put the save-key prefix in the kit manifest so page and Electron test agree (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:24-08:00",
+      "updatedAt": "2026-12-16T14:56:24-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1006.json"
+    },
+    {
+      "id": "1007",
+      "state": "open",
+      "headline": "M7: Pin the core kit by tag, add a changelog (Jason tags; docs in repo)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "docs"
+      ],
+      "createdAt": "2026-12-16T14:56:24-08:00",
+      "updatedAt": "2026-12-16T14:56:24-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1007.json"
+    },
+    {
+      "id": "1008",
+      "state": "open",
+      "headline": "M8: Make the sample an explicit build off the normal path, with a neutral test ROM (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:25-08:00",
+      "updatedAt": "2026-12-16T14:56:25-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1008.json"
+    },
+    {
+      "id": "1009",
+      "state": "open",
+      "headline": "M9: Credits switches for the about screen and README, on by default (core)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:25-08:00",
+      "updatedAt": "2026-12-16T14:56:25-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1009.json"
+    },
+    {
+      "id": "1010",
+      "state": "open",
+      "headline": "M10: One-command setup, npx kit init, in the CLI factory (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:25-08:00",
+      "updatedAt": "2026-12-16T14:56:25-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1010.json"
+    },
+    {
+      "id": "1011",
+      "state": "open",
+      "headline": "M11: A README setup section a consuming Claude can follow without reading source (docs, all kits)",
+      "labels": [
+        "kit-polish",
+        "phase-b-kits",
+        "docs"
+      ],
+      "createdAt": "2026-12-16T14:56:39-08:00",
+      "updatedAt": "2026-12-16T14:56:39-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1011.json"
+    },
+    {
+      "id": "1012",
+      "state": "open",
+      "headline": "M12: Let a project plug in its own ROM build (core)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:40-08:00",
+      "updatedAt": "2026-12-16T14:56:40-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1012.json"
+    },
+    {
+      "id": "1013",
+      "state": "open",
+      "headline": "N4: Do not offer config switches that do nothing (core)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:40-08:00",
+      "updatedAt": "2026-12-16T14:56:40-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1013.json"
+    },
+    {
+      "id": "1014",
+      "state": "open",
+      "headline": "N5: Clean the starter listing generator (core, itch listing --init)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:40-08:00",
+      "updatedAt": "2026-12-16T14:56:40-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1014.json"
+    },
+    {
+      "id": "1015",
+      "state": "open",
+      "headline": "N8: Document the file: local-linking gotcha (docs)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "docs"
+      ],
+      "createdAt": "2026-12-16T14:56:41-08:00",
+      "updatedAt": "2026-12-16T14:56:41-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1015.json"
+    },
+    {
+      "id": "1016",
+      "state": "open",
+      "headline": "TOUCH: On-screen touch controls in the web shell for small screens (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:50-08:00",
+      "updatedAt": "2026-12-16T14:56:50-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1016.json"
+    },
+    {
+      "id": "1017",
+      "state": "open",
+      "headline": "STRANGER-TEST: Automated stranger test guarding every MUST (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T14:56:50-08:00",
+      "updatedAt": "2026-12-16T14:56:50-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1017.json"
+    },
+    {
+      "id": "1018",
+      "state": "open",
+      "headline": "ROMZIP: A downloadable ROM zip ship target (raw ROM + license/instructions text) (core + kit)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "phase-b-kits",
+        "core"
+      ],
+      "createdAt": "2026-12-16T16:57:20-08:00",
+      "updatedAt": "2026-12-16T22:08:48-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1018.json"
+    },
+    {
+      "id": "1019",
+      "state": "finished",
+      "headline": "LICENSES-FOLDER: Collect license/NOTICE files into a licenses/ subfolder in packaged outputs (core)",
+      "labels": [
+        "kit-polish",
+        "phase-a-sdk",
+        "core"
+      ],
+      "createdAt": "2026-12-16T16:57:20-08:00",
+      "updatedAt": "2026-12-16T22:08:42-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1019.json"
+    },
+    {
+      "id": "1020",
+      "state": "open",
+      "headline": "FUTURE: optional shell config flag to let the user download the ROM from the browser page",
+      "labels": [
+        "future"
+      ],
+      "createdAt": "2026-12-16T21:41:30-08:00",
+      "updatedAt": "2026-12-16T21:41:30-08:00",
+      "subtasks": {
+        "done": 0,
+        "total": 0
+      },
+      "path": "bodies/1000-1999/task-1020.json"
     }
   ]
 }

@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as schema from './build/schema.mjs';
 import * as rom from './build/rom.mjs';
 import { createAdapter } from './emulator/fixture-adapter.mjs';
-import { DISPLAY, PAD, THEME_DEFAULT } from './console.mjs';
+import { DISPLAY, PAD, THEME_DEFAULT, STORAGE_PREFIX } from './console.mjs';
 
 export default {
   id: 'fixture',
@@ -42,6 +42,13 @@ export default {
     entry: 'src/shell/entry.mjs',
     styleDirs: ['src/shell/styles'],
     assets: [],
+    storagePrefix: STORAGE_PREFIX,
+  },
+  // what `fixture-itch init` writes for a new project: the starter texts and a placeholder icon (docs/kit-contract.md section 20)
+  init: {
+    about: '<Product Name> is a Fixture Pocket game: <what it is>.\n',
+    privacy: 'Privacy policy for <Product Name> (dated <YYYY-MM-DD>). It collects <nothing | what>. Contact: <your email>.\n',
+    icon: 'example/icon.svg',
   },
   vendor: null,
 };

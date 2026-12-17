@@ -213,11 +213,12 @@ test('renderAbout: every item from docs/prd.md § 9 is there, in order', () => {
   assert.equal(item(html, 'built-with'), `Built with <a href="${REPO}" target="_blank" rel="noopener">itch-io-fixture-kit</a>`);
 });
 
-test('renderAbout: a missing text says so plainly instead of vanishing; placeholders count as unset', () => {
-  const html = renderAbout({ config: { ...CONFIG, contactEmail: '<contact-email>' }, texts: { about: null, privacy: '  ', licences: [{ id: 'game', name: 'My Game', licence: 'LICENSE.txt', text: null }] } });
-  assert.match(item(html, 'about-text'), /<p class="about-missing">No about text came with this game\.<\/p>/);
-  assert.match(item(html, 'privacy'), /<p class="about-missing">No privacy policy came with this game\.<\/p>/);
-  assert.match(item(html, 'credits'), /No contact address is set\./);
+test('renderAbout: unset things are omitted, not apologised for; placeholders count as unset; an empty section has no heading', () => {
+  const html = renderAbout({ config: { ...CONFIG, copyright: null, contactEmail: '<contact-email>', shareUrl: 'https://<itch-user>.itch.io/<game>' }, texts: { about: null, privacy: '  ', ai: null, licences: [{ id: 'game', name: 'My Game', licence: 'LICENSE.txt', text: null }] } });
+  assert.doesNotMatch(html, /No about text|No privacy policy|No copyright|No contact|came with this game|is set\./);
+  assert.doesNotMatch(html, /data-item="(about-text|privacy|credits)"/, 'a section with nothing to say renders no heading');
+  assert.doesNotMatch(html, /<h3>(About|Privacy|Credits)<\/h3>/);
+  assert.match(html, /data-item="versions"/);
   assert.doesNotMatch(html, /contact-email|itch-user/, 'placeholders are not shown');
   assert.match(item(html, 'licences'), /data-licence="game"><summary>My Game: LICENSE\.txt<\/summary><p class="about-missing">The licence text is missing from this build\.<\/p>/);
   const none = renderAbout({ config: {}, texts: {} });

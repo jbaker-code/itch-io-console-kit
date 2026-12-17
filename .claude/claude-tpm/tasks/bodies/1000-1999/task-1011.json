@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1011",
+  "state": "open",
+  "headline": "M11: A README setup section a consuming Claude can follow without reading source (docs, all kits)",
+  "labels": [
+    "kit-polish",
+    "phase-b-kits",
+    "docs"
+  ],
+  "summary": "Many users will ask their own Claude to add the kit, so each kit README needs one self-contained section: exact install steps (including npx playwright install chromium), the run scripts to paste into package.json, what goes in game/ and what is required vs optional, what to ask the human (title, contact email, itch username, desktop app ids that cannot change after release), how to take kit updates and that a rebuild follows, and how to wire a project that compiles its own ROM (M12). Add a small I-want / run table near the top for people.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section M11.",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:39-08:00",
+    "updatedAt": "2026-12-16T14:56:39-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:39-08:00",
+      "op": "create"
+    }
+  ]
+}

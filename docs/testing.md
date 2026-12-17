@@ -2,15 +2,16 @@
 
 Back to [README](../README.md). Related docs: [source-layout.md](source-layout.md) (test directory structure), [kit-contract.md](kit-contract.md) (`verifyKit` for downstream kit test suites).
 
-Three test suites live under `src/tests/`. Because the SDK bundles no emulator, all SDK tests run against the synthetic Fixture Pocket console (`src/tests/fixtures/console/`, documented in [source-layout.md](source-layout.md)). Baseline counts below were recorded on 2026-12-02 during `03-nes-copy-consume` on a macOS arm64 VM running Node 26.13 with a locked screen, with later updates noted inline. Downstream kits maintain their own test suites (for example, [itch-io-nes-kit](https://github.com/jbaker-code/itch-io-nes-kit)).
+Four test suites live under `src/tests/` (unit, browser, Electron, and the stranger test, which is not part of `npm test`). Because the SDK bundles no emulator, all SDK tests run against the synthetic Fixture Pocket console (`src/tests/fixtures/console/`, documented in [source-layout.md](source-layout.md)). Counts below were last recorded on 2026-12-16 at the end of the kit-polish epic (phase 09); older figures carry their date. The first baseline was recorded on 2026-12-02 during `03-nes-copy-consume` on a macOS arm64 VM running Node 26.13 with a locked screen, with later updates noted inline. Downstream kits maintain their own test suites (for example, [itch-io-nes-kit](https://github.com/jbaker-code/itch-io-nes-kit)).
 
 ## Status at a glance
 
 | Suite | Command | Last observed result |
 | --- | --- | --- |
-| Unit | `npm test` | `ℹ tests 534`, `ℹ pass 534`, `ℹ fail 0`, `ℹ skipped 0` across 50 files (after adding `external-project.test.mjs` for Three Roots: SDK, kit, and external project workspace). Previously: 528 tests across 49 files in 248 s (2026-12-03, after S1 added `source-audit.test.mjs` and a scratch audit in `cleanup-guards.test.mjs`). |
-| Browser | `npm run test:browser` | `43 passed (1.0m)`, 0 failed (2026-12-03, Game Gear kit documentarian run after S1; previously `43 passed (1.1m)` by test-writer on 2026-12-02). |
-| Electron | `npm run test:electron` | 6 passed, 3 skipped, 0 failed (2026-12-02, builder run: 1.9m; phase 03 verifier run: 3.7 min; not re-run by documentarian). The 3 skipped tests correspond to unbuilt non-host target zips (`mac-x64`, `win-x64`, `win-arm64`), since `pretest:electron` builds only the host target and missing zips skip explicitly by name. |
+| Unit | `npm test` | `ℹ tests 616` and `ℹ pass 616` (2026-12-16, kit-polish phase 10: `rom-zip.test.mjs` is new, five tests; phase 09 was `ℹ tests 611`, `ℹ pass 611`), `ℹ fail 0`, `ℹ skipped 0` across 56 files, 55 s (2026-12-16, kit-polish phase 09; the epic added `kit-config`, `output-rombuild`, `init-sample` and `touch-controls` tests and grew `doctor`, `notices`, `screens` and `itch-game-listing`). Previously 576 after phase 04, 534 across 50 files after `external-project.test.mjs`, 528 on 2026-12-03. |
+| Browser | `npm run test:browser` | `50 passed (32.6s)`, 0 failed, 13 spec files (2026-12-16, phase 09; `touch.spec.mjs` is new, 6 tests with real CDP touch input). Previously `43 passed (1.0m)` on 2026-12-03. |
+| Electron | `npm run test:electron` | 7 passed, 3 skipped, 0 failed (2026-12-16, phase 09, 13 s once the zip is built; the `touch` test is new). The 3 skipped tests correspond to unbuilt non-host target zips (`mac-x64`, `win-x64`, `win-arm64`), since `pretest:electron` builds only the host target and missing zips skip explicitly by name. |
+| Stranger | `npm run test:stranger` | 11 passed, 0 failed (2026-12-16, phase 10, about 66 s; step 4 now also requires the ROM zip in `dist/rom/`, its `HOW-TO-RUN.txt` and `licenses/NOTICE.console-kit.txt`, and no loose licence file in the itch or ROM zip; step 5 requires the ROM zip in the build record and the release). Phase 09 figures: 58 s and 105 s in two runs, about 480 MB of disk. Not part of `npm test`; see [Stranger suite](#stranger-suite). |
 
 For comparison on 2026-12-03, the Game Gear kit's own test suites reported 129 unit tests, 60 browser tests, and 8 passed / 2 skipped Electron tests (see its `docs/testing.md`). Markdown links were checked on 2026-12-03 with `dev/20261202-sdk-extract-gb-kit/03-nes-copy-consume/tools/check-links.mjs README.md CLAUDE.md docs/*.md` (38 links, 0 broken).
 
@@ -20,16 +21,16 @@ For comparison on 2026-12-03, the Game Gear kit's own test suites reported 129 u
 npm test
 ```
 
-Runs `node --test src/tests/unit/`, covering all 50 `*.test.mjs` files:
+Runs `node --test src/tests/unit/`, covering all 56 `*.test.mjs` files:
 
 ```text
-ℹ tests 534
-ℹ pass 534
+ℹ tests 616
+ℹ pass 616
 ℹ fail 0
 ℹ skipped 0
 ```
 
-A full run takes around 4 to 5 minutes because CLI and itch tests spawn child processes and drive Chromium. To run a single test file (individual file timings were not recorded):
+A full run took 55 seconds on 2026-12-16 (it was 4 to 5 minutes on 2026-12-02; the CLI and itch tests still spawn child processes and drive Chromium). To run a single test file (individual file timings were not recorded):
 
 ```sh
 node --test src/tests/unit/define-kit.test.mjs
@@ -39,6 +40,7 @@ node --test src/tests/unit/define-kit.test.mjs
 
 (The phase test ledger maps every original NES-kit test file to its current location.)
 
+- **Touch controls (`touch-controls.test.mjs`, `doctor.test.mjs`, `src/tests/browser/touch.spec.mjs`, the `touch` test in `electron.spec.mjs`):** the layout and markup, pointer-to-`setButton` translation with a fake root (multi-touch, release, no layer under the wrapper), the `config-features` doctor check no longer warning on `touchControls`, and in Chromium with real touch input (CDP `Input.dispatchTouchEvent`) the pad's size and `touch-action`, a touch on Start moving the game, two fingers at once, release on blur / hidden tab / overlay, auto-show with no config setting it, the on/off toggle surviving a reload, a build with `features.touchControls: false` having neither pad nor toggle, and no pad without touch; in the desktop app no pad even with touch reported.
 - **Shell boundary (`shell-boundary.test.mjs`, `boot.test.mjs`):** Verifies that modules in `src/shell/` import only relative files inside `src/shell/` or `emulator/adapter.mjs` (an allow-list rejecting unknown bare packages, `node:` built-ins, vendored code, Node-side SDK modules, paths escaping `src/`, and dynamic `import()`; checked against the real tree plus 13 rejected and 6 allowed snippets). Also confirms only `boot.mjs` touches browser globals, synchronous adapters boot in the same tick, and async adapters are awaited.
 - **Inliner (`inline.test.mjs`, `single-file.test.mjs`, `assets.test.mjs`):** Verifies cross-package module folding, rejection of unmapped bare specifiers, embedded asset blocks, and byte-identical output through symlinked `node_modules`.
 - **CLI factory (`cli.test.mjs`, `dev-cli.test.mjs`, `itch-cli.test.mjs`, `itch-own-playwright.test.mjs`, `config-cli.test.mjs`, `vendor.test.mjs`):** Verifies the fixture CLI displays help under its configured command name and dispatches real suite verbs.
@@ -69,11 +71,11 @@ Expected results (observed 2026-12-02):
 npm run test:browser
 ```
 
-`pretest:browser` builds the fixture single-file HTML into `<os.tmpdir()>/itch-io-console-kit/fixture-kit/dist/single-file/fixture-demo.html` (`src/tests/browser/lib/build-fixture.mjs`) and checks that Chromium is installed (`check-chromium.mjs`). Playwright (`@playwright/test` 1.65.0, Chromium revision 1254, single worker) then runs the specs directly against that file via `file://` without rebuilding.
+`pretest:browser` builds the fixture single-file HTML into `<os.tmpdir()>/itch-io-console-kit/fixture-kit/itch-io-kit/dist/single-file/fixture-demo.html` (`src/tests/browser/lib/build-fixture.mjs`) and checks that Chromium is installed (`check-chromium.mjs`). Playwright (`@playwright/test` 1.65.0, Chromium revision 1254, single worker) then runs the specs directly against that file via `file://` without rebuilding.
 
-Specs: `audio`, `boot`, `config`, `dev`, `itch`, `keyboard`, `layout`, `runtime`, `screens`, `wiring` (the ten ported from the NES kit), plus `boot-async.spec.mjs` and `fold.spec.mjs`.
+Specs: `audio`, `boot`, `config`, `dev`, `itch`, `keyboard`, `layout`, `runtime`, `screens`, `wiring` (the ten ported from the NES kit), plus `boot-async.spec.mjs`, `fold.spec.mjs` and `touch.spec.mjs` (13 files).
 
-**Observed (2026-12-02):** Exited 0 with `41 passed (1.2m)`, and `43 passed (33.5s)` after phase 05 added two sandboxed-iframe tests (`I8-2b` in `itch.spec.mjs`, via `startCrossOrigin({ sandbox })`). `fold.spec.mjs` verifies in Chromium that native module scripts support top-level `await` (confirming the restriction belongs to the inliner, not the browser) and that `import.meta.url` resolves to the page URL.
+**Observed (2026-12-16):** Exited 0 with `50 passed (32.6s)`. History: `41 passed` on 2026-12-02, `43 passed` after phase 05 added two sandboxed-iframe tests (`I8-2b` in `itch.spec.mjs`, via `startCrossOrigin({ sandbox })`), then 50 after kit-polish phase 08 added `touch.spec.mjs` and the config-driven changes. `fold.spec.mjs` verifies in Chromium that native module scripts support top-level `await` (confirming the restriction belongs to the inliner, not the browser) and that `import.meta.url` resolves to the page URL.
 
 Key implementation notes:
 
@@ -87,7 +89,7 @@ Key implementation notes:
 npm run test:electron
 ```
 
-`pretest:electron` builds the fixture's `mac-arm64` zip (roughly 35 s), and the spec launches the packaged app with Playwright's `_electron` driver. **Observed (2026-12-02):** `6 passed, 3 skipped (3.7m)`, 0 failed, with the three unbuilt target zips skipped by name. In the NES kit (with all four target zips built), the same spec reported `9 passed (3.9m)`.
+`pretest:electron` builds the fixture's `mac-arm64` zip (roughly 35 s), and the spec launches the packaged app with Playwright's `_electron` driver. **Observed (2026-12-16):** `7 passed, 3 skipped (13.1s)` with the zip already built, 0 failed, with the three unbuilt target zips skipped by name (`6 passed, 3 skipped (3.7m)` on 2026-12-02 on a locked screen, before the `touch` test). In the NES kit (with all four target zips built), the same spec reported `9 passed (3.9m)`.
 
 ### Locked-screen VM delay
 
@@ -99,12 +101,34 @@ The spec now waits for `animationFramesFlowing` before clicking and uses a 180 s
 
 Electron test runs write under `<os.tmpdir()>/itch-io-console-kit/` (`electron/`, `electron-tests/`, and `fixture-kit/`). Each `electron build` moves the prior zip to `<tmpdir>/itch-io-console-kit/fixture-kit/tmp/safe-to-delete/` (up to ~115 MB per run; disk free space measured 12 GB before and after with NES kit builds in between, making 115 MB an upper bound rather than a fixed increment). Because `cleanup-guards.test.mjs` prohibits automatic deletion, clear that directory manually when reclaiming disk space.
 
+## Stranger suite
+
+```sh
+npm run test:stranger
+```
+
+Not in `npm test` or any `pretest`. It is the one test that installs the kit the way a stranger does: `npm pack` of this package and of the Fixture Pocket kit (never a real console), `npm install` of the kit tarball into an empty project, then the first consumer's steps against the installed CLI (`src/tests/stranger/stranger.test.mjs`, helpers in `lib/stranger-env.mjs`). Most of what the first consumer hit was invisible from inside the kit repo, because the kit's own sample always filled the gaps; this test has no sample.
+
+1. `build all` with no ROM fails and writes nothing (a snapshot of the project before and after, `node_modules` aside), both in a bare project and after `init`.
+2. A neutral ROM (`make-rom.mjs`) goes in, the project's title is set in `itch-io-kit.cfg`, and the embed size in the listing is filled.
+3. `build all`, `build check`, `itch verify` and `electron test` all exit 0.
+4. Every file in `dist/`, and every entry inside the zips, is searched for the fixture example's own text (`Fixture Demo`, `fixture-demo`, `fixture@example.com`, `Fixture Maker`), and every text file for a `<placeholder>`. It reads 570 or so files and 28 texts in 3 zips; it asserts it read enough, so a search that read nothing cannot pass.
+5. An unrelated `trailer.mp4` and `extras/notes.txt` placed in `dist/` are not in the build record, not moved, not in the release and not in its `MANIFEST.txt`.
+6. `init` in an empty folder writes the starter and nothing else (and a second run changes nothing); `init` and `init --with-scripts` in a folder with a `game/`, a `dist/dist.mjs`, a `package.json` with a `dist` script and a `.gitignore` change nothing that was there (the `.gitignore` only gains lines at the end).
+
+What it leaves out on purpose: `itch-io/itch-page.md` (the developer's page draft, placeholders by design), Electron's `LICENSES.chromium.html`, and `app.asar` (binary). The built page's own `.html` is scanned: the build leaves unset and placeholder metadata out of the embedded config. It also has a test that `config set` works on the file `init` wrote and keeps its `_comment`.
+
+**Cost, measured 2026-12-16 on the macOS arm64 VM (Node 26.13, npm 11.20), two runs:** 58 s and 105 s wall clock (the second ran with the machine busier). In the 58 s run setup (two `npm pack`s and the install) was 2 s, `build all` 31 s (the Electron build) and `electron test` 13 s. About 475 to 485 MB of disk at the peak (the Electron zip, the release copy of it, scratch): 10.1 GB free before and 9.4 GB after in one run, 7.9 GB and 7.4 GB in the other. The suite checks `df` before it starts and stops under 3 GB free; under 5 GB it warns. Everything is written under `<os.tmpdir()>/itch-io-console-kit/stranger/<run>/` (the child processes get `TMPDIR` pointed inside the run, so the Electron scratch is there too). When every step passes the run folder is moved to `stranger/safe-to-delete/<run>` (never deleted: roughly 480 MB each, clear the folder by hand), when a step fails it stays where it is so you can look. The packagers are linked from this repository's `node_modules` (offline), and the Chromium cache is Playwright's own, so it needs `npm install` here first.
+
+**Proof it can fail:** the first runs of the suite were red on real problems, which is how the two defects in the CHANGELOG were found (`electron test` ignoring the project's config, `config set` refusing the file `init` wrote), and a mutation was run on step 5: restoring the old release filter (copy every file the build does not recognise) turned it red with `the release does not hold the stranger's files`, then it was put back. Steps 1, 4 and 6 have not had a mutation run **(unverified)**: break one on purpose (write a file in a refused build, leave `<Product Name>` in `about.md`, make `init` overwrite) and watch its step go red.
+
 ## Testing a downstream kit
 
 - **Kit unit tests:** Run `node --test` over the kit's `src/tests/unit/`, including a test asserting `await verifyKit(kit)` returns `[]`.
 - **SDK browser specs against a kit build:** Build the kit's single file and run the SDK browser specs with `CONSOLE_KIT_ROOT`, `CONSOLE_KIT_FILE`, and `CONSOLE_KIT_SLUG` set. (**Unverified** for a second kit, though mutation tests confirmed `CONSOLE_KIT_FILE` overrides work against mutated fixture builds.)
 - **Imported test helpers (`./tests/*`):** Kits can import SDK helpers such as `copyFixtureKit` (`@jbaker-code/itch-io-console-kit/tests/lib/fixture-kit.mjs`). **Observed (phase 05):** The Game Boy kit imports `startCrossOrigin` from `@jbaker-code/itch-io-console-kit/tests/browser/lib/cross-origin.mjs` and runs `check-chromium.mjs` from `pretest:browser`. `startCrossOrigin({ file, sandbox, gameHeaders })` sets the iframe `sandbox` attribute (`''` for strictest, `null` to omit) and extra HTTP response headers on the game response; covered by `cross-origin-helper.test.mjs` and the `I8-2b` browser tests.
 - **Source audits:** Run `scratchAudit` and `deleteAudit` from `@jbaker-code/itch-io-console-kit/tests/lib/source-audit.mjs` over the kit's `src/`, `scripts/`, and `bin/` ([kit-contract.md](kit-contract.md) section 17). **Observed (2026-12-03):** The Game Gear kit's `scratch-rule.test.mjs` runs both audits and catches the NES port verifier's M3 and M4 mutations in a scratch copy.
+- **A stranger test of your own:** the SDK's runs on the fixture. A kit adds its own with a sentinel only that kit has (the example game's title, its author's e-mail) and the same six steps; `src/tests/stranger/lib/stranger-env.mjs` is fixture-specific today (it packs `src/tests/fixtures/console/`), so a kit copies the shape, not the file **(unverified)**.
 - **Isolating build tests:** Tests that build artifacts or invoke the CLI should copy the kit into `os.tmpdir()` and symlink the SDK into `node_modules` (as `copyFixtureKit` does) so the repository does not accumulate `dist/` or `tmp/` files.
 - **Playwright Chromium cache:** Browser tests require Playwright's Chromium binary (`~/Library/Caches/ms-playwright/chromium-1254` on macOS). Run `doctor` (`playwright-chromium` check) to verify availability.
 

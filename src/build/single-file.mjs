@@ -41,6 +41,10 @@ import { foldModules, expandTemplate, InlineError } from './inline.mjs';
 import { collectTexts, licenceComment } from './shell-texts.mjs';
 import { SDK_ROOT, SDK_SRC, SHELL_TEMPLATE, SHELL_STYLES_DIR, sdkPath } from './layout.mjs';
 import { SDK_NAME } from '../kit/sdk-paths.mjs';
+import { isSet } from '../shell/placeholder.mjs';
+
+// the about screen's metadata lines; each is left out of the page when unset or a <placeholder> (the about screen guards the same keys with isSet)
+const METADATA_KEYS = ['copyright', 'contactEmail', 'shareUrl'];
 
 export { buildSingleFile, pageData, bannerFor, parseBanner, collectCss, cssFileOrder, inlineCssUrls, inlineData, sdkPackages, assetBlocks };
 
@@ -165,15 +169,18 @@ function pageData({ root, projectRoot = root, gameDir, kit }) {
   const absProject = path.resolve(projectRoot);
   const absGame = path.resolve(absProject, gameDir);
   const listing = listGameFolder(absGame, { kit });
-  const { config, harnessVersion } = configFor(kit).loadConfig(absGame, { harnessRoot: absRoot });
+  const { config, harnessVersion } = configFor(kit).loadConfig(absGame, { harnessRoot: absRoot, projectRoot: absProject });
   const romBytes = fs.readFileSync(path.join(absGame, listing.rom));
   const texts = collectTexts({ root: absRoot, gameDir: absGame, listing, config, kit });
-  const { desktop, ...shellConfig } = config;   // the desktop app's identity is the Electron shell's business, not the page's
-  return { config: { ...shellConfig, harness: { version: harnessVersion, name: kit.kitName, repoUrl: kit.repoUrl } }, romBytes, texts, listing, harnessVersion, absGame, absRoot, absProject };
+  // the desktop app's identity is the Electron shell's business, and paths / romBuild / icon / verify / itch / electron are build settings: none of them go into the page
+  const { desktop, paths, romBuild, icon, verify, itch, electron, ...shellConfig } = config;
+  // metadata that is unset (null) or still a <placeholder> is left out of the page: the about screen omits it anyway (isSet), and view-source should not carry it
+  for (const k of METADATA_KEYS) if (k in shellConfig && !isSet(shellConfig[k])) delete shellConfig[k];
+  return { config: { ...shellConfig, harness: { version: harnessVersion, name: kit.kitName, repoUrl: kit.repoUrl } }, buildConfig: config, romBytes, texts, listing, harnessVersion, absGame, absRoot, absProject };
 }
 
 function buildSingleFile({ root, projectRoot = root, gameDir, kit }) {
-  const { config, romBytes, texts, listing, harnessVersion, absGame, absRoot, absProject } = pageData({ root, projectRoot, gameDir, kit });
+  const { config, buildConfig, romBytes, texts, listing, harnessVersion, absGame, absRoot, absProject } = pageData({ root, projectRoot, gameDir, kit });
   const { code, modules } = foldModules({
     entry: path.join(absRoot, kit.shell.entry),
     roots: [path.join(absRoot, 'src'), SDK_SRC],
@@ -191,5 +198,5 @@ function buildSingleFile({ root, projectRoot = root, gameDir, kit }) {
     title: config.title,
     notice: licenceComment({ root: absRoot, kit }),
   });
-  return { html, outFile: namesFor(kit).outputNames(config).singleFile, slug: config.slug, modules, romFile: listing.rom, banner };
+  return { html, outFile: namesFor(kit).outputNames(buildConfig, { projectRoot: absProject }).singleFile, slug: config.slug, modules, romFile: listing.rom, banner };
 }

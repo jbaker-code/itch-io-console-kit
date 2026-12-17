@@ -41,13 +41,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { resolveGameFolder, listGameFolder, GameFolderError } from './game-folder.mjs';
+import { resolveGameFolder, listGameFolder, gameLabel, GameFolderError } from './game-folder.mjs';
 import { configFor, CONFIG_FILE } from './config.mjs';
+import { extendSchema } from './base-schema.mjs';
+import { resolveRawConfig, resolvePaths, CFG_FILE } from './kit-config.mjs';
 import { importFromKit } from '../kit/kit-require.mjs';
 import { checkNameTemplates } from './names.mjs';
 import { readImage } from './image.mjs';
-import { gameLicenceRenames, kitFiles } from './notices.mjs';
+import { gameLicenceRenames, kitFiles, licencePath } from './notices.mjs';
 import { isOneColour } from './rom-check.mjs';
+import { isSet } from '../shell/placeholder.mjs';
 
 export {
   checks, SECTIONS, LIMITS, BOOT_FRAMES, BOOT_MAX_FRAMES, MIN_FREE_BYTES, runBoot,
@@ -62,10 +65,13 @@ const BOOT_MAX_FRAMES = 240;
 const ICON_SIZE = 1024;
 
 // the features.* switches the kit's schema marks "(v1.1)": accepted, validated and read by nothing yet
-const v11Features = (kit) => kit.schema.KEYS.filter((e) => e.key.startsWith('features.') && /\(v1\.1\)/.test(e.description)).map((e) => e.key.slice('features.'.length));
+// (a switch an older kit schema still tags "(v1.1)" but the shell now reads is listed in READ_FEATURES and never warned about: touchControls, since the touch pad)
+const READ_FEATURES = Object.freeze(['touchControls']);
+const v11Features = (kit) => kit.schema.KEYS.filter((e) => e.key.startsWith('features.') && /\(v1\.1\)/.test(e.description) && !READ_FEATURES.includes(e.key.slice('features.'.length))).map((e) => e.key.slice('features.'.length));
 
 const SECTIONS = Object.freeze(['environment', 'game folder', 'rom', 'boot', 'config', 'texts', 'icon', 'pass-through']);
 
+const isKitExample = (ctx) => path.resolve(ctx.game.dir) === path.resolve(ctx.root, 'example');
 const ok = (message, extra = {}) => ({ ok: true, message, ...extra });
 const fail = (message, detail, extra = {}) => ({ ok: false, message, ...(detail?.length ? { detail } : {}), ...extra });
 const skip = (why) => ({ ok: true, skipped: true, message: `skipped: ${why}` });
@@ -216,7 +222,7 @@ const checks = Object.freeze([
   // 2. game folder
   {
     id: 'game-folder', level: 'error', section: 'game folder',
-    describe: 'the game folder is found (--game, game/ or example/)',
+    describe: 'the game folder is found (--game, or paths.game: itch-io-kit/game/ by default)',
     run(ctx) {
       if (ctx.gameError || !ctx.game) return fail(ctx.gameError?.message ?? 'no game folder found');
       const how = { flag: 'from --game', game: ctx.listing?.rom ? 'game/ has a ROM' : 'game/', example: 'game/ has no ROM, using the example' }[ctx.game.source] ?? ctx.game.source;
@@ -230,7 +236,7 @@ const checks = Object.freeze([
       if (!ctx.game) return skip('no game folder');
       const l = ctx.listing;
       if (!l) {
-        const hint = ctx.game.source === 'game' ? ['put a ROM in game/, or pass --game <dir>'] : undefined;
+        const hint = ctx.game.source === 'game' ? [`put a ROM in ${gameLabel(ctx.game.dir)}, or pass --game <dir>`] : undefined;
         return fail(ctx.listingError?.message ?? 'the folder could not be listed', hint);
       }
       const picked = ['rom', 'config', 'privacy', 'about', 'icon', 'itchListing'].filter((r) => l[r]).length;
@@ -247,7 +253,7 @@ const checks = Object.freeze([
       const bad = listingProblems(ctx, ['no-rom', 'two-roms', 'rom-missing']);
       if (bad.length) {
         const extra = problemLines(bad.slice(1));
-        if (bad[0].code === 'no-rom') extra.push('put a ROM in game/, or pass --game <dir>');
+        if (bad[0].code === 'no-rom') extra.push(`put a ROM in ${gameLabel(ctx.game.dir)}, or pass --game <dir>`);
         return fail(bad[0].message, extra.length ? extra : undefined);
       }
       if (!ctx.listing?.rom) return skip('the folder was not listed');
@@ -414,6 +420,30 @@ const checks = Object.freeze([
     },
   },
 
+  {
+    id: 'config-legacy-file', level: 'warn', section: 'config',
+    describe: `the settings come from ${CFG_FILE}, not the old ${CONFIG_FILE}`,
+    run(ctx) {
+      if (!ctx.game) return skip('no game folder');
+      if (isKitExample(ctx)) return ok('the kit\'s own example folder, not a project of yours');
+      const legacy = ctx.config?.legacyFile ?? ctx.legacyFile;
+      return legacy
+        ? fail(`the settings are read from the old ${CONFIG_FILE} (${legacy}); ${CFG_FILE} replaces it`, [`move the settings into ${CFG_FILE} at the project root (${ctx.kit.command} config set <key>=<value> writes it), then remove ${CONFIG_FILE}; until then the build still reads it`])
+        : ok(ctx.config?.exists ? `${CFG_FILE} is the settings file` : `no ${CFG_FILE}, so every setting uses its default`);
+    },
+  },
+  {
+    id: 'paths-legacy-layout', level: 'warn', section: 'config',
+    describe: 'the game is in paths.game, not the old game/ folder at the project root',
+    run(ctx) {
+      if (!ctx.game) return skip('no game folder');
+      if (isKitExample(ctx)) return ok('the kit\'s own example folder, not a project of yours');
+      return ctx.game.legacy
+        ? fail(`the game is in ${ctx.game.dir}, the old layout; the kit now looks in ${ctx.paths?.game} first and writes builds under ${ctx.paths?.dist}`, [`move the game folder to ${ctx.paths?.game}, or point paths.game at it: ${ctx.kit.command} config set paths.game=./game`])
+        : ok('the game folder is where paths.game says');
+    },
+  },
+
   // 6. texts
   {
     id: 'privacy-policy', level: 'warn', section: 'texts',
@@ -424,7 +454,7 @@ const checks = Object.freeze([
       if (two.length) return fail(two[0].message, undefined, { level: 'error' });
       return ctx.listing.privacy
         ? ok(ctx.listing.privacy)
-        : fail('no privacy-policy.txt or privacy-policy.md; the about screen and the zips will have no policy to show', ['conventions/build-and-ship/privacy-and-about.md has a template']);
+        : fail('no privacy-policy.txt or privacy-policy.md; the about screen and the zips will have no policy to show', [`${ctx.kit.command} init writes a starter privacy-policy.txt, or write your own in the game folder`]);
     },
   },
   {
@@ -450,14 +480,48 @@ const checks = Object.freeze([
     },
   },
   {
+    id: 'title-set', level: 'warn', section: 'texts',
+    describe: 'the game has a real title',
+    run(ctx) {
+      if (!ctx.config) return skip('no valid config');
+      const v = ctx.config.config.title;
+      return isSet(v)
+        ? ok(v)
+        : fail(v ? `title is still the placeholder ${v}` : 'title is not set; the build is named after it and refuses a placeholder', [`set it: ${ctx.kit.command} config set title="Your Game"`]);
+    },
+  },
+  {
     id: 'contact-email', level: 'warn', section: 'texts',
     describe: 'a contact email is set',
     run(ctx) {
       if (!ctx.config) return skip('no valid config');
       const v = ctx.config.config.contactEmail;
-      return ctx.kit.schema.hasPlaceholder(v)
-        ? fail(`contactEmail is still the placeholder ${v}`, [`set it: ${ctx.kit.command} config set contactEmail=you@example.com`])
-        : ok(v);
+      return isSet(v)
+        ? ok(v)
+        : fail(v ? `contactEmail is still the placeholder ${v}` : 'contactEmail is not set; the about screen and the README leave the contact line out', [`set it: ${ctx.kit.command} config set contactEmail=you@example.com`]);
+    },
+  },
+  {
+    id: 'copyright-set', level: 'warn', section: 'texts',
+    describe: 'a copyright line is set',
+    run(ctx) {
+      if (!ctx.config) return skip('no valid config');
+      const v = ctx.config.config.copyright;
+      return isSet(v)
+        ? ok(v)
+        : fail(v ? `copyright is still the placeholder ${v}` : 'copyright is not set; the about screen and the README leave the copyright line out', [`set it: ${ctx.kit.command} config set copyright="Copyright 2026, Your Name"`]);
+    },
+  },
+  {
+    id: 'share-url-set', level: 'warn', section: 'texts',
+    describe: 'the game\'s page address (shareUrl) is set',
+    run(ctx) {
+      if (!ctx.config) return skip('no valid config');
+      if (isKitExample(ctx)) return ok('the kit\'s own example folder, which has no page of its own');
+      const v = ctx.config.config.shareUrl;
+      return isSet(v)
+        ? ok(v)
+        : fail(v ? `shareUrl is still the placeholder ${v}` : 'shareUrl is not set; the about screen and the README leave the "Game page" line out', [`set it once the page exists: ${ctx.kit.command} config set shareUrl=https://your-name.itch.io/your-game`]);
     },
   },
   {
@@ -692,15 +756,24 @@ async function gatherContext({ root, projectRoot = root, cwd = process.cwd(), ga
     depsMissing: missingDevDeps(root, pkg, projectRoot),
     ...(await chromium(root, kit, { projectRoot })),
     game: null, gameError: null, listing: null, listingError: null,
-    config: null, configError: null, configRaw: null,
+    config: null, configError: null, configRaw: null, paths: null, legacyFile: null,
     romFile: null, romBytes: null, header: null, romError: null,
     kit, boot: null,
     supportedMappers: kit.rom.supportedVariants(),
     texts: { privacy: null, about: null, itchListing: null }, icon: null, files: [],
     createAdapter,
   };
+  ctx.paths = resolvePaths({ projectRoot });
   try {
-    ctx.game = resolveGameFolder({ cwd, root, projectRoot, game, kit });
+    const r = resolveRawConfig({ projectRoot, schema: extendSchema(kit.schema), kitDefaults: kit.configDefaults, legacyFiles: [path.join(projectRoot, CONFIG_FILE)] });
+    ctx.paths = resolvePaths({ projectRoot, raw: r.raw });
+    ctx.legacyFile = r.legacyFile;
+  } catch (err) {
+    if (err?.name !== 'ConfigError') throw err;
+    ctx.configError = err;   // a bad itch-io-kit.cfg, or both it and build-config.json: reported by config-valid
+  }
+  try {
+    ctx.game = resolveGameFolder({ cwd, root, projectRoot, game, kit, paths: ctx.paths });
   } catch (err) {
     if (!(err instanceof GameFolderError)) throw err;
     ctx.gameError = err;
@@ -716,7 +789,7 @@ async function gatherContext({ root, projectRoot = root, cwd = process.cwd(), ga
   }
   try { ctx.configRaw = JSON.parse(fs.readFileSync(path.join(dir, CONFIG_FILE), 'utf8')); } catch { ctx.configRaw = null; }
   try {
-    ctx.config = configFor(kit).loadConfig(dir, { harnessRoot: root });
+    ctx.config = configFor(kit).loadConfig(dir, { harnessRoot: root, projectRoot });
   } catch (err) {
     if (err?.name !== 'ConfigError') throw err;
     ctx.configError = err;
@@ -745,7 +818,7 @@ async function gatherContext({ root, projectRoot = root, cwd = process.cwd(), ga
     const rom = (() => { try { return fs.statSync(path.join(dir, l.rom)).size; } catch { return 0; } })();
     ctx.files.push({ file: 'index.html', size: rom }, { file: 'README.txt', size: 0 });
     for (const f of kitFiles(kit)) {
-      try { ctx.files.push({ file: f.name, size: fs.statSync(f.abs ?? path.join(root, f.file)).size }); } catch { ctx.files.push({ file: f.name, size: 0 }); }
+      try { ctx.files.push({ file: licencePath(f.name), size: fs.statSync(f.abs ?? path.join(root, f.file)).size }); } catch { ctx.files.push({ file: licencePath(f.name), size: 0 }); }
     }
     for (const file of [l.privacy, ...l.passThrough].filter(Boolean)) {
       try { ctx.files.push({ file, size: fs.statSync(path.join(dir, file)).size }); } catch { /* vanished while we looked */ }

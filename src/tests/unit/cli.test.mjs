@@ -17,7 +17,10 @@ import { createDispatcher, SUITE_TABLE } from '../../tools/dispatcher.mjs';
 import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
 import { copyFixtureKit } from '../lib/fixture-kit.mjs';
 
-const SUITES = ['build', 'doctor', 'config', 'rom', 'itch', 'electron', 'dev', 'vendor', 'release'];
+const SUITES = ['init', 'build', 'doctor', 'config', 'rom', 'itch', 'electron', 'dev', 'vendor', 'release', 'sample'];
+// init and sample are single verbs with flags (`<command> init --dry-run`), no sub-verbs
+const FLAG_SUITES = ['init', 'sample'];
+const VERB_SUITES = SUITES.filter((s) => !FLAG_SUITES.includes(s));
 const VERBS = {
   build: ['all', 'single', 'itch', 'electron', 'check', 'icon'], doctor: ['run', 'list'], config: ['walk', 'init', 'get', 'set', 'schema', 'docs', 'sync-version'],
   rom: ['info', 'check'], itch: ['zip', 'images', 'listing', 'verify'], electron: ['build', 'stage', 'zip', 'test'], dev: ['serve', 'shots'], vendor: ['update', 'verify'], release: ['snapshot'],
@@ -29,7 +32,7 @@ const BIN = path.join(copy.dir, 'bin/fixture-itch');
 const fx = (...args) => spawnSync(process.execPath, [BIN, ...args], { cwd: copy.dir, encoding: 'utf8' });
 const rows = (text) => text.split('\n').filter((l) => /^ {2}\S/.test(l)).map((l) => l.trim().split(/\s+/)[0]);
 
-test('the fixture bin prints its help under its own command name, lists exactly the nine suites and the flat aliases, exit 0', () => {
+test('the fixture bin prints its help under its own command name, lists exactly the eleven suites and the flat aliases, exit 0', () => {
   for (const args of [[], ['--help'], ['-h'], ['help']]) {
     const r = fx(...args);
     assert.equal(r.status, 0, args.join(' '));
@@ -51,7 +54,14 @@ test('the bin dispatches a real verb across the process boundary: config get rea
 });
 
 test('every router prints help under the fixture command; <suite> <verb> --help (and -h) prints that verb\'s usage and runs nothing', () => {
-  for (const suite of SUITES) {
+  for (const suite of FLAG_SUITES) {
+    for (const flag of ['--help', '-h']) {
+      const r = fx(suite, flag);
+      assert.equal(r.status, 0, `${suite} ${flag}`);
+      assert.match(r.stdout, new RegExp(`^fixture-itch ${suite}`), suite);
+    }
+  }
+  for (const suite of VERB_SUITES) {
     const r = fx(suite, '--help');
     assert.equal(r.status, 0, suite);
     assert.match(r.stdout, new RegExp(`^fixture-itch ${suite} — `), suite);
@@ -65,14 +75,14 @@ test('every router prints help under the fixture command; <suite> <verb> --help 
       }
     }
   }
-  assert.equal(fs.existsSync(path.join(copy.dir, 'dist')), false, '--help built nothing');
+  assert.equal(fs.existsSync(path.join(copy.dir, 'itch-io-kit/dist')), false, '--help built nothing');
 });
 
 test('unknown suite and unknown verb: one line on stderr, exit 2, in the dispatcher and in every router', () => {
   const a = fx('nope');
   assert.equal(a.status, 2);
   assert.equal(a.stderr, "fixture-itch: unknown suite 'nope' (try fixture-itch --help)\n");
-  for (const suite of SUITES) {
+  for (const suite of VERB_SUITES) {
     const r = fx(suite, 'frobnicate');
     assert.equal(r.status, 2, suite);
     assert.equal(r.stderr, `fixture-itch ${suite}: unknown verb 'frobnicate' (try fixture-itch ${suite} --help)\n`, suite);

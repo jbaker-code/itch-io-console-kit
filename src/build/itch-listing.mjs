@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readImage } from './image.mjs';
-import { sceneNames } from './itch-scenes.mjs';
+import { shotsFor, sourceFor } from './itch-scenes.mjs';
 import { LISTING_FILE, parseAiStatement } from './shell-texts.mjs';
 import { ITCH_LISTING_TEMPLATE } from './layout.mjs';
 
@@ -65,19 +65,28 @@ function checkImages({ names, dir }) {
 
 // the template with the values the config knows put in; the leading comment (the template's own notes) is dropped
 function fillTemplate(template, config, kit) {
-  const [, shot2, shot3] = [null, ...sceneNames(config.slug, { scenes: kit.itch.scenes })];
+  const [shot2, shot3, ...more] = shotsFor(config.slug, sourceFor(config, kit));
   const user = typeof config.shareUrl === 'string' ? config.shareUrl.match(/^https?:\/\/([^./]+)\.itch\.io\//i)?.[1] : null;
   const values = {
     'Product Name': config.title, slug: config.slug, version: config.version,
-    'screenshot-2-file': shot2, 'screenshot-3-file': shot3,
-    emulator: kit.emulator.name, 'picture-size': `${kit.display.width} × ${kit.display.height}`,
+    'screenshot-2-file': shot2.name, ...(shot3 ? { 'screenshot-3-file': shot3.name } : {}),
+    ...(shot2.caption ? { 'what the second picture shows': shot2.caption } : {}),
+    ...(shot3?.caption ? { 'what the third picture shows': shot3.caption } : {}),
+    command: kit.command, emulator: kit.emulator.name, 'picture-size': `${kit.display.width} × ${kit.display.height}`,
     ...(user ? { 'itch-user': user } : {}),
     ...(config.copyright && !/<[^<>\s][^<>]*>/.test(config.copyright) ? { copyright: config.copyright } : {}),
     ...(config.contactEmail && !/<[^<>\s][^<>]*>/.test(config.contactEmail) ? { contact: config.contactEmail } : {}),
   };
-  return template
+  // a game gets one picture row per shot it configures: row 3 is dropped for a one-shot game, and a game with more than two shots after the start screen gets a row for each extra one, under the third
+  // the extra rows go in after the placeholder pass, so a caption such as <slug> is kept as the author wrote it
+  const MARK = '@@console-kit-extra-rows@@';
+  const rows = [...more.map((shot, i) => `| ${i + 4} | \`${shot.name}\` | ${shot.caption || `<what picture ${i + 4} shows>`} |`)].join('\n');
+  const row3 = /(\| 3 \| `<screenshot-3-file>` \|[^\n]*)/;
+  const text = template
+    .replace(row3, (row) => (shot3 ? `${row}\n${MARK}` : MARK))
     .replace(/<!--[\s\S]*?-->\n*/, '')
     .replace(/<([^<>\n]+)>/g, (all, name) => (Object.hasOwn(values, name) ? String(values[name]) : all));
+  return text.replace(new RegExp(`\\n?${MARK}`), () => (shot3 && rows ? `\n${rows}` : ''));
 }
 
 function initListing({ root, gameDir, config, kit }) {

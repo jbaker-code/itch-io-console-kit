@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1009",
+  "state": "open",
+  "headline": "M9: Credits switches for the about screen and README, on by default (core)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "core"
+  ],
+  "summary": "Today the only way to hide the kit credits is to turn off the whole about screen. Add separate switches (on by default) for the kit credit, the emulator credit and the written-with-Claude paragraph; they hide text on the about screen and in the README but the license files stay in the zip either way. Document plainly what the switch does and that the legal responsibility is the developer.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section M9 (Jason rule 5).",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:25-08:00",
+    "updatedAt": "2026-12-16T14:56:25-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:25-08:00",
+      "op": "create"
+    }
+  ]
+}

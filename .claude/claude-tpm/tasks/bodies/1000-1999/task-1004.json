@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1004",
+  "state": "open",
+  "headline": "M4: Omit unset placeholder lines from the build; warn the developer, not the player (core)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "core"
+  ],
+  "summary": "With no config the README.txt in the zip shows literal placeholders (Copyright year/company, https itch-user slug, contact-email) and the about screen tells players No copyright line is set and No privacy policy came with this game. When a value is not set, leave out that line or section everywhere in the shipped output, and surface it to the developer through doctor instead.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section M4.",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:08-08:00",
+    "updatedAt": "2026-12-16T14:56:08-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:08-08:00",
+      "op": "create"
+    }
+  ]
+}

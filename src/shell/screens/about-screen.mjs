@@ -11,8 +11,12 @@
  *   Sections, in order, each with data-item for the tests: about-text, versions, privacy, credits, licences,
  *   built-with. Text is shown as text: about.md and the privacy policy become plain paragraphs (blank lines
  *   split them, a leading Markdown "#" is dropped, nothing is read as HTML), licences go in <pre> inside
- *   <details>. A text that is missing says so ("No about text came with this game.") instead of vanishing.
- *   A <placeholder> value (contactEmail "<contact-email>", a shareUrl with <itch-user>) is left out as unset.
+ *   <details>. Something not set is left out, never apologised for: no about text, no privacy
+ *   policy, a null or <placeholder> copyright, contactEmail or shareUrl (src/shell/placeholder.mjs isSet) render nothing,
+ *   and a section whose body ends up empty renders no heading. (A licence whose file could not be read still says so.)
+ *   config.credits.{kit,emulator,claude} (default true): `kit` hides the "Built with" line, `claude` hides the "How this
+ *   was made" paragraph; `emulator` hides nothing here (the emulator is named only inside its licence expander, which
+ *   always stays: the licence must remain reachable). The licence list is never gated.
  *   Every link opens in a new tab: target="_blank" rel="noopener".
  *
  * textToParagraphs(text) → string   the paragraph rule above, exported for the tests.
@@ -27,12 +31,10 @@
 
 import { esc } from './markup.mjs';
 import { trapTab, isCloseKey } from './dialog.mjs';
+import { isSet } from '../placeholder.mjs';
 
 export { renderAbout, textToParagraphs, createAboutScreen };
 
-const PLACEHOLDER = /<[^<>\s][^<>]*>/;
-
-const isSet = (v) => typeof v === 'string' && v.trim() !== '' && !PLACEHOLDER.test(v);
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 const missing = (what) => `<p class="about-missing">${esc(what)}</p>`;
 
@@ -45,28 +47,31 @@ function textToParagraphs(text) {
     .join('');
 }
 
+// a section whose body is empty renders nothing, not a lone heading
 function section(item, title, body) {
+  if (!body) return '';
   return `<section class="about-section" data-item="${item}"><h3>${esc(title)}</h3>${body}</section>`;
 }
 
 function renderAbout({ config = {}, texts = {} }) {
   const title = config.title || 'This game';
-  const aboutBody = textToParagraphs(texts.about) || missing('No about text came with this game.');
+  const aboutBody = textToParagraphs(texts.about);
+  const credit = { kit: config.credits?.kit !== false, claude: config.credits?.claude !== false };
 
   const versions = [
     `<p data-testid="about-game-version">Game version ${esc(config.version || 'unknown')}</p>`,
     `<p data-testid="about-harness-version">Kit version ${esc(config.harness?.version || 'unknown')}</p>`,
   ].join('');
 
-  let privacy = textToParagraphs(texts.privacy) || missing('No privacy policy came with this game.');
+  let privacy = textToParagraphs(texts.privacy);
   if (isSet(config.privacyUpdated)) privacy += `<p class="about-note">Last updated ${esc(config.privacyUpdated)}.</p>`;
   if (isSet(config.privacyUrl)) privacy += `<p class="about-note">Online: ${link(config.privacyUrl, config.privacyUrl)}</p>`;
 
   const credits = [
-    isSet(config.copyright) ? `<p>${esc(config.copyright)}</p>` : missing('No copyright line is set.'),
-    isSet(config.contactEmail) ? `<p>Contact: ${esc(config.contactEmail)}</p>` : missing('No contact address is set.'),
+    isSet(config.copyright) ? `<p>${esc(config.copyright)}</p>` : '',
+    isSet(config.contactEmail) ? `<p>Contact: ${esc(config.contactEmail)}</p>` : '',
     isSet(config.shareUrl) ? `<p>Game page: ${link(config.shareUrl, config.shareUrl)}</p>` : '',
-    typeof texts.ai === 'string' && texts.ai.trim() !== '' ? `<p class="about-ai" data-testid="about-ai"><strong>How this was made.</strong> ${esc(texts.ai.trim())}</p>` : '',
+    credit.claude && typeof texts.ai === 'string' && texts.ai.trim() !== '' ? `<p class="about-ai" data-testid="about-ai"><strong>How this was made.</strong> ${esc(texts.ai.trim())}</p>` : '',
   ].join('');
 
   const licences = (Array.isArray(texts.licences) ? texts.licences : []).map((l) => {
@@ -87,7 +92,7 @@ function renderAbout({ config = {}, texts = {} }) {
     section('privacy', 'Privacy', privacy),
     section('credits', 'Credits', credits),
     section('licences', 'Licences', licences),
-    isSet(config.harness?.repoUrl) ? `<p class="about-built-with" data-item="built-with">Built with ${link(config.harness.repoUrl, config.harness.name || config.harness.repoUrl)}</p>` : '',
+    credit.kit && isSet(config.harness?.repoUrl) ? `<p class="about-built-with" data-item="built-with">Built with ${link(config.harness.repoUrl, config.harness.name || config.harness.repoUrl)}</p>` : '',
     '</div>',
     '</div>',
   ].join('');

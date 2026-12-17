@@ -1,0 +1,27 @@
+{
+  "_comment": "The SDK's own defaults for the console-neutral itch-io-kit settings: the bottom rung (5) of the config stack, under the kit's own defaults. Documented in docs/kit-contract.md. Everything here can be overridden by itch-io-kit.cfg (project root, itch-io-kit/ in the project, or ~/.itch-io-kit/) or an ITCH_IO_KIT_* environment variable. Comment keys (_comment, $comment) are ignored.",
+  "paths": {
+    "_comment": "Where things live, relative to the project root unless absolute. {root} stands for paths.root. Only these folders move: the layout inside dist (single-file/, itch-io/, electron/) is fixed.",
+    "root": "./itch-io-kit",
+    "game": "{root}/game",
+    "dist": "{root}/dist",
+    "releases": "{root}/releases"
+  },
+  "romBuild": null,
+  "icon": null,
+  "credits": {
+    "kit": true,
+    "emulator": true,
+    "claude": true
+  },
+  "verify": {
+    "romCheck": { "presses": null },
+    "titleFrame": null
+  },
+  "itch": {
+    "screenshots": []
+  },
+  "electron": {
+    "icon": null
+  }
+}

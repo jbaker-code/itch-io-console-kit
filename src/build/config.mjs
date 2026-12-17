@@ -19,22 +19,13 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { ConfigError } from './config-error.mjs';
+import { extendSchema } from './base-schema.mjs';
+import { resolveRawConfig, stripComments, LEGACY_FILE } from './kit-config.mjs';
 
 export { CONFIG_FILE, ConfigError, createConfigEngine, configFor, readHarnessVersion, slugify };
 
-const CONFIG_FILE = 'build-config.json';
-
-class ConfigError extends Error {
-  constructor(message, { key = null, value, expected = null, problems = [] } = {}) {
-    super(message);
-    this.name = 'ConfigError';
-    this.key = key;
-    this.value = value;
-    this.expected = expected;
-    this.problems = problems;
-  }
-}
-
+const CONFIG_FILE = LEGACY_FILE;   // the pre-itch-io-kit.cfg per-game file, still read (same rung as the project itch-io-kit.cfg) so existing kits keep building
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const show = (v) => (v === undefined ? 'missing' : JSON.stringify(v));
@@ -52,7 +43,8 @@ function readHarnessVersion(harnessRoot) {
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function createConfigEngine(schema, { romExtensions }) {
+function createConfigEngine(kitSchema, { romExtensions, configDefaults = {} }) {
+  const schema = extendSchema(kitSchema);   // the kit's keys plus the SDK's neutral ones (base-schema.mjs)
   const { KEYS, KEY_INDEX, CROSS_CHECKS, TYPES, defaultsObject, schemaEntry, schemeFromSlug } = schema;
   if (!Array.isArray(romExtensions) || romExtensions.length === 0) throw new TypeError('createConfigEngine needs romExtensions, e.g. [".fix"]');
   const extRe = new RegExp(`(${romExtensions.map(escapeRe).join('|')})$`, 'i');
@@ -65,6 +57,7 @@ function createConfigEngine(schema, { romExtensions }) {
     const problems = [];
     const walk = (obj, pre) => {
       for (const [name, value] of Object.entries(obj)) {
+        if (name.startsWith('_')) continue;   // a leading-underscore key (init's `_comment`) is a note, not a setting: ignored here, as on read
         const key = pre ? `${pre}.${name}` : name;
         if (Object.hasOwn(KEY_INDEX, key) && !skip.includes(key)) { flat[key] = value; continue; }
         if (isContainer(key) && !skip.includes(key)) {
@@ -168,15 +161,26 @@ function createConfigEngine(schema, { romExtensions }) {
     return mergeDeep(config, targets[target]);
   }
 
-  function loadConfig(dir, { target = null, harnessRoot } = {}) {
-    const file = path.join(dir, CONFIG_FILE);
+  // loadConfig(dir, { target, harnessRoot, projectRoot, env, homeDir })
+  //   With projectRoot the raw config is the layered itch-io-kit.cfg stack (kit-config.mjs): env, project, itch-io-kit/, ~/.itch-io-kit/, defaults. A
+  //   <dir>/build-config.json (or <projectRoot>/build-config.json) is the legacy file: it stands in for the project rung, and having it
+  //   as well as itch-io-kit.cfg is an error. Without projectRoot only <dir>/build-config.json is read, as before.
+  //   Returns { file, exists, legacyFile, raw, config, target, gameVersion, harnessVersion }; legacyFile is set when the settings came from build-config.json.
+  function loadConfig(dir, { target = null, harnessRoot, projectRoot = null, env = process.env, homeDir } = {}) {
+    const dirFile = path.join(dir, CONFIG_FILE);
     const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
-    const exists = files.includes(CONFIG_FILE);
     let raw = {};
-    if (exists) {
-      const text = fs.readFileSync(file, 'utf8');
-      try { raw = JSON.parse(text); } catch (err) {
-        throw new ConfigError(`${file}: not valid JSON (${err.message})`, { expected: 'valid JSON' });
+    let file = dirFile;
+    let exists = files.includes(CONFIG_FILE);
+    let legacyFile = exists ? dirFile : null;
+    if (projectRoot) {
+      const r = resolveRawConfig({ projectRoot, env, schema, kitDefaults: configDefaults, ...(homeDir ? { homeDir } : {}), legacyFiles: [dirFile, path.join(projectRoot, CONFIG_FILE)] });
+      raw = r.raw; exists = r.exists; legacyFile = r.legacyFile;
+      file = r.file ?? dirFile;
+    } else if (exists) {
+      const text = fs.readFileSync(dirFile, 'utf8');
+      try { raw = stripComments(JSON.parse(text)); } catch (err) {
+        throw new ConfigError(`${dirFile}: not valid JSON (${err.message})`, { expected: 'valid JSON' });
       }
     }
     const problems = validateConfig(raw, { files });
@@ -188,13 +192,14 @@ function createConfigEngine(schema, { romExtensions }) {
     const roms = files.filter((f) => extRe.test(f) && !f.startsWith('.'));
     const base = resolveConfig(raw, { romFile: roms.length === 1 ? roms[0] : null });
     const config = resolveDesktop(overlayTarget(base, target));
-    return { file, exists, raw, config, target, gameVersion: config.version, harnessVersion: readHarnessVersion(harnessRoot) };
+    return { file, exists, legacyFile, raw, config, target, gameVersion: config.version, harnessVersion: readHarnessVersion(harnessRoot) };
   }
 
   // Re-key a raw config in schema order (only the keys it has). Target overrides are ordered too.
   function orderLikeSchema(raw) {
     const { flat } = flattenConfig(raw);
     const out = {};
+    if (isObj(raw)) for (const [k, v] of Object.entries(raw)) if (k.startsWith('_')) out[k] = v;   // notes stay, first
     for (const e of KEYS) {
       if (!Object.hasOwn(flat, e.key)) continue;
       const parts = e.key.split('.');
@@ -254,6 +259,6 @@ function createConfigEngine(schema, { romExtensions }) {
 // The engine bound to a kit's schema, built once per schema.
 const engines = new WeakMap();
 function configFor(kit) {
-  if (!engines.has(kit.schema)) engines.set(kit.schema, createConfigEngine(kit.schema, { romExtensions: kit.romExtensions }));
+  if (!engines.has(kit.schema)) engines.set(kit.schema, createConfigEngine(kit.schema, { romExtensions: kit.romExtensions, configDefaults: kit.configDefaults ?? {} }));
   return engines.get(kit.schema);
 }

@@ -7,9 +7,11 @@
  * Pure data: no I/O, nothing at import.
  */
 
-export { DISPLAY, PAD, THEME_DEFAULT };
+export { DISPLAY, PAD, THEME_DEFAULT, STORAGE_PREFIX };
 
 const THEME_DEFAULT = 'fixture';
+// the page's localStorage prefix: the manifest (kit.mjs) and the page entry both read it from here
+const STORAGE_PREFIX = 'fixture-itch';
 
 // aspects: { [name]: null | number }. null = as drawn (width x height); a number = the shown width / height ratio.
 const DISPLAY = Object.freeze({

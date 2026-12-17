@@ -56,13 +56,15 @@ test('limits: each of itch\'s four limits and the kit\'s two rules is refused, n
   assert.match(checkLimits([{ name: `${'x'.repeat(241)}.txt`, size: 1 }]).join('\n'), /240 characters/);
   assert.deepEqual(checkLimits([{ name: 'x'.repeat(240), size: 1 }]), []);   // the limit itself is allowed
   assert.match(checkLimits([{ name: 'sub/a.txt', size: 1 }]).join('\n'), /flat/);
+  assert.deepEqual(checkLimits([{ name: 'licenses/a.txt', size: 1 }]), [], 'licenses/ is the one folder allowed');
+  assert.match(checkLimits([{ name: 'licenses/sub/a.txt', size: 1 }, { name: 'other/a.txt', size: 1 }]).join('\n'), /flat apart from licenses\/[\s\S]*flat apart from licenses\//);
   assert.match(checkLimits([{ name: 'ünï.txt', size: 1 }]).join('\n'), /ASCII/);
   assert.match(checkLimits([{ name: 'A.txt', size: 1 }, { name: 'a.txt', size: 1 }]).join('\n'), /differ only by case/);
 });
 
 test('limits count the files the kit adds: the plan for example/ includes README and the licences, and fits', () => {
   const plan = plan0();
-  assert.deepEqual(plan.entries.map((e) => e.name), ['index.html', 'README.txt', 'LICENSE.txt', 'NOTICE.txt', 'NOTICE.console-kit.txt', 'LICENSE.fakecore.txt', 'OFL.txt', 'privacy-policy.txt']);
+  assert.deepEqual(plan.entries.map((e) => e.name), ['index.html', 'README.txt', ...['LICENSE.txt', 'NOTICE.txt', 'NOTICE.console-kit.txt', 'LICENSE.fakecore.txt', 'OFL.txt'].map((n) => `licenses/${n}`), 'privacy-policy.txt']);
   const sizes = plan.entries.map((e) => ({ name: e.name, size: e.bytes ? e.bytes.length : fs.statSync(e.source).size }));
   assert.deepEqual(checkLimits(sizes), []);
   // a limit broken only because of the README and licences the kit adds is still counted: pad the list to the edge
@@ -78,7 +80,9 @@ test('writeItchZip on example/: flat, index.html byte-identical to the single fi
   const r = writeItchZip({ root: ROOT, plan, outDir: out, moveAside: (f) => { asides.push(f); return `${f}.old`; } });
   assert.equal(path.basename(r.zipFile), 'fixture-demo-html5.zip');
   assert.deepEqual(r.names, plan.entries.map((e) => e.name));
-  assert.ok(r.names.every((x) => !x.includes('/')));
+  assert.ok(r.names.every((x) => !x.includes('/') || /^licenses\/[^/]+$/.test(x)), 'flat apart from licenses/');
+  assert.ok(r.names.includes('licenses/NOTICE.console-kit.txt'), 'the SDK notice ships, under licenses/');
+  assert.ok(!r.names.some((x) => /^(LICENSE|NOTICE|OFL)[^/]*$/.test(x)), 'no licence file loose in the root');
   assert.equal(r.unchanged, false);
   const dir = scratch();
   unzipTo(r.zipFile, dir);
@@ -98,8 +102,8 @@ test('writeItchZip on example/: flat, index.html byte-identical to the single fi
 
 test('writeItchZip refuses a plan over the limits before writing anything', () => {
   const out = scratch();
-  const plan = { zipRel: 'dist/itch-io/x-html5.zip', entries: [{ name: 'index.html', bytes: Buffer.from('x') }, { name: 'sub/a.txt', bytes: Buffer.from('y') }] };
-  assert.throws(() => writeItchZip({ root: ROOT, plan, outDir: out, moveAside: () => null }), /over itch's limits[\s\S]*flat/);
+  const plan = { zipRel: 'itch-io-kit/dist/itch-io/x-html5.zip', entries: [{ name: 'index.html', bytes: Buffer.from('x') }, { name: 'sub/a.txt', bytes: Buffer.from('y') }] };
+  assert.throws(() => writeItchZip({ root: ROOT, plan, outDir: out, moveAside: () => null }), /over itch's limits[\s\S]*flat apart from licenses/);
   assert.deepEqual(fs.readdirSync(out), []);
 });
 

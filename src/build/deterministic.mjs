@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildSingleFile, parseBanner } from './single-file.mjs';
+import { resolvePaths } from './kit-config.mjs';
 
 export { firstDifference, checkSingleFiles, lineOf };
 
@@ -33,7 +34,7 @@ function lineOf(buf, offset) {
   return line;
 }
 
-function checkSingleFiles({ root, projectRoot = root, distDir = path.join(projectRoot, 'dist/single-file'), kit }) {
+function checkSingleFiles({ root, projectRoot = root, distDir = path.join(resolvePaths({ projectRoot }).dist, 'single-file'), kit }) {
   const absRoot = path.resolve(root);
   const absProject = path.resolve(projectRoot);
   const names = fs.existsSync(distDir) ? fs.readdirSync(distDir).filter((f) => f.endsWith('.html')).sort() : [];

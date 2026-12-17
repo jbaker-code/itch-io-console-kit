@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1007",
+  "state": "open",
+  "headline": "M7: Pin the core kit by tag, add a changelog (Jason tags; docs in repo)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "docs"
+  ],
+  "summary": "Kits depend on the core kit by a GitHub URL with no tag, so every install gets whatever was pushed last and a later core push can break a consumer who changed nothing. Tag core releases and depend on a tag (console-kit.git hash v0.1.0), tell consumers to do the same with the kits, and add a changelog. Jason owns the actual git tagging; this task is the changelog plus the pin-by-tag guidance in the docs.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section M7.",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:24-08:00",
+    "updatedAt": "2026-12-16T14:56:24-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:24-08:00",
+      "op": "create"
+    }
+  ]
+}

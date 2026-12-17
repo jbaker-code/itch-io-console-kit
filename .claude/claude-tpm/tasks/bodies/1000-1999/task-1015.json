@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1015",
+  "state": "open",
+  "headline": "N8: Document the file: local-linking gotcha (docs)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "docs"
+  ],
+  "summary": "With a file: dependency npm only links the folder and does not install the kit own dependencies, so the kit needs its own npm install first; npm ls also reports the core kit as invalid in that setup although everything works. Explain this in the docs so local linking is not a mystery.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section N8.",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:41-08:00",
+    "updatedAt": "2026-12-16T14:56:41-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:41-08:00",
+      "op": "create"
+    }
+  ]
+}

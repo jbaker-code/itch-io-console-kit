@@ -53,10 +53,10 @@ function appPackage(config, { kit, description } = {}) {
 function stageApp({ root, projectRoot = root, gameDir, kit, dir, singleFile = null, icon = null }) {
   if (!dir || !path.isAbsolute(dir)) throw new ElectronAppError(`stageApp: dir must be an absolute path, got ${JSON.stringify(dir)}`);
   if (fs.existsSync(dir) && fs.readdirSync(dir).length) throw new ElectronAppError(`stageApp: ${dir} is not empty`);
-  const { config } = configFor(kit).loadConfig(gameDir, { harnessRoot: root });
-  const single = singleFile ?? path.join(projectRoot, namesFor(kit).outputNames(config).singleFile);
+  const { config } = configFor(kit).loadConfig(gameDir, { harnessRoot: root, projectRoot });
+  const single = singleFile ?? path.resolve(projectRoot, namesFor(kit).outputNames(config, { projectRoot }).singleFile);
   if (!fs.existsSync(single)) throw new ElectronAppError(`${single} does not exist: build it first (${kit.command} build single)`);
-  const iconFile = icon ?? path.join(projectRoot, iconNames(config).electron.file);
+  const iconFile = icon ?? path.resolve(projectRoot, iconNames(config, { projectRoot }).electron.file);
   if (!fs.existsSync(iconFile)) throw new ElectronAppError(`${iconFile} does not exist: build it first (${kit.command} build icon)`);
   fs.mkdirSync(path.join(dir, 'app'), { recursive: true });
   fs.copyFileSync(iconFile, path.join(dir, 'icon.png'));

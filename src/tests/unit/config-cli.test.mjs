@@ -18,7 +18,7 @@ import { scratchRoot } from '../../build/scratch-root.mjs';
 
 const kit = await fixtureKit();
 const { KEYS, defaultsObject } = kit.schema;
-const { serializeConfig } = configFor(kit);
+const { serializeConfig, KEYS: ALL_KEYS } = configFor(kit);   // the kit's keys plus the SDK's neutral ones
 const FIX = path.join(SDK_ROOT, 'src/tests/fixtures');
 const copy = await copyFixtureKit();
 const ROOT = copy.dir;   // the scratch kit the CLI runs in: its example/ is the default game folder
@@ -126,9 +126,10 @@ test('config schema: every key in walk order; --json carries the five fields', (
   const plain = nes(['config', 'schema']);
   assert.equal(plain.code, 0);
   const listed = plain.out.split('\n').filter((l) => /^ {2}\S/.test(l)).map((l) => l.trim().split(/\s+/)[0]);
-  assert.deepEqual(listed, KEYS.map((e) => e.key));
+  assert.deepEqual(listed, ALL_KEYS.map((e) => e.key));
+  assert.deepEqual(ALL_KEYS.slice(0, KEYS.length).map((e) => e.key), KEYS.map((e) => e.key), 'the kit\'s keys come first, in the kit\'s order');
   const json = JSON.parse(nes(['config', 'schema', '--json']).out);
-  assert.deepEqual(json.map((e) => e.key), KEYS.map((e) => e.key));
+  assert.deepEqual(json.map((e) => e.key), ALL_KEYS.map((e) => e.key));
   for (const e of json) assert.deepEqual(Object.keys(e), ['key', 'section', 'type', 'default', 'description']);
 });
 

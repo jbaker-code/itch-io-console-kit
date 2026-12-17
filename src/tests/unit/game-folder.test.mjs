@@ -120,19 +120,19 @@ test('hidden files are ignored at any depth; .FIX and ICON.PNG match case-insens
   assert.deepEqual(l.ignored.map((i) => i.file).sort(), ['.git', 'sub/.DS_Store']);
 });
 
-test('resolveGameFolder: --game wins, else game/ with a .fix, else example/', () => {
-  const root = folder({ 'example/game.fix': '', 'game/README.md': '' });
-  assert.deepEqual(resolveGameFolder({ cwd: root }), { dir: path.join(root, 'example'), source: 'example' });
-  fs.writeFileSync(path.join(root, 'game', '.hidden.fix'), '');
-  assert.equal(resolveGameFolder({ cwd: root }).source, 'example', 'a hidden .fix does not count');
-  fs.writeFileSync(path.join(root, 'game', 'mine.fix'), '');
-  assert.deepEqual(resolveGameFolder({ cwd: root }), { dir: path.join(root, 'game'), source: 'game' });
+test('resolveGameFolder: --game wins, else game/ with a .fix, else the (empty) game folder; never example/', () => {
+  const root = folder({ 'example/game.fix': '', 'itch-io-kit/game/README.md': '' });
+  assert.deepEqual(resolveGameFolder({ cwd: root }), { dir: path.join(root, 'itch-io-kit/game'), source: 'game' }, 'an empty game folder does not silently build example/ (M8: the sample verb does that)');
+  fs.writeFileSync(path.join(root, 'itch-io-kit/game', '.hidden.fix'), '');
+  assert.equal(resolveGameFolder({ cwd: root }).dir, path.join(root, 'itch-io-kit/game'), 'a hidden .fix does not count');
+  fs.writeFileSync(path.join(root, 'itch-io-kit/game', 'mine.fix'), '');
+  assert.deepEqual(resolveGameFolder({ cwd: root }), { dir: path.join(root, 'itch-io-kit/game'), source: 'game' });
   assert.deepEqual(resolveGameFolder({ cwd: root, game: 'example' }), { dir: path.join(root, 'example'), source: 'flag' });
   const elsewhere = folder({});
   assert.deepEqual(resolveGameFolder({ cwd: elsewhere, root, game: '.' }), { dir: elsewhere, source: 'flag' });
   assert.throws(() => resolveGameFolder({ cwd: root, game: 'nope' }), /--game nope: no such folder/);
   const noGameDir = folder({ 'example/x.fix': '' });
-  assert.equal(resolveGameFolder({ cwd: noGameDir }).source, 'example');
+  assert.deepEqual(resolveGameFolder({ cwd: noGameDir }), { dir: path.join(noGameDir, 'itch-io-kit/game'), source: 'game' }, 'no game folder at all: still not example/');
 });
 
 // The pickup table is the contract with the user (a kit's game/README.md prints it): every name must land in

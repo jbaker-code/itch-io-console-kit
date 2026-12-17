@@ -1,8 +1,9 @@
 /**
  * build-all.mjs — `build all`: every stage in order, each through its existing verb, with a build log.
  *
- * planSteps({ game, os, hasListing, command }) → [{ id, label, args, skip? }]
- *   The stages after the doctor: icon, single, itch zip, itch images, itch listing, electron build. A game with no
+ * planSteps({ game, os, hasListing, command, romBuild }) → [{ id, label, args, skip?, shell? }]
+ *   The stages after the doctor: a `rom-build` step first when romBuild (config.romBuild, a shell command; the step has `shell`, not `args`, and the
+ *   caller's spawn runs it) is set, then icon, single, itch zip, itch images, itch listing, rom zip (`build rom`), electron build. A game with no
  *   itch-listing.md (hasListing false) gets `skip: <reason>` on the listing step: the doctor only warns about the missing
  *   file, so the build goes on without the itch page text and says so. `args` is what the
  *   CLI's dispatcher is given (`command` is the CLI's name, for the messages and the log). os: 'mac' | 'win' | 'all' (default: the host's); `all` adds the Windows
@@ -10,16 +11,18 @@
  * itchVerbs({ hasListing, command }) → [{ verb, skip? }]   the three steps of `build itch`, the same skip for the listing
  * hostOs(platform?) → 'mac' | 'win' ('linux' has no desktop build here and is refused by the caller)
  * listOutputs(distDir) → [{ file, bytes }]   every file under distDir, '/'-separated relative paths, sorted
- * runBuildAll({ root, command, game, os, doctorText, spawn, now, stamp, minFree, freeBytes, out }) → { code, record, buildDir }
+ * runBuildAll({ root, command, game, os, doctorText, spawn, now, stamp, minFree, freeBytes, out, distDir }) → { code, record, buildDir }
  *   Checks the free disk (minFree bytes, default 3 GB; freeBytes() reports it), makes <root>/tmp/builds/build-<stamp>/,
  *   runs each step through spawn(step, logFd) → { status } (its output goes to build.log, one step line is printed to
- *   `out`), stops at the first failure, then writes build.json: a small pointer (steps, seconds, every output path and
+ *   `out`), stops at the first failure, then writes build.json: a small pointer (steps, seconds, every output path (relative to root, under distDir = paths.dist; only files the build itself makes: isOwn(rel) when given, else the known kinds in single-file/, itch-io/, rom/ and electron/ (not electron/build/), never an unknown file) and
  *   size, and the electron run folder's path, taken from the `run folder <path>` line the electron build prints, or null) that lives in
  *   the project's disposable tmp/. Prints every output path and size at the end.
  *   Nothing here deletes anything: older outputs are moved aside by the verbs themselves (move-aside.mjs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { resolvePaths, projectRelative } from './kit-config.mjs';
+import { structuralOutput } from './output-set.mjs';
 
 export { planSteps, itchVerbs, hostOs, listOutputs, runBuildAll, formatSize, MIN_FREE_BYTES };
 
@@ -33,15 +36,17 @@ function itchVerbs({ hasListing = true, command } = {}) {
   return [{ verb: 'zip' }, { verb: 'images' }, { verb: 'listing', ...(hasListing ? {} : { skip: listingSkip(command) }) }];
 }
 
-function planSteps({ game = null, os = hostOs(), hasListing = true, command } = {}) {
+function planSteps({ game = null, os = hostOs(), hasListing = true, command, romBuild = null } = {}) {
   if (!['mac', 'win', 'all'].includes(os)) throw new Error(`--os is mac, win or all, not ${os}`);
   const g = game ? ['--game', game] : [];
   const steps = [
+    ...(romBuild ? [{ id: 'rom-build', label: `rom build (${romBuild})`, args: [], shell: romBuild }] : []),
     { id: 'icon', label: 'build icon', args: ['build', 'icon', ...g] },
     { id: 'single', label: 'build single', args: ['build', 'single', ...g] },
     { id: 'itch-zip', label: 'itch zip', args: ['itch', 'zip', ...g] },
     { id: 'itch-images', label: 'itch images', args: ['itch', 'images', ...g] },
     { id: 'itch-listing', label: 'itch listing', args: ['itch', 'listing', ...g], ...(hasListing ? {} : { skip: listingSkip(command) }) },
+    { id: 'rom-zip', label: 'rom zip', args: ['build', 'rom', ...g] },
     { id: 'electron', label: `electron build${os === 'all' ? ' (mac and Windows)' : ` --os ${os}`}`, args: ['electron', 'build', ...(os === 'all' ? [] : ['--os', os]), ...g] },
   ];
   return steps;
@@ -69,9 +74,10 @@ const tailOf = (file, n = 25) => fs.readFileSync(file, 'utf8').split('\n').filte
 
 function runBuildAll({
   root, command, game = null, os = hostOs(), hasListing = true, doctorText = '', spawn, now = () => new Date(), stamp = null,
-  minFree = MIN_FREE_BYTES, freeBytes = null, out = () => {}, err = () => {},
+  minFree = MIN_FREE_BYTES, freeBytes = null, out = () => {}, err = () => {}, distDir = null, romBuild = null, isOwn = structuralOutput,
 }) {
-  const steps = planSteps({ game, os, hasListing, command });
+  const dist = distDir ?? resolvePaths({ projectRoot: root }).dist;   // paths.dist; the router passes the resolved one
+  const steps = planSteps({ game, os, hasListing, command, romBuild });
   if (freeBytes) {
     const free = freeBytes();
     if (free < minFree) {
@@ -99,11 +105,12 @@ function runBuildAll({
         out(`[${i + 2}/${total}] ${step.label}: skipped (${step.skip})`);
         continue;
       }
-      fs.writeSync(fd, `\n== ${command} ${step.args.join(' ')}\n`);
+      const shown = step.shell ?? `${command} ${step.args.join(' ')}`;
+      fs.writeSync(fd, `\n== ${shown}\n`);
       out(`[${i + 2}/${total}] ${step.label} ...`);
       const r = spawn(step, fd);
       const seconds = Math.round((Date.now() - t0) / 100) / 10;
-      record.steps.push({ id: step.id, command: `${command} ${step.args.join(' ')}`, status: r.status, seconds });
+      record.steps.push({ id: step.id, command: shown, status: r.status, seconds });
       if (r.status !== 0) { failed = { step, status: r.status }; out(`[${i + 2}/${total}] ${step.label}: FAILED (exit ${r.status}) after ${seconds}s`); break; }
       out(`[${i + 2}/${total}] ${step.label}: ok (${seconds}s)`);
     }
@@ -115,7 +122,8 @@ function runBuildAll({
   record.wallSeconds = Math.round((finished - started) / 100) / 10;
   record.ok = failed === null;
   record.electronRunFolder = /^run folder (.+)$/m.exec(fs.readFileSync(logFile, 'utf8'))?.[1] ?? null;   // scratch under os.tmpdir(), gone after a good run
-  record.outputs = listOutputs(path.join(root, 'dist')).map((o) => ({ file: `dist/${o.file}`, bytes: o.bytes }));
+  const distRel = projectRelative(dist, root);
+  record.outputs = listOutputs(dist).filter((o) => isOwn(o.file)).map((o) => ({ file: `${distRel}/${o.file}`, bytes: o.bytes }));
   fs.writeFileSync(path.join(buildDir, 'build.json'), `${JSON.stringify(record, null, 2)}\n`);
   if (failed) {
     err(`${command} build all: ${failed.step.label} failed (exit ${failed.status}); the last lines of its output:\n${tailOf(logFile)}\nfull log: ${logFile}`);

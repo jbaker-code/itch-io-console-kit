@@ -34,6 +34,7 @@ export { createDispatcher, SUITE_TABLE };
 
 // suite -> [router path relative to this file, one-line blurb].
 const SUITE_TABLE = Object.freeze({
+  init: ['init/init-router.mjs', 'set up this project: itch-io-kit.cfg, the itch-io-kit/ folder, starter texts (never overwrites)'],
   build: ['build/build-router.mjs', 'build the single file, the itch kit and the desktop zips'],
   doctor: ['doctor/doctor-router.mjs', 'check the game folder, config and ROM; no build'],
   config: ['config/config-router.mjs', 'build-config.json: walk, init, get, set, schema, docs'],
@@ -43,6 +44,7 @@ const SUITE_TABLE = Object.freeze({
   dev: ['dev/dev-router.mjs', 'dev server and screenshots for working on the shell'],
   vendor: ['vendor/vendor-router.mjs', 'the pinned emulator under src/vendor/'],
   release: ['release/release-router.mjs', 'snapshot dist/ into releases/<version>/'],
+  sample: ['sample/sample-router.mjs', "build the kit's own example game into sample/dist/ (kit development only)"],
 });
 
 function createDispatcher({ command, tagline, kitFile, suites = SUITE_TABLE, bin = process.argv[1], spawn = spawnSync, stdout = process.stdout, stderr = process.stderr }) {

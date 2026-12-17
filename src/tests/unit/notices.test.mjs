@@ -47,7 +47,7 @@ test('itch on example/: the README says what it should, in the template\'s order
   assert.match(readme, /Copyright 2026, Fixture Maker\./);
   assert.match(readme, /^fixture@example\.com$/m);
   assert.match(flat(readme), /This game was built with itch-io-fixture-kit 0\.0\.1, which is Apache-2\.0, and runs on fakecore 0\.0\.1\./);
-  assert.match(flat(readme), /Their licences are in LICENSE\.txt, NOTICE\.txt, NOTICE\.console-kit\.txt and LICENSE\.fakecore\.txt, next to this README\./);
+  assert.match(flat(readme), /Their licences are in LICENSE\.txt, NOTICE\.txt, NOTICE\.console-kit\.txt and LICENSE\.fakecore\.txt, in the licenses folder next to this README\./);
   assert.match(flat(readme), /Press Start 2P is Copyright 2012 The Press Start 2P Project Authors/);
   assert.match(flat(readme), /in privacy-policy\.txt next to this README/);
   assert.match(flat(readme), /open index\.html in a browser/);
@@ -78,12 +78,12 @@ test('itch has no unsigned-app text, no Electron text and no OS section; electro
   assert.match(mac, /^Fixture Demo \(macOS, arm64\)$/m);
   assert.match(mac, /It is UNSIGNED on purpose \(no paid Apple developer certificate\)/);
   assert.match(mac, /xattr -dr com\.apple\.quarantine "Fixture Demo\.app"/);
-  assert.match(flat(mac), /LICENSE\.electron\.txt and LICENSES\.chromium\.html, in this folder next to this README\./);
+  assert.match(flat(mac), /LICENSE\.electron\.txt and LICENSES\.chromium\.html, in the licenses folder next to this README\./);
   assert.ok(!mac.includes('SmartScreen'));
   const win = buildNotices({ ...inputs(EXAMPLE), target: 'electron', os: 'win', arch: 'x64' }).readme;
   assert.match(win, /^Fixture Demo \(Windows, x64\)$/m);
   assert.match(win, /SmartScreen/);
-  assert.match(flat(win), /inside the "Fixture Demo" folder next to the exe/);
+  assert.match(flat(win), /in the licenses folder inside the "Fixture Demo" folder, next to the exe/);
   assert.ok(!win.includes('xattr'));
   assert.match(mac, /remembered between launches, on this computer only/);
 });
@@ -116,7 +116,7 @@ test('a game LICENSE.txt never collides with the kit\'s: it ships as LICENSE.gam
   assert.equal(new Set(names(n).map((x) => x.toLowerCase())).size, names(n).length, 'every name in the zip is unique');
   assert.deepEqual(n.passThrough, [{ name: 'extras/manual.txt', source: path.join(GOOD, 'extras/manual.txt') }]);
   assert.deepEqual(n.collisions, []);
-  assert.match(flat(n.readme), /The game's own licence is in LICENSE\.game\.txt, next to this README\./);
+  assert.match(flat(n.readme), /The game's own licence is in LICENSE\.game\.txt, in the licenses folder next to this README\./);
   // the kit's LICENSE.txt is still the kit's text
   assert.match(fs.readFileSync(n.licenceFiles[0].source, 'utf8'), /Apache License/);
   // example/ has no game licence: nothing renamed, no line about it
@@ -214,4 +214,75 @@ test('the SDK\'s NOTICE ships in every zip under its own name, and the game fold
   }
   const n = buildNotices({ ...i, listing: { ...i.listing, passThrough: [SDK_NOTICE_NAME] }, target: 'itch' });
   assert.deepEqual(n.collisions, [SDK_NOTICE_NAME]);
+});
+
+// ---- M4: unset / placeholder metadata is left out; M9: the credits switches hide text, never licence files
+
+const PLACEHOLDERS = { copyright: '<copyright>', shareUrl: 'https://<itch-user>.itch.io/<game>', contactEmail: '<contact-email>', privacyUrl: '<privacy-url>' };
+const withConfig = (extra, dir = EXAMPLE, more = {}) => { const i = inputs(dir); return buildNotices({ ...i, config: { ...i.config, ...extra }, target: 'itch', ...more }); };
+
+for (const [label, unset] of [['placeholder strings', PLACEHOLDERS], ['null', { copyright: null, shareUrl: null, contactEmail: null, privacyUrl: null }]]) {
+  test(`M4 (${label}): unset metadata is left out of the README, with no heading for it and no "<...>" left`, () => {
+    const { readme } = withConfig(unset);
+    for (const head of ['Copyright', 'Get the game', 'Contact']) assert.doesNotMatch(readme, new RegExp(`^${head}\\n-+$`, 'm'), head);
+    assert.doesNotMatch(readme, /Privacy policy: |No copyright|No privacy policy came/);
+    assert.deepEqual(findPlaceholders(readme), []);
+    assert.doesNotMatch(readme, /<[a-z-]+>/);
+    assert.match(readme, /^Privacy\n-+$/m, 'the privacy section still has its first sentence');
+  });
+}
+
+test('M4: with no privacy policy in the game folder, the false "The about screen inside the game says the same." sentence is gone', () => {
+  const i = inputs(EXAMPLE);
+  const noPolicy = buildNotices({ ...i, listing: { ...i.listing, privacy: null }, target: 'itch' }).readme;
+  assert.doesNotMatch(noPolicy, /about screen inside the game says the same/);
+  assert.doesNotMatch(noPolicy, /The full policy is on the about screen/);
+  assert.match(noPolicy, /This game collects nothing/);
+  assert.match(ex().readme, /The full policy is on the about screen inside the game, and in privacy-policy\.txt/, 'a game that has a policy still points at it');
+});
+
+test('M9: credits.kit/emulator/claude all true is today\'s README byte for byte', () => {
+  assert.equal(withConfig({ credits: { kit: true, emulator: true, claude: true } }).readme, ex().readme);
+  assert.equal(withConfig({ credits: undefined }).readme, ex().readme);
+});
+
+test('M9: credits.claude=false drops "How this was made"; credits.kit=false drops the kit sentence; both off keep the licence pointer', () => {
+  const off = (credits) => withConfig({ credits: { kit: true, emulator: true, claude: true, ...credits } });
+  assert.doesNotMatch(off({ claude: false }).readme, /How this was made|written with the help of an AI/);
+  const noKit = off({ kit: false });
+  assert.doesNotMatch(flat(noKit.readme), /built with itch-io-fixture-kit/);
+  assert.match(flat(noKit.readme), /This game runs on fakecore 0\.0\.1\. Their licences are in LICENSE\.txt/);
+  const none = off({ kit: false, emulator: false, claude: false });
+  assert.doesNotMatch(flat(none.readme), /itch-io-fixture-kit \d|runs on|How this was made/);
+  assert.match(flat(none.readme), /The licences are in LICENSE\.txt, NOTICE\.txt, NOTICE\.console-kit\.txt and LICENSE\.fakecore\.txt, in the licenses folder next to this README\./);
+});
+
+test('M9: every licence file still ships with all three credits off (itch and electron), NOTICE.console-kit.txt and the emulator licence included', () => {
+  for (const [target, extra] of [['itch', {}], ['electron', { os: 'mac', arch: 'arm64' }]]) {
+    const i = inputs(EXAMPLE);
+    const base = buildNotices({ ...i, target, ...extra });
+    const off = buildNotices({ ...i, config: { ...i.config, credits: { kit: false, emulator: false, claude: false } }, target, ...extra });
+    assert.deepEqual(off.licenceFiles, base.licenceFiles, target);
+    for (const n of [SDK_NOTICE_NAME, 'LICENSE.txt', 'NOTICE.txt', 'LICENSE.fakecore.txt', 'OFL.txt']) assert.ok(names(off).includes(n), `${target}: ${n}`);
+  }
+});
+
+test('M9: collectTexts and the about screen: credits.claude=false hides the AI paragraph, credits.kit=false the "Built with" line, and every licence expander stays', async () => {
+  const { collectTexts } = await import('../../build/shell-texts.mjs');
+  const { renderAbout } = await import('../../shell/screens/about-screen.mjs');
+  const i = inputs(EXAMPLE);
+  const page = (credits) => {
+    const config = { ...i.config, credits, harness: { version: '0.0.1', name: 'itch-io-fixture-kit', repoUrl: 'https://example.invalid/itch-io-fixture-kit' } };
+    const texts = collectTexts({ ...i, config });
+    return { texts, html: renderAbout({ config, texts }) };
+  };
+  const on = page({ kit: true, emulator: true, claude: true });
+  assert.ok(on.texts.ai && on.html.includes('How this was made') && on.html.includes('Built with'));
+  const off = page({ kit: false, emulator: false, claude: false });
+  assert.equal(off.texts.ai, null);
+  assert.ok(!off.html.includes('How this was made') && !off.html.includes('about-ai') && !off.html.includes('Built with'));
+  assert.deepEqual(off.texts.licences, on.texts.licences, 'the licence list is never gated');
+  const ids = (html) => [...html.matchAll(/data-licence="([\w-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids(off.html), ids(on.html));
+  assert.ok(ids(off.html).includes('fakecore') && ids(off.html).includes('sdk'));
 });

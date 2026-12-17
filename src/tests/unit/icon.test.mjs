@@ -50,9 +50,9 @@ after(async () => {
 
 test('iconNames: the three outputs, named from the slug, under dist/electron/build/, at the sizes the targets need', () => {
   assert.deepEqual(iconNames({ slug: 'my-game' }), {
-    master: { file: 'dist/electron/build/my-game-icon-1024.png', size: 1024 },
-    favicon: { file: 'dist/electron/build/my-game-favicon-512.png', size: 512 },
-    electron: { file: 'dist/electron/build/icon.png', size: 1024 },
+    master: { file: 'itch-io-kit/dist/electron/build/my-game-icon-1024.png', size: 1024 },
+    favicon: { file: 'itch-io-kit/dist/electron/build/my-game-favicon-512.png', size: 512 },
+    electron: { file: 'itch-io-kit/dist/electron/build/icon.png', size: 1024 },
   });
   assert.deepEqual(ICON_SIZES, { master: 1024, favicon: 512, electron: 1024 });
 });
@@ -61,9 +61,9 @@ test('planIcons: the game\'s icon.png, its icon.svg, or the SDK\'s cartridge (or
   const ex = plan(EXAMPLE);
   assert.deepEqual(ex.source, { kind: 'svg', file: path.join(EXAMPLE, 'icon.svg') });
   assert.deepEqual(ex.outputs.map((o) => [o.key, o.file, o.size]), [
-    ['master', 'dist/electron/build/fixture-demo-icon-1024.png', 1024],
-    ['favicon', 'dist/electron/build/fixture-demo-favicon-512.png', 512],
-    ['electron', 'dist/electron/build/icon.png', 1024],
+    ['master', 'itch-io-kit/dist/electron/build/fixture-demo-icon-1024.png', 1024],
+    ['favicon', 'itch-io-kit/dist/electron/build/fixture-demo-favicon-512.png', 512],
+    ['electron', 'itch-io-kit/dist/electron/build/icon.png', 1024],
   ]);
   assert.deepEqual(plan(GOOD).source, { kind: 'svg', file: path.join(GOOD, 'icon.svg') });
   const none = plan(GOOD, { icon: null });

@@ -199,3 +199,15 @@ test('rom in build-config.json matches the file name case-insensitively', () => 
   const dir = folder({ rom: 'Game.FIX' }, { 'game.fix': '' });
   assert.equal(loadConfig(dir, { harnessRoot: KIT_ROOT }).config.rom, 'Game.FIX');
 });
+
+test('a leading-underscore key (init\'s _comment) is ignored by validation and kept by serializeConfig, so `config set` works on an init file', () => {
+  const raw = { _comment: 'a note', title: 'A' };
+  assert.deepEqual(validateConfig(raw), []);
+  const after = setKey(raw, 'title', 'B');
+  assert.deepEqual(validateConfig(after), []);
+  const out = JSON.parse(serializeConfig(after));
+  assert.equal(out._comment, 'a note');
+  assert.equal(out.title, 'B');
+  assert.equal(Object.keys(out)[0], '_comment');
+  assert.ok(validateConfig({ nonsense: 1 }).length > 0, 'a real unknown key is still an error');
+});

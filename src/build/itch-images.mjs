@@ -8,7 +8,7 @@
  *             screenshot-2-<what>.png, screenshot-3-<what>.png (1920 x 1080), promo-social-1200x630.png and
  *             favicon-512.png (a copy of `build icon`'s output).
  *   problems  every console error, page error and non-file request any page logged; the verb exits 1 when any.
- *   The shots of play follow kit.itch.scenes[slug] (taps through the hooks); a game without an entry gets Start pressed
+ *   The shots of play follow config.itch.screenshots, else kit.itch.scenes[slug] (taps through the hooks, see itch-scenes.mjs); a game with neither gets Start pressed
  *   and then 300 and 1200 frames of play. The framing page gets the picture's size from kit.display.
  *
  * The framing page for the cover and the social image is the SDK's src/itch/frame.html.
@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { IMAGE_SIZES } from './itch-listing.mjs';
-import { sceneFor } from './itch-scenes.mjs';
+import { shotsFor, sourceFor } from './itch-scenes.mjs';
 import { ITCH_FRAME, FONT_FILE } from './layout.mjs';
 import { openGame } from '../tests/browser/lib/page.mjs';
 
@@ -47,7 +47,7 @@ async function renderImages({ root, config, kit, chromium, singleFile, faviconFi
   const browser = await chromium.launch();
   try {
     const shotSize = IMAGE_SIZES.screenshot;
-    const scene = sceneFor(config.slug, { scenes: kit.itch.scenes });
+    const shots = shotsFor(config.slug, sourceFor(config, kit));
 
     // screenshot 1: the start screen, waiting on the screen being up and the page's fonts loaded
     {
@@ -59,9 +59,9 @@ async function renderImages({ root, config, kit, chromium, singleFile, faviconFi
       await page.close();
     }
 
-    // screenshots 2 and 3: play reached through the hooks; the first one's canvas also feeds the cover and the social image
+    // screenshots 2 on (one per shot): play reached through the hooks; the first one's canvas also feeds the cover and the social image
     let liveFrame = null;
-    for (const { name, steps } of [scene.play, scene.mode]) {
+    for (const [i, { name, steps }] of shots.entries()) {
       const page = await browser.newPage({ viewport: { width: shotSize.width, height: shotSize.height }, deviceScaleFactor: 1 });
       watched.push(await openGame(page, fileUrl));
       // take over time while the start screen still holds the game at frame 0, so no real-time frame runs before the
@@ -69,7 +69,8 @@ async function renderImages({ root, config, kit, chromium, singleFile, faviconFi
       await page.evaluate(() => { window.__consoleKit.advanceFrame(0); window.__consoleKit.startGame(); });
       await page.waitForFunction(() => window.__consoleKit.screen().name === 'game');
       await runSteps(page, steps);
-      if (name === scene.play.name) liveFrame = await canvasFrame(page);
+      if (i === 0) liveFrame = await canvasFrame(page);
+      await page.addStyleTag({ content: '[data-testid="overlay-menu"] { visibility: hidden; }' });   // N7: the dim corner Menu button is not part of the picture
       images.push({ name, bytes: await page.screenshot() });
       await page.close();
     }

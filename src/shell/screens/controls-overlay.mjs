@@ -8,15 +8,17 @@
  *   The corner Menu button and the dialog panel (role="dialog", aria-modal, labelled by its heading), with the
  *   × close button first (initial focus), "Paused", the pad, the hotkeys, then Sound (its label shows the
  *   current level), Fullscreen (when `features.fullscreenButton` is on and canFullscreen) and About (when
- *   `features.aboutScreen` is on). Every text goes through markup.esc.
+ *   `features.aboutScreen` is on), and Touch controls (when touchLabel is given). Every text goes through markup.esc.
  *
  * createControlsOverlay({ root, config, canFullscreen, activeElement, onOpen, onClose, onAbout, onFullscreen,
- *                         onSound, soundLabel }) → { show(), hide(), toggle(), isOpen(), handleKey(e), setSoundLabel(text) }
+ *                         onSound, onTouch, soundLabel, touchLabel }) → { show(), hide(), toggle(), isOpen(), handleKey(e), setSoundLabel(text), setTouchLabel(text) }
  *   root            the element this overlay owns (#console-kit-overlay); it holds the Menu button and the panel.
  *   activeElement() returns the focused element (boot.mjs: () => document.activeElement), for the focus trap
  *                   and to give focus back on close.
  *   onOpen/onClose  boot.mjs pauses and resumes the game with them.
- *   onAbout(from), onFullscreen(), onSound()   the panel's buttons.
+ *   onAbout(from), onFullscreen(), onSound(), onTouch()   the panel's buttons.
+ *   touchLabel      null (default) draws no touch button; a string ("Touch controls: on") draws the on/off toggle for the
+ *                   on-screen touch pad, which boot.mjs offers only on a touch device in a browser (touch-controls.mjs).
  *   handleKey(e) is boot.mjs's keydown while the overlay is open: Escape or the overlay key closes it, Tab stays
  *   inside the panel; anything else returns false (boot.mjs then tries its other hotkeys).
  */
@@ -27,7 +29,7 @@ import { trapTab, isCloseKey } from './dialog.mjs';
 
 export { renderOverlay, createControlsOverlay };
 
-function renderOverlay({ config, pad, canFullscreen = false, soundLabel = 'Sound: full' }) {
+function renderOverlay({ config, pad, canFullscreen = false, soundLabel = 'Sound: full', touchLabel = null }) {
   const player1 = config?.keymap?.player1;
   const diagram = config?.shell?.controllerDiagram === false ? controlsList(player1, pad) : controllerSvg(player1, pad);
   const about = config?.features?.aboutScreen !== false;
@@ -41,6 +43,7 @@ function renderOverlay({ config, pad, canFullscreen = false, soundLabel = 'Sound
     hotkeysHtml(config, { cls: 'overlay-hotkeys' }),
     '<div class="overlay-buttons">',
     `<button type="button" class="ui-button" data-action="sound" data-testid="overlay-sound">${esc(soundLabel)}</button>`,
+    touchLabel ? `<button type="button" class="ui-button" data-action="touch" data-testid="overlay-touch">${esc(touchLabel)}</button>` : '',
     full ? '<button type="button" class="ui-button" data-action="fullscreen" data-testid="overlay-fullscreen">Fullscreen</button>' : '',
     about ? '<button type="button" class="ui-button" data-action="about" data-testid="overlay-about">About</button>' : '',
     '</div>',
@@ -48,10 +51,10 @@ function renderOverlay({ config, pad, canFullscreen = false, soundLabel = 'Sound
   ].join('');
 }
 
-function createControlsOverlay({ root, config, pad, canFullscreen = false, activeElement = () => null, onOpen = () => {}, onClose = () => {}, onAbout = () => {}, onFullscreen = () => {}, onSound = () => {}, soundLabel = 'Sound: full' }) {
+function createControlsOverlay({ root, config, pad, canFullscreen = false, activeElement = () => null, onOpen = () => {}, onClose = () => {}, onAbout = () => {}, onFullscreen = () => {}, onSound = () => {}, onTouch = () => {}, soundLabel = 'Sound: full', touchLabel = null }) {
   let open = false;
   let returnTo = null;
-  root.innerHTML = renderOverlay({ config, pad, canFullscreen, soundLabel });
+  root.innerHTML = renderOverlay({ config, pad, canFullscreen, soundLabel, touchLabel });
   const panel = root.querySelector('.overlay-panel');
   const menu = root.querySelector('[data-action="open"]');
   const hotkey = config?.keymap?.overlay;
@@ -85,6 +88,7 @@ function createControlsOverlay({ root, config, pad, canFullscreen = false, activ
     if (action === 'open') show();
     else if (action === 'close') hide();
     else if (action === 'sound') onSound();
+    else if (action === 'touch') onTouch();
     else if (action === 'fullscreen') onFullscreen();
     else if (action === 'about') onAbout(button);
   });
@@ -107,6 +111,10 @@ function createControlsOverlay({ root, config, pad, canFullscreen = false, activ
     handleKey,
     setSoundLabel(text) {
       const b = root.querySelector('[data-action="sound"]');
+      if (b) b.textContent = text;
+    },
+    setTouchLabel(text) {
+      const b = root.querySelector('[data-action="touch"]');
       if (b) b.textContent = text;
     },
   };

@@ -116,6 +116,7 @@ function defineKit(spec) {
     need(isStr(t.aiStatement), 'texts.aiStatement must be a non-empty string');
     need(typeof t.licenceSentence === 'function', 'texts.licenceSentence must be a function ({ harnessVersion, emulatorLabel }) => string');
     need(Array.isArray(t.licenceCommentIntro) && t.licenceCommentIntro.every((l) => typeof l === 'string'), 'texts.licenceCommentIntro must be an array of strings');
+    need(t.romHowToRun === undefined || t.romHowToRun === null || isStr(t.romHowToRun), 'texts.romHowToRun must be a non-empty string or absent (the console-specific blurb in the ROM zip\'s HOW-TO-RUN.txt)');
   }
   // shell
   const s = spec.shell;
@@ -125,6 +126,7 @@ function defineKit(spec) {
     need(Array.isArray(s.styleDirs) && s.styleDirs.every(isStr), 'shell.styleDirs must be an array of paths relative to root');
     need(s.assets === undefined || (Array.isArray(s.assets) && s.assets.every((a) => isObj(a) && /^[a-z0-9][a-z0-9._-]*$/.test(a.name ?? '') && isStr(a.file) && ['binary', 'script'].includes(a.kind))),
       'shell.assets must be an array of { name: /^[a-z0-9][a-z0-9._-]*$/, file, kind: "binary" | "script" }');
+    need(s.storagePrefix === undefined || (isStr(s.storagePrefix) && /^[A-Za-z0-9._-]+$/.test(s.storagePrefix)), 'shell.storagePrefix must be a string of letters, digits, dots, dashes or underscores (default "console-kit")');
     need(s.fallbackIcon === undefined || s.fallbackIcon === null || isStr(s.fallbackIcon), 'shell.fallbackIcon must be a path relative to root or absent');
   }
   need(spec.vendor === undefined || spec.vendor === null || isObj(spec.vendor), 'vendor must be null or the update spec');
@@ -133,13 +135,16 @@ function defineKit(spec) {
   need(spec.itch === undefined || (isObj(spec.itch) && (spec.itch.scenes === undefined || isObj(spec.itch.scenes))), 'itch must be { scenes?: { [slug]: steps }, titleFrame?: whole number >= 1 }');
   need(spec.itch === undefined || !isObj(spec.itch) || spec.itch.titleFrame === undefined || spec.itch.titleFrame === null || (Number.isInteger(spec.itch.titleFrame) && spec.itch.titleFrame >= 1), 'itch.titleFrame must be a whole number of at least 1');
 
+  need(spec.configDefaults === undefined || isObj(spec.configDefaults), 'configDefaults, when given, must be an object of itch-io-kit.cfg defaults for the console (the rung under the user\'s files); default {}');
+
   if (p.length) throw new KitError(p);
   return Object.freeze({
     ...spec,
     command: spec.command ?? `${spec.id}-itch`,
     licence: spec.licence ?? 'Apache-2.0',
+    configDefaults: spec.configDefaults ?? {},
     emulator: Object.freeze({ versionFile: null, ...spec.emulator }),
-    shell: Object.freeze({ assets: [], fallbackIcon: null, ...spec.shell }),
+    shell: Object.freeze({ assets: [], fallbackIcon: null, storagePrefix: 'console-kit', ...spec.shell }),
     itch: Object.freeze({ scenes: {}, titleFrame: null, ...(spec.itch ?? {}) }),
     romCheck: Object.freeze({ presses: null, skipColumns: 0, ...(spec.romCheck ?? {}) }),
     vendor: spec.vendor ?? null,

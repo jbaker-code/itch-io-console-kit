@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1020",
+  "state": "open",
+  "headline": "FUTURE: optional shell config flag to let the user download the ROM from the browser page",
+  "labels": [
+    "future"
+  ],
+  "summary": "Default-OFF shell.allowRomDownload flag that adds a Download ROM affordance in the browser shell, reusing the kit rom module bytes + Blob download. Main open question is the itch.io iframe sandbox allow-downloads caveat.",
+  "context": "Idea (Jason, session-0006 — not for the kit-polish epic; future / possible Stage-B or a later epic).\n\nAdd an optional, default-OFF config flag (e.g. `shell.allowRomDownload`) that surfaces a \"Download ROM\" affordance in the browser shell. Resolves through the layered `itch-io-kit.cfg` system built in Phase 02. Console-neutral: the shell stays agnostic and asks the kit's rom module for the ROM bytes + a filename, exactly as the Phase-10 ROM zip does. Mechanically small — wrap the bytes in a Blob and click a synthetic `<a download>`; no new data path (the single-file build already inlines the ROM).\n\nLegal posture (why it MUST be default-off, explicit opt-in): handing the ROM out of the live page is the same act as shipping it in the ROM zip (#1018). Fine when the consumer owns the ROM (e.g. their own homebrew), not fine when a kit wraps someone else's ROM. Default off + explicit flag mirrors how the ROM zip was gated, so a stranger's build never leaks a download it is not entitled to give.\n\nitch.io CAVEAT (verify FIRST, before promising the feature): the shell runs inside itch.io's `<iframe>`. Iframe-initiated downloads require `allow-downloads` in the frame's sandbox attribute, which itch.io controls, not us. So the download may silently no-op on the itch.io page even though it works in Electron and in the single-file build opened directly. This must be tested on a real itch.io page before the feature is promised, and the shell should degrade gracefully (a visible notice if the download is blocked) rather than appear broken. This caveat is the main open question for the idea.\n\nBreadcrumbs: session-0006 notes; relates to Phase 10 ROM zip (`dev/20261216-kit-polish/10-romzip-licenses/`) and the config system (`dev/20261216-kit-polish/02-*`). Console-neutrality rule: the flag + Blob-download are SDK; any console-specific wording stays a kit-contract concern.\n",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T21:41:30-08:00",
+    "updatedAt": "2026-12-16T21:41:30-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T21:41:30-08:00",
+      "op": "create"
+    },
+    {
+      "at": "2026-12-16T21:41:30-08:00",
+      "op": "edit",
+      "field": "context",
+      "value": "Idea (Jason, session-0006 — not for the kit-polish epic; future / possible Stage-B or a later epic).\n\nAdd an optional, default-OFF config flag (e.g. `shell.allowRomDownload`) that surfaces a \"Download ROM\" affordance in the browser shell. Resolves through the layered `itch-io-kit.cfg` system built in Phase 02. Console-neutral: the shell stays agnostic and asks the kit's rom module for the ROM bytes + a filename, exactly as the Phase-10 ROM zip does. Mechanically small — wrap the bytes in a Blob and click a synthetic `<a download>`; no new data path (the single-file build already inlines the ROM).\n\nLegal posture (why it MUST be default-off, explicit opt-in): handing the ROM out of the live page is the same act as shipping it in the ROM zip (#1018). Fine when the consumer owns the ROM (e.g. their own homebrew), not fine when a kit wraps someone else's ROM. Default off + explicit flag mirrors how the ROM zip was gated, so a stranger's build never leaks a download it is not entitled to give.\n\nitch.io CAVEAT (verify FIRST, before promising the feature): the shell runs inside itch.io's `<iframe>`. Iframe-initiated downloads require `allow-downloads` in the frame's sandbox attribute, which itch.io controls, not us. So the download may silently no-op on the itch.io page even though it works in Electron and in the single-file build opened directly. This must be tested on a real itch.io page before the feature is promised, and the shell should degrade gracefully (a visible notice if the download is blocked) rather than appear broken. This caveat is the main open question for the idea.\n\nBreadcrumbs: session-0006 notes; relates to Phase 10 ROM zip (`dev/20261216-kit-polish/10-romzip-licenses/`) and the config system (`dev/20261216-kit-polish/02-*`). Console-neutrality rule: the flag + Blob-download are SDK; any console-specific wording stays a kit-contract concern.\n"
+    }
+  ]
+}

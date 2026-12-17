@@ -71,7 +71,7 @@ function pngSize(file) {
 test('dev shots: four PNGs of 960 × 720, and older shots are moved aside, not deleted', async () => {
   test.setTimeout(90_000);
   const out = path.join(scratch('dev-shots'), 'shots');
-  const run = () => spawnSync(process.execPath, [path.join(ROOT, 'bin/fixture-itch'), 'dev', 'shots', '--out', out], { cwd: ROOT, encoding: 'utf8' });
+  const run = () => spawnSync(process.execPath, [path.join(ROOT, 'bin/fixture-itch'), 'dev', 'shots', '--game', 'example', '--out', out], { cwd: ROOT, encoding: 'utf8' });
   const first = run();
   expect(first.status, first.stderr).toBe(0);
   const names = ['01-start.png', '02-game.png', '03-overlay.png', '04-about.png'];

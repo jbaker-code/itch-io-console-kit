@@ -22,9 +22,9 @@ function fake() {
 }
 const write = (root, rel, text) => { const f = path.join(root, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); };
 
-test('planSteps: icon, single, itch zip, images, listing, electron, in that order, each through its verb', () => {
+test('planSteps: icon, single, itch zip, images, listing, rom zip, electron, in that order, each through its verb', () => {
   const steps = planSteps({ game: 'g', os: 'mac', command: CMD });
-  assert.deepEqual(steps.map((s) => s.args.slice(0, 2).join(' ')), ['build icon', 'build single', 'itch zip', 'itch images', 'itch listing', 'electron build']);
+  assert.deepEqual(steps.map((s) => s.args.slice(0, 2).join(' ')), ['build icon', 'build single', 'itch zip', 'itch images', 'itch listing', 'build rom', 'electron build']);
   assert.deepEqual(steps.at(-1).args, ['electron', 'build', '--os', 'mac', '--game', 'g']);
   assert.ok(steps.every((s) => s.args.includes('--game')));
   assert.deepEqual(planSteps({ os: 'all' }).at(-1).args, ['electron', 'build']);
@@ -42,25 +42,25 @@ test('runBuildAll: runs every step in order, writes build.log and build.json und
     const spawn = (step, fd) => {
       seen.push(step.args.join(' '));
       fs.writeSync(fd, `output of ${step.id}\n`);
-      if (step.id === 'single') write(f.root, 'dist/single-file/g.html', '<html>');
+      if (step.id === 'single') write(f.root, 'itch-io-kit/dist/single-file/g.html', '<html>');
       if (step.id === 'electron') fs.writeSync(fd, 'run folder /tmp/itch-io-console-kit/electron/run-X-1-abc123\n');
-      if (step.id === 'electron') write(f.root, 'dist/electron/g-1.0.0-mac-arm64.zip', 'zip!');
+      if (step.id === 'electron') write(f.root, 'itch-io-kit/dist/electron/g-1.0.0-mac-arm64.zip', 'zip!');
       return { status: 0 };
     };
     const { code, record, buildDir } = runBuildAll({ root: f.root, command: CMD, game: 'example', os: 'mac', doctorText: 'doctor said ok', spawn, stamp: '20261201-100000', out: (s) => lines.push(s) });
     assert.equal(code, 0);
-    assert.deepEqual(seen.map((a) => a.split(' ').slice(0, 2).join(' ')), ['build icon', 'build single', 'itch zip', 'itch images', 'itch listing', 'electron build']);
+    assert.deepEqual(seen.map((a) => a.split(' ').slice(0, 2).join(' ')), ['build icon', 'build single', 'itch zip', 'itch images', 'itch listing', 'build rom', 'electron build']);
     assert.equal(buildDir, path.join(f.root, 'tmp', 'builds', 'build-20261201-100000'));
     const json = JSON.parse(fs.readFileSync(path.join(buildDir, 'build.json'), 'utf8'));
     assert.equal(json.ok, true);
     assert.equal(json.electronRunFolder, '/tmp/itch-io-console-kit/electron/run-X-1-abc123', 'build.json points at the electron scratch folder like build.log does');
-    assert.deepEqual(json.steps.map((s) => s.id), ['doctor', 'icon', 'single', 'itch-zip', 'itch-images', 'itch-listing', 'electron']);
-    assert.deepEqual(json.outputs, [{ file: 'dist/electron/g-1.0.0-mac-arm64.zip', bytes: 4 }, { file: 'dist/single-file/g.html', bytes: 6 }]);
+    assert.deepEqual(json.steps.map((s) => s.id), ['doctor', 'icon', 'single', 'itch-zip', 'itch-images', 'itch-listing', 'rom-zip', 'electron']);
+    assert.deepEqual(json.outputs, [{ file: 'itch-io-kit/dist/electron/g-1.0.0-mac-arm64.zip', bytes: 4 }, { file: 'itch-io-kit/dist/single-file/g.html', bytes: 6 }]);
     assert.deepEqual(record.outputs, json.outputs);
     const log = fs.readFileSync(path.join(buildDir, 'build.log'), 'utf8');
     assert.match(log, /doctor said ok[\s\S]*output of icon[\s\S]*output of single[\s\S]*output of electron/);
-    assert.equal(lines.filter((l) => /^\[\d\/7\]/.test(l) && /ok/.test(l)).length, 7, 'one ok line per stage, the doctor included');
-    assert.ok(lines.some((l) => l.includes('dist/single-file/g.html  6 bytes')), 'ends with every output path and size');
+    assert.equal(lines.filter((l) => /^\[\d\/8\]/.test(l) && /ok/.test(l)).length, 8, 'one ok line per stage, the doctor included');
+    assert.ok(lines.some((l) => l.includes('itch-io-kit/dist/single-file/g.html  6 bytes')), 'ends with every output path and size');
     assert.ok(lines.at(-1).includes('tmp/builds/build-20261201-100000'));
   } finally { f.done(); }
 });
@@ -97,8 +97,8 @@ test('runBuildAll: with too little free disk nothing is built and no folder is m
 test('listOutputs: nested files sorted with sizes, dot files skipped, a missing folder is empty', () => {
   const f = fake();
   try {
-    write(f.root, 'dist/b/x.txt', '12'); write(f.root, 'dist/a.txt', '1'); write(f.root, 'dist/.DS_Store', 'x');
-    assert.deepEqual(listOutputs(path.join(f.root, 'dist')), [{ file: 'a.txt', bytes: 1 }, { file: 'b/x.txt', bytes: 2 }]);
+    write(f.root, 'itch-io-kit/dist/b/x.txt', '12'); write(f.root, 'itch-io-kit/dist/a.txt', '1'); write(f.root, 'itch-io-kit/dist/.DS_Store', 'x');
+    assert.deepEqual(listOutputs(path.join(f.root, 'itch-io-kit/dist')), [{ file: 'a.txt', bytes: 1 }, { file: 'b/x.txt', bytes: 2 }]);
     assert.deepEqual(listOutputs(path.join(f.root, 'nope')), []);
     assert.equal(formatSize(1536), '1.5 KB');
   } finally { f.done(); }
@@ -132,8 +132,8 @@ test('runBuildAll: a skipped listing step is not run, is said so, and the electr
     const spawn = (step, fd) => { seen.push(step.id); fs.writeSync(fd, `output of ${step.id}\n`); return { status: step.id === 'itch-listing' ? 1 : 0 }; };
     const { code, record, buildDir } = runBuildAll({ root: f.root, command: CMD, os: 'mac', hasListing: false, spawn, stamp: '20261201-100001', out: (s) => lines.push(s) });
     assert.equal(code, 0);
-    assert.deepEqual(seen, ['icon', 'single', 'itch-zip', 'itch-images', 'electron']);
-    assert.ok(lines.some((l) => /^\[6\/7\] itch listing: skipped \(no itch-listing\.md/.test(l)), lines.join('\n'));
+    assert.deepEqual(seen, ['icon', 'single', 'itch-zip', 'itch-images', 'rom-zip', 'electron']);
+    assert.ok(lines.some((l) => /^\[6\/8\] itch listing: skipped \(no itch-listing\.md/.test(l)), lines.join('\n'));
     assert.match(record.steps.find((s) => s.id === 'itch-listing').skipped, /itch listing --init/);
     assert.match(fs.readFileSync(path.join(buildDir, 'build.log'), 'utf8'), /skipped: no itch-listing\.md/);
   } finally { f.done(); }

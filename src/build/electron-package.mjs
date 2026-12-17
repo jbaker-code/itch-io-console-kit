@@ -14,7 +14,7 @@
  *   buildTarget({ eb, appDir, out, os, arch, appId, productName, copyright, electronVersion, icon, electronDist })
  *       → the unpacked app electron-builder left: <out>/mac-arm64|mac/<productName>.app, <out>/win-unpacked|win-arm64-unpacked
  *   planZip({ root, gameDir, kit, config, harnessVersion, listing, os, arch }) → { zipName, folder, appName, entries, readme, expect }
- *       entries [{ name, source?, bytes?, fromDist?, insideApp? }]: README.txt, the licence files from notices.mjs (Electron's
+ *       entries [{ name, source?, bytes?, fromDist?, insideApp? }]: README.txt, the licence files from notices.mjs (under licenses/; Electron's
  *       own read from the release zip, `fromDist`), the privacy text and the game's pass-through files; expect is the
  *       list assertZipContains wants (the app binary, app.asar, every entry, Electron's licences where they belong).
  *   assembleFolder({ plan, app, stageDir, electronZip }) → the folder "<folder>/" holding the app (moved, not copied) and
@@ -147,9 +147,9 @@ function planZip({ root, gameDir, kit, config, harnessVersion, listing, os: whic
   const appName = config.desktop.appName;
   const entries = [{ name: 'README.txt', bytes: Buffer.from(notices.readme, 'utf8') }];
   for (const f of notices.licenceFiles) {
-    if (f.owner === 'electron') { entries.push({ name: f.name, fromDist: f.fromDist, insideApp: f.insideApp }); continue; }
+    if (f.owner === 'electron') { entries.push({ name: f.zipPath, fromDist: f.fromDist, insideApp: f.insideApp, leaf: f.name }); continue; }
     if (!f.source || !fs.existsSync(f.source)) throw new PackageError(`licence file ${f.name} has no source file (${f.source ?? 'none'})`);
-    entries.push({ name: f.name, source: f.source });
+    entries.push({ name: f.zipPath, source: f.source });
   }
   if (listing.privacy) entries.push({ name: path.posix.basename(listing.privacy), source: path.join(gameDir, listing.privacy) });
   for (const f of notices.passThrough) entries.push({ name: f.name, source: f.source });
@@ -171,13 +171,15 @@ function assembleFolder({ plan, app, stageDir, electronZip }) {
   const notes = [];
   for (const e of plan.entries) {
     const dest = e.insideApp ? path.join(appDest, e.name) : path.join(folder, e.name);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });   // licenses/
     if (e.bytes) fs.writeFileSync(dest, e.bytes);
     else if (e.source) fs.copyFileSync(e.source, dest);
     else if (e.fromDist) {
-      if (e.insideApp && fs.existsSync(dest)) continue;   // electron-builder put it next to the exe already
+      const loose = e.insideApp ? path.join(appDest, e.leaf) : null;   // electron-builder put it next to the exe: move it into licenses/ (a move, nothing deleted)
+      if (loose && fs.existsSync(loose)) { fs.renameSync(loose, dest); continue; }
       if (!electronZip) throw new PackageError(`no Electron release zip to take ${e.name} from`);
       fs.writeFileSync(dest, run('unzip', ['-p', electronZip, e.fromDist], { encoding: 'buffer' }));
-      if (e.insideApp) notes.push(`${e.name} was not next to the exe; copied from ${path.basename(electronZip)}`);
+      if (e.insideApp) notes.push(`${e.leaf} was not next to the exe; copied from ${path.basename(electronZip)}`);
     }
   }
   return { folder, notes };

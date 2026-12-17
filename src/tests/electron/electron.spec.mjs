@@ -19,7 +19,7 @@
  *
  * The suite runs against a kit folder: CONSOLE_KIT_ROOT (the CLI's `electron test` sets it), else the fixture kit's scratch copy that
  * `node src/tests/electron/lib/build-fixture-zips.mjs` (the pretest:electron step) builds under os.tmpdir()/itch-io-console-kit/fixture-kit/.
- * It checks the zips of the game folder the build uses (game/ with a ROM in it, else example/): CONSOLE_KIT_GAME=<dir>, or
+ * It checks the zips of the game folder the build uses (the game folder with a ROM in it, in the kit's own repo example/): CONSOLE_KIT_GAME=<dir>, or
  * the CLI's `electron test --game <dir>`, names another one.
  * CONSOLE_KIT_ELECTRON_DIST=<dir> reads the zips from <dir> instead of dist/electron/ (to point the suite at a broken copy).
  */
@@ -35,7 +35,7 @@ import { namesFor, DESKTOP_TARGETS } from '../../build/names.mjs';
 import { buildNotices } from '../../build/notices.mjs';
 import { loadKit } from '../../kit/load-kit.mjs';
 import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
-import { planZip, assertZipContains, inspectAsar, readFromZip } from '../../build/electron-package.mjs';
+import { planZip, assertZipContains, inspectAsar, readFromZip, listZip } from '../../build/electron-package.mjs';
 import { appPackage } from '../../build/electron-app.mjs';
 import { place, FRAME } from '../../electron/window-state.js';
 import { scratchRoot, scratchDir } from '../../build/scratch-root.mjs';
@@ -46,16 +46,19 @@ const { kit } = await loadKit({ kitFile: path.join(KIT_ROOT, 'src/kit.mjs'), roo
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const REPO_URL = kit.repoUrl;
-// the same folder the build picks (game/ when it holds a ROM, else example/); CONSOLE_KIT_GAME=<dir> (`<command> electron test --game <dir>`) names another
-const GAME = resolveGameFolder({ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process.env.CONSOLE_KIT_GAME || null }).dir;
-const { config, harnessVersion } = loadConfig(GAME, { harnessRoot: KIT_ROOT });
+// the same folder the build picks (the game folder when it holds a ROM); in the kit's own repo, where resolveGameFolder no longer falls back to example/, the example game (the one `sample` and the fixture zips build);
+// CONSOLE_KIT_GAME=<dir> (`<command> electron test --game <dir>`) names another
+const OWN_EXAMPLE = path.resolve(KIT_ROOT, 'example');
+const GAME = resolveGameFolder({ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process.env.CONSOLE_KIT_GAME || (PROJECT_ROOT === KIT_ROOT ? OWN_EXAMPLE : null) }).dir;
+// projectRoot as the build passes it, so the project's itch-io-kit.cfg is read (found by the stranger suite: without it the zip name came from the ROM, not the configured title)
+const { config, harnessVersion } = loadConfig(GAME, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
 const LISTING = listGameFolder(GAME, { kit });
 const D = config.desktop;
 const SINGLE = path.join(PROJECT_ROOT, outputNames(config).singleFile);
-const DIST = process.env.CONSOLE_KIT_ELECTRON_DIST ? path.resolve(process.env.CONSOLE_KIT_ELECTRON_DIST) : path.join(PROJECT_ROOT, 'dist/electron');
+const DIST = process.env.CONSOLE_KIT_ELECTRON_DIST ? path.resolve(process.env.CONSOLE_KIT_ELECTRON_DIST) : path.join(PROJECT_ROOT, 'itch-io-kit/dist/electron');
 const zipOf = (os_, arch) => path.join(DIST, path.basename(outputNames(config, { os: os_, arch }).desktopZip));
 const HOST = { os: 'mac', arch: process.arch };
-const UI_KEY = `console-kit:${config.slug}:ui:v1`;
+const UI_KEY = `${kit.shell.storagePrefix}:${config.slug}:ui:v1`;
 const pkgOpts = appPackage(config, { kit }).consoleKit;
 const VOLUME = config.shell.volume;   // the kit schema's default master gain
 
@@ -129,6 +132,24 @@ test('boot: the start screen with no errors, at <scheme>://app, renderer locked 
     expect(facts).toEqual({ name: D.appName, userData: l.userData, packaged: true, lock: false });
     // let the start screen sit for a moment: an error thrown after the first paint counts too
     await l.page.waitForTimeout(500);
+    expect(l.errors, l.errors.join('\n')).toEqual([]);
+  } finally { await l.app.close(); }
+});
+
+test('touch: the desktop app never shows the touch pad, not even with touch input switched on and features.touchControls on', async () => {
+  expect(config.features.touchControls, 'the fixture\'s example sets nothing and the schema default is on (auto-show), so only the browser-vs-app gate can keep the pad away').toBe(true);
+  const l = await launch();
+  try {
+    // emulate touch hardware (navigator.maxTouchPoints > 0) and reload, so the touch check passes and only the wrapper check can keep the pad away
+    const cdp = await l.page.context().newCDPSession(l.page);
+    await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await l.page.reload();
+    await expect.poll(() => l.page.evaluate(() => typeof window.__consoleKit), { timeout: 30_000 }).toBe('object');
+    const facts = await l.page.evaluate(() => ({ points: navigator.maxTouchPoints, platform: window.__consoleKit.screen().platform, touch: window.__consoleKit.screen().touch, layer: document.getElementById('console-kit-touch').innerHTML, hidden: document.getElementById('console-kit-touch').hidden }));
+    expect(facts.points, 'the control: touch is reported to the page').toBeGreaterThan(0);
+    expect(facts, 'the wrapper has no preload, so platform.provided is false here: the user agent and scheme checks keep the pad away').toMatchObject({ touch: null, layer: '', hidden: true });
+    await l.page.evaluate(() => window.__consoleKit.startGame());
+    await expect(l.page.locator('[data-touch]')).toHaveCount(0);
     expect(l.errors, l.errors.join('\n')).toEqual([]);
   } finally { await l.app.close(); }
 });
@@ -246,6 +267,11 @@ for (const t of DESKTOP_TARGETS) {
     const plan = planZip({ root: KIT_ROOT, gameDir: GAME, kit, config, harnessVersion, listing: LISTING, os: t.os, arch: t.arch });
     expect(assertZipContains(zip, plan.expect)).toEqual([]);
     expect(await inspectAsar(zip, plan.asar, { single: SINGLE, version: config.version, kit, projectRoot: PROJECT_ROOT })).toEqual([]);
+    // #1019: every licence file is in a licenses/ folder (beside the README, and inside the app folder on Windows), none loose at either root
+    const names = listZip(zip);
+    const looseLicence = (p) => /^(LICENSE|NOTICE|OFL|COPYING)/i.test(path.posix.basename(p)) && !/\/licenses\//.test(p) && p.split('/').length <= (t.os === 'mac' ? 2 : 3);
+    expect(names.filter(looseLicence), 'no licence file loose in the zip folder or beside the exe').toEqual([]);
+    expect(names).toContain(`${plan.folder}/licenses/NOTICE.console-kit.txt`);
     const readme = readFromZip(zip, `${plan.folder}/README.txt`).toString('utf8');
     expect(readme).toBe(buildNotices({ root: KIT_ROOT, gameDir: GAME, listing: LISTING, config, harnessVersion, target: 'electron', os: t.os, arch: t.arch, kit }).readme);
     if (t.os === 'mac') {

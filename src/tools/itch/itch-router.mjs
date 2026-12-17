@@ -12,7 +12,7 @@
  *   <command> itch zip [--game <dir>] [--out <dir>] [--single <file>]
  *                               # <out>/<slug>-html5.zip (out defaults to dist/itch-io): index.html (the single file,
  *                               #   dist/single-file/<slug>.html unless --single names another, which must be fresh),
- *                               #   README.txt, the licence files and the game's pass-through files, flat; refuses
+ *                               #   README.txt, the licence files (in licenses/) and the game's pass-through files, flat apart from licenses/; refuses
  *                               #   what breaks itch's limits; an older, different zip moves to tmp/safe-to-delete/itch-io/
  *   <command> itch images [--game <dir>] [--out <dir>] [--single <file>]
  *                               # cover, three screenshots, social image, favicon, rendered from the single file
@@ -50,7 +50,7 @@ import { LISTING_FILE } from '../../build/shell-texts.mjs';
 
 const SUITE = "itch";
 const DEFAULT_VERB = null;
-const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli, paths: PATHS } = await routerKit();
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const OPTS = ['game', 'out', 'zip', 'only'];
@@ -94,10 +94,10 @@ function setup(verb, args, allowed) {
   const { opts, error } = parseOpts(args, allowed);
   if (error) { process.stderr.write(`${command} ${SUITE} ${verb}: ${error}\nusage:\n${VERBS[verb].usage}\n`); return { code: 2 }; }
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS });
     const listing = listGameFolder(dir, { kit });
-    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: KIT_ROOT });
-    const outDir = opts.out ? path.resolve(process.cwd(), opts.out) : path.join(PROJECT_ROOT, path.dirname(outputNames(config).itchZip));
+    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
+    const outDir = opts.out ? path.resolve(process.cwd(), opts.out) : path.resolve(PROJECT_ROOT, path.dirname(outputNames(config, { projectRoot: PROJECT_ROOT }).itchZip));
     return { opts, dir, listing, config, harnessVersion, outDir };
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} ${verb}: ${err.message}\n`);
@@ -112,7 +112,7 @@ function itchZip(args) {
     const singleFile = s.opts.single ? path.resolve(process.cwd(), s.opts.single) : undefined;
     const plan = planItchZip({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: s.dir, kit, listing: s.listing, config: s.config, singleFile });
     const r = writeItchZip({ root: PROJECT_ROOT, plan, outDir: s.outDir, moveAside });
-    process.stdout.write(`${r.unchanged ? 'unchanged' : 'zip ->'} ${shown(r.zipFile)} ${r.bytes} bytes (${r.names.length} files, system zip -X -j)\n`);
+    process.stdout.write(`${r.unchanged ? 'unchanged' : 'zip ->'} ${shown(r.zipFile)} ${r.bytes} bytes (${r.names.length} files, system zip -X -D)\n`);
     for (const n of r.names) process.stdout.write(`  ${n}\n`);
     if (r.aside) process.stdout.write(`the previous zip moved to ${shown(r.aside)}\n`);
     return 0;
@@ -133,9 +133,9 @@ async function itchImages(args) {
     process.stderr.write(`${command} ${SUITE} images: needs the @playwright/test dev dependency (npm install): ${err.message}\n`);
     return 1;
   }
-  const names = outputNames(s.config);
-  let faviconFile = path.join(PROJECT_ROOT, iconNames(s.config).favicon.file);
-  const singleFile = s.opts.single ? path.resolve(process.cwd(), s.opts.single) : path.join(PROJECT_ROOT, names.singleFile);
+  const names = outputNames(s.config, { projectRoot: PROJECT_ROOT });
+  let faviconFile = path.resolve(PROJECT_ROOT, iconNames(s.config, { projectRoot: PROJECT_ROOT }).favicon.file);
+  const singleFile = s.opts.single ? path.resolve(process.cwd(), s.opts.single) : path.resolve(PROJECT_ROOT, names.singleFile);
   const scratch = fs.mkdtempSync(path.join(scratchDir(PROJECT_ROOT, 'itch-images'), 'run-'));
   try {
     if (!fs.existsSync(faviconFile) && s.opts.out) {

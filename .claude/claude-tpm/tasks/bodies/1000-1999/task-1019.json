@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1019",
+  "state": "finished",
+  "headline": "LICENSES-FOLDER: Collect license/NOTICE files into a licenses/ subfolder in packaged outputs (core)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "core"
+  ],
+  "summary": "The Electron Mac app (and likely the itch zip) dumps many license/NOTICE files in the package root. Move them into a licenses/ subfolder since there are so many. First determine where they come from (electron-builder bundling dependency licenses vs our NOTICE.console-kit.txt / license copying) to confirm it is SDK-fixable and not just what the consuming project did. Apply across the itch zip, the Electron app, and the new ROM zip. New item from Jason 2026-12-16.",
+  "context": "Added by Jason 2026-12-16. Touches core Electron packaging + itch zip assembly + the NOTICE/license trail (NOTICE.console-kit.txt must still ship).",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T16:57:20-08:00",
+    "updatedAt": "2026-12-16T22:08:42-08:00",
+    "startedAt": null,
+    "endedAt": "2026-12-16T22:08:42-08:00",
+    "reopenedAt": null
+  },
+  "endAction": {
+    "note": "Stage A delivered (Phase 10, verifier PASS). licenses/ subfolder applied across itch zip, mac Electron app, and ROM zip; NOTICE.console-kit.txt preserved under licenses/. Source confirmed as our own copying (electron-builder bundles no node_modules licences). itch-verify.mjs + doctor.mjs updated to allow/expect the licenses/ prefix.",
+    "refs": []
+  },
+  "history": [
+    {
+      "at": "2026-12-16T16:57:20-08:00",
+      "op": "create"
+    },
+    {
+      "at": "2026-12-16T22:08:42-08:00",
+      "op": "state",
+      "from": "open",
+      "to": "finished"
+    }
+  ]
+}

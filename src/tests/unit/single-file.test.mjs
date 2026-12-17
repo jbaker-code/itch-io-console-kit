@@ -28,7 +28,7 @@ import { tokenize } from '../../build/inline.mjs';
 import { fitScale, createDisplay } from '../../shell/runtime/display.mjs';
 import { framesDue, createLoop } from '../../shell/runtime/loop.mjs';
 import { SDK_ROOT } from '../../kit/sdk-paths.mjs';
-import { fixtureKit, FIXTURE_DIR } from '../lib/fixture-kit.mjs';
+import { fixtureKit, copyFixtureKit, FIXTURE_DIR } from '../lib/fixture-kit.mjs';
 import { scratchRoot } from '../../build/scratch-root.mjs';
 
 const kit = await fixtureKit();
@@ -66,7 +66,7 @@ test('the page: doctype, then the banner, tokens gone, CSS, config, ROM and one 
   assert.equal(html.match(/<canvas id="console-kit-screen"/g).length, 1);
   const p = parts(html);
   assert.match(p.style, /\/\* ── @jbaker-code\/itch-io-console-kit\/src\/shell\/styles\/base\.css \*\/\n/);
-  assert.equal(built.outFile, 'dist/single-file/fixture-demo.html');
+  assert.equal(built.outFile, 'itch-io-kit/dist/single-file/fixture-demo.html');
   assert.equal(built.romFile, 'game.fix');
   assert.equal(built.modules.at(-1), 'src/shell/entry.mjs');
   assert.ok(built.modules.includes('@jbaker-code/itch-io-console-kit/src/shell/boot.mjs'), 'the SDK\'s boot is folded in, labelled by package');
@@ -428,4 +428,23 @@ test('createLoop: frames at the console rate off a faster or slower display, ren
   assert.equal(loop.running, false);
   assert.equal(queue.length, 0);
   assert.throws(() => createLoop({ frameMs: 0, runFrame() {}, render() {}, schedule() {}, cancel() {}, now: () => 0 }), /frameMs must be positive/);
+});
+
+test('the embedded page config leaves out <placeholder> metadata, and keeps real values', async () => {
+  const copy = await copyFixtureKit();
+  try {
+    const file = path.join(copy.dir, 'example/build-config.json');
+    const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
+    Object.assign(cfg, { shareUrl: 'https://<itch-user>.itch.io/<slug>', copyright: 'Copyright <year>, <company>.', contactEmail: '<contact-email>' });
+    fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
+    const page = buildSingleFile({ root: copy.dir, gameDir: 'example', kit });
+    const embedded = JSON.parse(parts(page.html).config);
+    for (const k of ['shareUrl', 'copyright', 'contactEmail']) assert.ok(!(k in embedded), `${k} left out`);
+    assert.doesNotMatch(parts(page.html).config, /\\u003c|</, 'no < marker (raw or escaped) in the embedded config');
+    assert.equal(embedded.title, cfg.title, 'a real value stays');
+    // a real value is kept
+    cfg.contactEmail = 'me@example.com';
+    fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
+    assert.equal(JSON.parse(parts(buildSingleFile({ root: copy.dir, gameDir: 'example', kit }).html).config).contactEmail, 'me@example.com');
+  } finally { copy.cleanup(); }
 });

@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1005",
+  "state": "open",
+  "headline": "M5: Build and release should own only what the kit made in dist/ (core)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "core"
+  ],
+  "summary": "build all (core build-all.mjs listOutputs) lists every file in dist/ as its output, including the project own ROMs, prototypes and a trailer, and release snapshot (release.mjs planSnapshot) would copy them all into a release. List and snapshot only kit-produced artifacts, and add an output-folder setting (for example dist/itch) for projects that already use dist/.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section M5.",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:08-08:00",
+    "updatedAt": "2026-12-16T14:56:08-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:08-08:00",
+      "op": "create"
+    }
+  ]
+}

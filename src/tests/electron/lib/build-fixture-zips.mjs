@@ -35,5 +35,5 @@ for (const name of ['electron', 'electron-builder', '@playwright', '@electron'])
   if (!fs.existsSync(link) && fs.existsSync(path.join(SDK_ROOT, 'node_modules', name))) fs.symlinkSync(path.join(SDK_ROOT, 'node_modules', name), link, 'dir');
 }
 const osFlag = process.argv.includes('--os') ? process.argv[process.argv.indexOf('--os') + 1] : (process.platform === 'win32' ? 'win' : 'mac');
-const r = run(['electron', 'build', '--os', osFlag, '--arch', process.arch === 'arm64' ? 'arm64' : 'x64']);
+const r = run(['electron', 'build', '--game', 'example', '--os', osFlag, '--arch', process.arch === 'arm64' ? 'arm64' : 'x64']);
 process.exit(r.status ?? 1);

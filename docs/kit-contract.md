@@ -20,8 +20,8 @@ A console kit follows this directory layout (required files are marked; remainin
 package.json                        required: name, version (shown on about screen), "type": "module"
 LICENSE  NOTICE                     required: kit license and notice, bundled into zips and about screen
 bin/<command>                       required: CLI entry point (3 lines wrapping createDispatcher; see section 13)
-example/                            complete game folder used by tests; SDK fallback when game/ has no ROM
-game/                               user game folder (ROM, build-config.json, privacy-policy.txt, about.md, icon, itch-listing.md)
+example/                            complete game folder used by tests and by `<command> sample`; never a fallback when a project's game folder has no ROM
+game/                               optional: the kit's own working game folder while developing it (a consumer's lives in itch-io-kit/game/: ROM, privacy-policy.txt, about.md, icon, itch-listing.md)
 src/kit.mjs                         required: kit manifest (section 1)
 src/console.mjs                     browser-safe constants (DISPLAY, PAD, THEME_DEFAULT), imported by kit.mjs and entry.mjs
 src/build/schema.mjs                required: config schema module (section 2)
@@ -33,7 +33,7 @@ src/shell/styles/theme-<id>.css     required: kit theme stylesheet (section 9)
 src/assets/                         optional: non-module scripts/binaries for shell.assets, custom fonts
 ```
 
-`kit.root` is the absolute path to this kit directory. All kit-owned files (`game/`, `example/`, `dist/`, `tmp/`, `LICENSE`, `NOTICE`, `package.json`, vendored emulator, stylesheets, entry module) resolve from `kit.root`. SDK-owned files resolve from the SDK's own location.
+`kit.root` is the absolute path to this kit directory. All kit-owned files (`example/`, `LICENSE`, `NOTICE`, `package.json`, vendored emulator, stylesheets, entry module) resolve from `kit.root`. A project's own files (`itch-io-kit.cfg`, `itch-io-kit/game/`, `itch-io-kit/dist/`, `itch-io-kit/releases/`, `tmp/`) resolve from `projectRoot`, which is `kit.root` only when the kit is built in its own repo. SDK-owned files resolve from the SDK's own location.
 
 ## 1. Manifest (`src/kit.mjs`)
 
@@ -54,19 +54,21 @@ src/assets/                         optional: non-module scripts/binaries for sh
 | `pad` | yes | Pad geometry object (section 5). |
 | `createAdapter` | yes | Adapter factory function (section 6). |
 | `emulator` | yes | `{ id, name, licence, licenceFile, licenceName, versionFile? }` (section 7). |
-| `texts` | yes | `{ aiStatement, licenceSentence, licenceCommentIntro }` (section 8). |
-| `shell` | yes | `{ entry, styleDirs, assets?, fallbackIcon? }` (section 9). |
+| `texts` | yes | `{ aiStatement, licenceSentence, licenceCommentIntro, romHowToRun? }` (section 8). |
+| `shell` | yes | `{ entry, styleDirs, assets?, fallbackIcon?, storagePrefix? }` (section 9). `storagePrefix` is read from here by the SDK's tests and tools and by nothing else; the kit's browser entry passes the same constant to `boot()`. |
 | `vendor` | no | `null` (default) or vendoring update spec (section 11). |
 | `command` | no | CLI command name matching `/^[a-z][a-z0-9-]*$/` (default `<id>-itch`). Overridden by `loadKit` with the dispatcher's configured command so engines read `kit.command`. |
 | `licence` | no | Kit license identifier for the about screen's license list (default `Apache-2.0`). |
 | `romCheck` | no | `{ presses?: string, skipColumns?: integer >= 0 }` (section 10). Default `{ presses: null, skipColumns: 0 }`. |
 | `itch` | no | `{ scenes?: { [slug]: scene }, titleFrame?: integer >= 1 }` (section 12). Default `{ scenes: {}, titleFrame: null }` (`null` defaults to `64`). |
+| `configDefaults` | no | Object of `itch-io-kit.cfg` defaults for the console, the rung under the user's files (section 19). Default `{}`. |
+| `init` | no | `{ about?, privacy?, icon? }`: the starter text and placeholder icon `<command> init` writes (section 20). Not validated yet. |
 
 **Notes:**
 
 - `command` is populated only by `loadKit()`. Unit tests importing `src/kit.mjs` directly should load via `loadKit({ kitFile, command })` before passing the kit to functions that print command names (`renderConfigGuide`, routers).
 - A kit's `game/README.md` reserved-names documentation must list every filename returned by `reservedFor(kit)` (including `NOTICE.console-kit.txt` and `emulator.licenceName`). Export `pickupFor(kit)`, `reservedFor(kit)`, and `IGNORED_NAMES` from `build/game-folder.mjs` to assert this in tests.
-- `defineKit()` throws `KitError` (exported) whose `.problems[]` array lists every validation error (not only the first). The error message begins with `the kit manifest is not valid:` followed by one line per problem. It checks structure and types only, returning a frozen copy with defaults populated (`command`, `licence`, `emulator.versionFile: null`, `shell.assets: []`, `shell.fallbackIcon: null`, `itch: { scenes: {} }`, `romCheck`, `vendor: null`).
+- `defineKit()` throws `KitError` (exported) whose `.problems[]` array lists every validation error (not only the first). The error message begins with `the kit manifest is not valid:` followed by one line per problem. It checks structure and types only, returning a frozen copy with defaults populated (`command`, `licence`, `emulator.versionFile: null`, `shell.assets: []`, `shell.fallbackIcon: null`, `shell.storagePrefix: 'console-kit'`, `configDefaults: {}`, `itch: { scenes: {} }`, `romCheck`, `vendor: null`).
 - `verifyKit(kit)` (exported, `async`) performs behavioral validation for kit unit tests and returns `[]` on success or an array of error strings. It awaits `kit.createAdapter()` and verifies:
   1. `validateAdapter` passes.
   2. `display.width` and `display.height` match `adapter.constants`.
@@ -87,7 +89,7 @@ SECTIONS, KEYS, KEY_INDEX, TYPES, CROSS_CHECKS, NAME_PLACEHOLDERS, BUTTONS, KEY_
 Expected shapes (from the fixture):
 
 - `SECTIONS`: Array of `{ id, title, blurb }` in interactive `config walk` order.
-- `KEYS`: Array of `{ key, section, type, default, description, help?, validate(value, ctx) }` in walk order. `key` is a dotted path to a `build-config.json` leaf (e.g., `display.aspect`, `keymap.player1.a`). `validate` returns `null` when valid or a message describing the expected value (e.g., `"a non-empty string"`). `ctx` is `{ dir?, config?, files? }`.
+- `KEYS`: Array of `{ key, section, type, default, description, help?, validate(value, ctx) }` in walk order. `key` is a dotted path to a leaf of the game's config (`itch-io-kit.cfg`, or the old `build-config.json`; e.g., `display.aspect`, `keymap.player1.a`). `validate` returns `null` when valid or a message describing the expected value (e.g., `"a non-empty string"`). `ctx` is `{ dir?, config?, files? }`.
 - `KEY_INDEX`: Frozen map `{ [key]: entry }`.
 - `TYPES`: `{ [type]: { parse(text) } }` for every `type` used in `KEYS` (fixture types: `string`, `string|null`, `boolean`, `enum`, `key`, `buttons|null`, `object`, `number`).
 - `CROSS_CHECKS`: Array of `(flatConfig) => [{ key, message }]`.
@@ -95,6 +97,8 @@ Expected shapes (from the fixture):
 - `BUTTONS`: Array of button names matching `adapter.constants.buttons` as a set.
 - `KEY_CODES`: `Set` of valid `KeyboardEvent.code` strings.
 - Helpers: `RESERVED_SCHEMES`, `schemeFromSlug(slug)`, `schemaEntry(key)`, `defaultsObject()`, `hasPlaceholder(text)`.
+
+**`rom` accepts a path (kit-contract note for the kit schemas).** The SDK copies an out-of-folder ROM into `paths.game` (`resolveRomSource` in `src/build/rom-source.mjs`: a `rom` holding `/`, `\` or `..` is copied under its base name and the rest of the pipeline sees the bare name; a bare filename is unchanged; an older, different file at the destination moves aside, never deleted). The kit's `rom` validator (`vRom`) still decides what is accepted, so a kit has to relax it to take a path: valid when the base name has a ROM extension, and the "exists in the game folder" check (`ctx.files`) applies to the base name only after the copy. Until a kit does, `rom` as a path fails its own validation. `romBuild` (an SDK key, section 19) is a shell command `build all` runs first, from the project root, before the doctor (the doctor needs the ROM); a non-zero exit stops the build with that code and nothing else runs.
 
 ### Required config keys (`SDK_REQUIRED_KEYS`)
 
@@ -171,10 +175,13 @@ export const PAD = {
   ],
   names: { up: 'Up', a: 'A' },                     // ordered { button: label } for accessibility and listings
   readmeOrder: ['a', 'b', 'start'],                // button order after d-pad in generated README controls
+  touch: { dpad: ['up', 'down', 'left', 'right'], actions: ['b', 'a'], center: ['start'] },   // optional: the on-screen touch pad's layout
 };
 ```
 
 Every field is required and non-empty, and every button in `keys` and `names` must exist in `adapter.constants.buttons` (checked by `verifyKit`). Generated README controls list whichever d-pad buttons exist followed by `readmeOrder` filtered to buttons present in the schema, so consoles without Select (such as the fixture) omit it cleanly without printing `undefined`.
+
+`pad.touch` is optional and is read only by the on-screen touch pad (`src/shell/screens/touch-controls.mjs`, drawn in a browser on a touch device unless `features.touchControls` is explicitly `false`, never in the Electron app). It names which buttons go where: `dpad` (the cross at the lower left, the four directions), `actions` (the cluster at the lower right, drawn right to left so the first name is nearest the right edge) and `center` (small buttons, such as Start, between them). Names that are not in `adapter.constants.buttons` are dropped, and a button listed twice is drawn once. Without `pad.touch` the SDK derives a generic layout from what the kit already supplies: `dpad` is the directions present in `adapter.constants.buttons`, `actions` is `readmeOrder` filtered to the buttons that exist and then any other button not placed, `center` is empty. A kit with an ordinary pad needs nothing. `verifyKit` does not check `pad.touch` (unverified: add the check when a kit first supplies one). The kit's schema describes `features.touchControls` without the `(v1.1)` tag and defaults it to `true` (or omits it: the shell treats unset as on, so a kit or game that sets nothing auto-shows the pad on touch devices; only an explicit `false` turns it off, with no pad and no player toggle); a schema that still carries the tag works, because the doctor's `config-features` check no longer counts `touchControls` as unread. The touch buttons are styled by the SDK's `touch.css` with the theme's `--ui-*` properties, so a theme needs no extra rules. The player's on/off choice is stored in the `ui:v1` record as `touch` (`false` = hidden on this device, default shown).
 
 Diagram sizing is controlled by the kit's theme stylesheet (for example, `.stage[data-theme="gb"] .gb-pad`). Taller diagrams need explicit viewport-height bounds: the Game Boy kit uses a 420 x 300 handheld diagram sized with `min(400px, 60vh)` (and `min(800px, 62vh)` on large windows) because the NES theme's fixed `400px` width overflowed a 512 x 480 start screen.
 
@@ -233,10 +240,17 @@ texts: {
   aiStatement: 'Parts of this kit were written with the help of an AI model and reviewed by its author.',
   licenceSentence: ({ harnessVersion, emulatorLabel }) => `This game was built with my-kit ${harnessVersion}, which is Apache-2.0, and runs on ${emulatorLabel}.`,
   licenceCommentIntro: ['LICENCES. This file was built with my-kit and carries the licences of what it contains.', 'Each licence below is quoted in full.'],
+  romHowToRun: 'Optional. A console-specific blurb for the ROM zip, such as which flash cartridges or emulators take this console\'s ROMs.',
 }
 ```
 
-`aiStatement` must be a non-empty string, `licenceSentence` a function, and `licenceCommentIntro` an array of strings. Identifiers containing `harness` (`config.harness`, `harnessVersion`, `data-testid="about-harness-version"`) intentionally refer to the kit, not the SDK.
+`aiStatement` must be a non-empty string, `licenceSentence` a function, and `licenceCommentIntro` an array of strings. `romHowToRun` is optional (a non-empty string when present). `<command> build rom` writes `dist/rom/<slug>-rom.zip`: the raw ROM, a `licenses/` folder and `HOW-TO-RUN.txt`. The SDK writes the neutral default of that note (this zip holds a `kit.name` ROM file, not an app; play it in an emulator or on real hardware); a kit that has something console-specific to say (which flash carts or emulators suit the console) supplies `romHowToRun`, and the SDK appends it verbatim after the default text. No console fact is in the SDK's text. The fixture leaves the field unset, so the fixture proves the default. **Stage B:** the NES, Game Boy and Game Gear kits each add their own blurb (or leave it out). Identifiers containing `harness` (`config.harness`, `harnessVersion`, `data-testid="about-harness-version"`) intentionally refer to the kit, not the SDK.
+
+### Credits switches and unset metadata
+
+`credits.kit`, `credits.emulator` and `credits.claude` (default `true`, section 19) hide credit text and nothing else. `credits.kit` hides the about screen's "Built with" line and, in the README, your `licenceSentence`. `credits.claude` hides the "How this was made" paragraph on the about screen and in the README (`collectTexts` returns `ai: null`). `credits.emulator` names the emulator in the README only when `credits.kit` is also off, because `licenceSentence` names the kit and the emulator in one sentence and cannot be split; the about screen names the emulator only inside its licence expander, so it has nothing to hide there. Every licence file always ships, in a `licenses/` folder (never loose in the root of the itch zip, the desktop zip's folder or the ROM zip): LICENSE, NOTICE, `NOTICE.console-kit.txt`, the emulator's licence, the font's OFL (not in the ROM zip, which holds no font), the game's own, the README keeps its pointer to them, and the about screen keeps every licence expander. Hiding a credit does not remove the obligation behind it: the legal responsibility for what ships is the developer's.
+
+A metadata value that is `null` or still a `<placeholder>` (`copyright`, `contactEmail`, `shareUrl`, `privacyUrl`; the one rule is `isSet` in `src/shell/placeholder.mjs`) is left out of the about screen and the README, with no apology and no heading for a section that ends up empty. The README's privacy section points at a policy file only when the game folder has one. The doctor tells the developer instead: `copyright-set`, `share-url-set` and `contact-email` warn when the value is unset or a placeholder.
 
 ## 9. Shell configuration (`shell`)
 
@@ -246,6 +260,7 @@ shell: {
   styleDirs: ['src/shell/styles'],     // kit stylesheet directories, relative to root; holds theme-*.css
   assets: [],                          // non-module embedded assets (see below)
   fallbackIcon: null,                  // optional path relative to root; defaults to SDK cartridge.svg
+  storagePrefix: 'nes-itch',           // optional, default 'console-kit'; the page's localStorage prefix (see below)
 }
 ```
 
@@ -266,6 +281,7 @@ boot({ createAdapter, aspects, pad, defaultTheme, storagePrefix?, assetsPrefix?,
 
 - `boot()` calls `validateAdapter()` on the returned adapter and never throws; boot failures render in `#console-kit-error` and log to the console.
 - Migrated kits with existing player saves can preserve `localStorage` compatibility by passing their prior `storagePrefix` (for example, the NES kit passes `'nes-itch'`).
+- `shell.storagePrefix` on the manifest is the one source of the prefix. The kit's entry passes the same value to `boot({ storagePrefix })` (put it in `src/console.mjs` and import it in both `kit.mjs` and `entry.mjs`), and the core Electron test builds its key as `${kit.shell.storagePrefix}:${config.slug}:ui:v1`, so the page and the test always agree. The prefix is a manifest field only, not a config key (section 19): setting it in `itch-io-kit.cfg` is refused as an unknown key.
 - Production kit entries omit `assetsPrefix` (which must match the builder's block ID prefix `console-kit-asset-<name>`) and `win` (intended for unit tests).
 
 ### Themes
@@ -279,7 +295,7 @@ The SDK provides `font.css` (`@font-face` for Press Start 2P), so themes do not 
 --ui-light --ui-accent --ui-accent-hover --ui-focus --ui-backdrop --ui-size-s --ui-size-m --ui-size-l
 ```
 
-Themes should also style `.ui-button`, `.ui-button--primary`, `.ui-dialog`, `.dialog-title`, `.dialog-close`, `kbd`, `.hotkeys`, `.controls-list`, `.toast`, and the kit's pad class (see `theme-fixture.css` for a minimal example). The stage background color variable is `--console-kit-background`. Any `url()` in a stylesheet is inlined only if it is a `data:` URL or a relative path inside the SDK's `src/assets/` or the kit's `src/assets/`; all other URLs are rejected with an error naming both directories.
+The SDK's `touch.css` styles the touch pad (`.touch-btn`, at least 44px) from `--ui-raised`, `--ui-text`, `--ui-border`, `--ui-accent`, `--ui-font` and `--ui-size-s` with neutral fallbacks; a theme may override `.touch-btn` under its own `.stage[data-theme]`. Themes should also style `.ui-button`, `.ui-button--primary`, `.ui-dialog`, `.dialog-title`, `.dialog-close`, `kbd`, `.hotkeys`, `.controls-list`, `.toast`, and the kit's pad class (see `theme-fixture.css` for a minimal example). The stage background color variable is `--console-kit-background`. Any `url()` in a stylesheet is inlined only if it is a `data:` URL or a relative path inside the SDK's `src/assets/` or the kit's `src/assets/`; all other URLs are rejected with an error naming both directories.
 
 ### Non-module assets (`shell.assets`)
 
@@ -319,7 +335,7 @@ globalThis.__fixtureGlue = 42;
 
 `rom check` and the doctor boot check execute the ROM headless with a button schedule:
 
-- `romCheck.presses`: Comma-separated `<button>@<frames>` schedule used when no CLI override is provided (default `'start@60,a@60'`). Frame counts are **relative to the previous press**, not power-on. **Observed:** With the Game Boy kit's `'start@180,start@76,a@76,a@136'`, `rom check` printed `presses start@180, start@256, a@332, a@468 (frame numbers from power-on, held 4 frames)`. On the fixture, it printed `presses start@60, a@120 ... ran 240 frames with no emulator error`.
+- `romCheck.presses`: Comma-separated `<button>@<frames>` schedule used when no CLI override is provided (default `'start@60,a@60'`). The order is `--presses` flag, then the game's `verify.romCheck.presses` (`itch-io-kit.cfg` or `ITCH_IO_KIT_VERIFY_ROM_CHECK_PRESSES`), then the kit's, then the SDK default; a kit's value should be a schedule neutral for its console, and a game that needs more sets its own. The doctor boot check does not use a press schedule (it runs the ROM with no input). Frame counts are **relative to the previous press**, not power-on. **Observed:** With the Game Boy kit's `'start@180,start@76,a@76,a@136'`, `rom check` printed `presses start@180, start@256, a@332, a@468 (frame numbers from power-on, held 4 frames)`. On the fixture, it printed `presses start@60, a@120 ... ran 240 frames with no emulator error`.
 - `romCheck.skipColumns`: Number of leftmost pixel columns ignored by the flat-color screen check (default `0`). The NES kit sets `skipColumns: 8` because the NES intentionally blanks its left 8 columns. The Game Boy kit keeps `skipColumns: 0` and reuses the NES press list to navigate One Hundred Squares menus (color counts across the five captures: `2, 2, 2, 3, 3` on original Game Boy and `2, 2, 2, 4, 4` on Game Boy Color).
 
 ## 11. Vendoring (`vendor`)
@@ -348,7 +364,7 @@ vendor: {
 
 ### `itch.scenes`
 
-`itch images` drives the built page via `window.__consoleKit` to capture screenshots. Without a per-slug scene entry, it presses `start` and captures `screenshot-2-play.png` after 300 frames and `screenshot-3-later.png` after 1200 frames. Kits can define custom per-game scenes:
+`itch images` drives the built page via `window.__consoleKit` to capture screenshots. The shots after the start screen come from, in order: the game's own `itch.screenshots[]` in `itch-io-kit.cfg` (any number of `{ name, steps, caption }`; `name` is a `.png` file name or a plain word that becomes `screenshot-<n>-<word>.png`; the `caption` fills the listing's picture table, and a shot past the third gets its own row), then this per-slug table, then the neutral default. The SDK validates only the step-tuple shape in the config and checks button names against the kit's `schema.BUTTONS`, so the game's steps name buttons the kit knows and no console fact is in the SDK; a bad shot stops `itch images`, `itch listing` and `release` with a `ScreenshotError` naming the shot and step. The images, the listing and the release output set all read the same list (`sourceFor(config, kit)` in `itch-scenes.mjs`). Without a config shot or a per-slug scene entry, it presses `start` and captures `screenshot-2-play.png` after 300 frames and `screenshot-3-later.png` after 1200 frames. Kits can define custom per-game scenes:
 
 ```js
 itch: { scenes: { 'my-game': {
@@ -363,7 +379,7 @@ Supported step tuples: `['wait', frames]`, `['hold', button]`, `['release', butt
 
 `itch verify` check 3 embeds the built game in a cross-origin iframe with `localStorage` throwing, starts playback with a key press, advances `titleFrame` frames, holds Start for 6 frames, advances 54 more frames, and asserts the screen changed.
 
-The default (`64`) matches the fixture ROM. Real games often ignore Start during intro animations: One Hundred Squares ignores Start until roughly frame 390, so both the NES and Game Boy kits set `titleFrame: 500` (**observed** on both Game Boy Squares builds; omitting it failed check 3 with `the picture did not change after a Start press`). Set `titleFrame` to a frame where your example ROM's title screen accepts Start.
+The default (`64`) matches the fixture ROM. Real games often ignore Start during intro animations: One Hundred Squares ignores Start until roughly frame 390, so both the NES and Game Boy kits set `titleFrame: 500` (**observed** on both Game Boy Squares builds; omitting it failed check 3 with `the picture did not change after a Start press`). Set `titleFrame` to a frame where your example ROM's title screen accepts Start. A game can override it with `verify.titleFrame` in its own `itch-io-kit.cfg` (or `ITCH_IO_KIT_VERIFY_TITLE_FRAME`), which wins over the kit's. A picture that does not change after Start is a **note** on a passing check 3 (`the picture did not change after a Start press at frame N … "plays" is not proven`), never a FAIL: check 3 fails only on a boot failure, a wrong origin or storage trap, or a console, page or network error. A kit's `titleFrame` and `romCheck.presses` defaults are a neutral schedule for its console, not tuned to one game; the per-game number belongs in the game's config.
 
 ## 13. CLI dispatcher (`bin/<command>`)
 
@@ -376,7 +392,7 @@ createDispatcher({ command, tagline, kitFile, suites = SUITE_TABLE, bin = proces
 | `command` | String matching `/^[a-z][a-z0-9-]*$/`, printed in help and router messages. Throws `TypeError` if invalid. |
 | `tagline` | Single-line summary printed at the top of `--help`. |
 | `kitFile` | Absolute path to `src/kit.mjs`. Throws `TypeError` if relative. |
-| `suites` | `{ name: [routerPathRelativeToDispatcherDir, blurb] }`. Defaults to `SUITE_TABLE` (`build`, `doctor`, `config`, `rom`, `itch`, `electron`, `dev`, `vendor`, `release`). Kits may add or remove suites. |
+| `suites` | `{ name: [routerPathRelativeToDispatcherDir, blurb] }`. Defaults to `SUITE_TABLE` (`init`, `build`, `doctor`, `config`, `rom`, `itch`, `electron`, `dev`, `vendor`, `release`, `sample`; `init` and `sample` take flags, not verbs). Kits may add or remove suites. |
 | `bin` | Absolute path to the kit's CLI file, used by routers that invoke the CLI recursively (e.g., `build all`). |
 
 `run(argv)` accepts arguments after the command name and returns an exit code: `0` for no arguments, `help`, `--help`, or `-h`; `2` for an unknown suite (`fixture-itch: unknown suite 'nope' (try fixture-itch --help)`, observed); otherwise the child router's exit code.
@@ -389,7 +405,7 @@ Add `"bin": { "<command>": "bin/<command>" }` and any npm script aliases manuall
 
 - `version` (semver): Read from `kit.root` by `loadKit()` and displayed on the about screen next to the game's version.
 - `engines.node` (`>=20.11`): Read by the doctor's `node-version` check.
-- **Tooling dependencies:** Pin exact versions in the kit's `dependencies` (for kits installed into external ROM repositories) or `devDependencies`: `@playwright/test` `1.65.0` (icon rasterization, `itch images`, browser tests), `electron` `45.0.0`, and `electron-builder` `25.1.8` (desktop builds). `importFromKit` resolves from `projectRoot` first (finding npm-hoisted packages in external ROM repos), then `kit.root`, then the SDK. `doctor` emits `warn playwright-chromium` if Chromium is missing and `error dev-deps` if required dependencies are not installed (checking `dependencies` + `devDependencies` inside a cloned kit repo, and `dependencies` + non-optional `peerDependencies` when installed in an external project).
+- **Tooling dependencies:** Pin exact versions in the kit's `dependencies` (for kits installed into external ROM repositories) or `devDependencies`: `@playwright/test` `1.65.0` (icon rasterization, `itch images`, browser tests), `electron` `45.0.0`, and `electron-builder` `25.1.8` (desktop builds). The Electron build reads the pinned `electron` version from the kit's own `package.json` (`kit.root`), so a kit must pin it there even when a consumer's project installs the packager itself. **Pin the SDK by tag:** depend on `git+https://github.com/jbaker-code/itch-io-console-kit.git#vX.Y.Z`, never the bare URL, and read the tag's entry in [CHANGELOG.md](../CHANGELOG.md) before bumping it. A `file:` path is for local co-development only and never committed (see "Local linking" in [technical.md](technical.md)). `importFromKit` resolves from `projectRoot` first (finding npm-hoisted packages in external ROM repos), then `kit.root`, then the SDK. `doctor` emits `warn playwright-chromium` if Chromium is missing and `error dev-deps` if required dependencies are not installed (checking `dependencies` + `devDependencies` inside a cloned kit repo, and `dependencies` + non-optional `peerDependencies` when installed in an external project).
 - Sufficient free disk space is required for the doctor's `free-disk` check.
 
 ## 15. Exported package paths
@@ -488,3 +504,19 @@ const deletes = files.flatMap((rel) => deleteAudit(rel, fs.readFileSync(path.joi
 10. **Add a browser-vs.-Node parity spec:** With a synchronous core, `boot.spec.mjs` can run an identical input script in both the built HTML file and Node, asserting identical frame hashes and counts at every checkpoint for each ROM.
 
 To test audio when the example game is silent (as both Squares ROMs are), generate a minimal tone ROM with a valid header checksum and Z80 opcodes (`src/tests/fixtures/make-rom.mjs`). Stereo panning is currently verified in Node only: browser audio stats report a single combined peak rather than per-channel peaks, so per-channel browser audio verification remains an unimplemented SDK enhancement **(unverified in the browser)**.
+
+## 19. Config stack and paths (`itch-io-kit.cfg`)
+
+The settings of a game are one layered JSON stack, resolved by `src/build/kit-config.mjs`, highest rung first, folded key by key (objects merge, scalars and arrays replace): (1) an `ITCH_IO_KIT_<KEY>` environment variable per known key (`paths.dist` is `ITCH_IO_KIT_PATHS_DIST`, `contactEmail` is `ITCH_IO_KIT_CONTACT_EMAIL`; unknown variables are ignored; `CONSOLE_KIT_PROJECT` and `CONSOLE_KIT_ROOT` are not config values and are unchanged); (2) `<projectRoot>/itch-io-kit.cfg`; (3) `<projectRoot>/itch-io-kit/itch-io-kit.cfg`; (4) `~/.itch-io-kit/itch-io-kit.cfg`; (5) the defaults, the kit's `configDefaults` laid over the SDK's `src/build/kit-config-defaults.json`. A file is JSON, and `_comment` and `$comment` keys are dropped on read. A missing file is a skipped rung, a file that does not parse is a `ConfigError` naming it (the one in `~` is warned about and skipped). The kit schema's own per-key defaults are applied by `config.mjs` after the fold, not in rung 5.
+
+What a kit supplies: an optional `configDefaults` object on the manifest (default `{}`, validated by `defineKit`) holding the console's values for any key in the stack. The schema stays the kit's (section 2, tier B). The SDK adds only the new neutral keys, from `src/build/base-schema.mjs`, and `configFor(kit)` validates against the kit's keys plus these: `paths.root` (`./itch-io-kit`), `paths.game` (`{root}/game`), `paths.dist` (`{root}/dist`), `paths.releases` (`{root}/releases`), `romBuild`, `icon`, `credits.kit`, `credits.emulator`, `credits.claude`, `verify.romCheck.presses`, `verify.titleFrame`, `itch.screenshots` and `electron.icon`. What reads them: `paths.*` (the whole build), `romBuild` and a `rom` path (section 2), `credits.*` (section 8), `verify.*` and `itch.screenshots` (sections 10 and 12). `icon` and `electron.icon` are declared and validated and nothing reads them yet (a grep of `src/` outside the tests for `config.icon` and `electron.icon` finds only the schema); the build still takes the game's `icon.svg` or `icon.png`, else the kit's cartridge. A kit key with the same name as a base key wins.
+
+`paths.*` are relative to the project root (or absolute), `{root}` stands for `paths.root`, and each can be set on its own. Only the folders move: the layout inside `dist` (`single-file/`, `itch-io/`, `electron/`) is fixed. The build owns only its own files there (`src/build/output-set.mjs`): `build all` records, and `release snapshot` copies, only this game's single file, itch zip, desktop zips and page-kit images by name; an unknown file in `dist` is left alone and listed as ignored, and another game's recognised files as `otherGames`. A game that wants an extra file in its release passes it as `include` (dist-relative paths) to `planSnapshot`. `outputNames(config, { projectRoot })` and `iconNames` read `config.paths` and return paths relative to the project root; a router gets the absolute ones from `routerKit()` as `paths` (`{ root, game, dist, releases }`) next to `resolved` (the raw stack). `resolveGameFolder` takes `paths` and falls back to the old `<projectRoot>/game/` when that holds the ROM (or when it exists and `paths.game` does not, in an external project), returning `legacy: true`.
+
+`loadConfig(dir, { target, harnessRoot, projectRoot, env, homeDir })` takes `projectRoot` to read the stack. The old `build-config.json` (in the game folder or the project root) is still read and counts as rung 2, so a kit that has not moved its settings still builds; having it as well as `itch-io-kit.cfg` is a `ConfigError` naming both. The doctor warns `config-legacy-file` while a `build-config.json` is in use and `paths-legacy-layout` while the game is in the old `game/` folder (neither warns on the kit's own `example/`). `<command> config get <key>` prints the value after every rung, `config where <key>` prints it with the rung and file it came from, and `config set <key>=<value>` writes `./itch-io-kit.cfg` (`--sub` the subfolder file, `--global` the one in `~`); `config set` and `config init` with `--game <dir>` keep writing the old `<dir>/build-config.json`. `config walk` and `config docs` still go over the kit's own keys only.
+
+## 20. Starter texts and icon for `init` (`init`), and the `sample` verb
+
+`<command> init` (run as `npx <command> init`; `src/build/init.mjs`) scaffolds a consumer project: `itch-io-kit.cfg`, the `itch-io-kit/` skeleton and `.gitignore` lines. What it writes into the game folder (`paths.game`) is partly the kit's: an optional `init` field on the manifest, `init: { about, privacy, icon }`. `about` and `privacy` are the starter text of `about.md` and `privacy-policy.txt` (strings; leave `<placeholders>` for the author, the doctor warns while any is left), `icon` is a path relative to `kit.root` to a `.png` or `.svg` the placeholder icon is copied from (written as `icon.png` or `icon.svg`). Every piece is optional: a missing one falls back to the SDK's neutral starter text and to its cartridge icon (`src/assets/icon/cartridge.svg`). The starter `itch-listing.md` is not kit-supplied: it is the SDK's `listing.template.md` filled from the kit's defaults (the kit's command, emulator name and picture size). `defineKit` does not validate `init` yet (it passes through the spread); **(unverified)** Stage B should add a check that the three fields are strings (or null) and that `icon` exists. Init never overwrites a file, never edits `package.json` unless `--with-scripts`, and has no install hook.
+
+`<command> sample` builds `<kit.root>/example/` into `<kit.root>/sample/dist/` (single file, then the itch zip, images and listing). It is for working on the kit itself and refuses to run from a consumer project (the kit under `node_modules/`, or a project that is not the kit's own folder). `resolveGameFolder` no longer falls back from an empty game folder to `example/`; a kit's own tests that need the example game pass `--game example` or copy it into `itch-io-kit/game/`.

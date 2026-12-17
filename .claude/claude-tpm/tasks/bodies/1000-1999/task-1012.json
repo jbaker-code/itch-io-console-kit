@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1012",
+  "state": "open",
+  "headline": "M12: Let a project plug in its own ROM build (core)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "core"
+  ],
+  "summary": "A project that compiles its ROM from source wants one command that compiles then packages; today a rom path is an error so the consumer must copy the file and write their own script. Add two build-config.json settings: romBuild, a command to run first (for example npm run build) that stops the build if it fails, and rom accepting a path (for example ../dist/roms/squares.nes). Then npx kit build all would do everything.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section M12.",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:40-08:00",
+    "updatedAt": "2026-12-16T14:56:40-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:40-08:00",
+      "op": "create"
+    }
+  ]
+}

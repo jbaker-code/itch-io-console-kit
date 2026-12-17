@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { namesFor, nameVars, DESKTOP_TARGETS } from './names.mjs';
+import { resolvePaths, projectRelative } from './kit-config.mjs';
 import { importAsar as importAsarFromKit } from '../kit/kit-require.mjs';
 import { scratchDir } from './scratch-root.mjs';
 import { listZip, readFromZip } from './electron-package.mjs';
@@ -56,19 +57,19 @@ async function asarVersion(zipFile, kit, projectRoot = kit.root) {
   }
 }
 
-async function checkVersions({ root, config, kit }) {
+async function checkVersions({ root, config, kit }) {   // root: the project root; dist comes from config.paths
   const { outputNames, renderName } = namesFor(kit);
   const version = config.version;
   const found = [];
   const add = (artifact, v, note = '') => found.push({ artifact, version: v, ok: v === version, note });
-  const dist = path.join(root, 'dist');
-  const names = outputNames(config);
+  const { dist } = resolvePaths({ projectRoot: root, raw: config });
+  const names = outputNames(config, { projectRoot: root });
   const vars = nameVars({ slug: config.slug, version, title: config.title });
 
-  const single = path.join(root, names.singleFile);
+  const single = path.resolve(root, names.singleFile);
   if (fs.existsSync(single)) add(names.singleFile, configVersionIn(fs.readFileSync(single, 'utf8')), 'inline config');
 
-  const itchDir = path.join(root, path.dirname(names.itchZip));
+  const itchDir = path.resolve(root, path.dirname(names.itchZip));
   for (const { file, version: nameV } of namesOfAnyVersion(itchDir, config.names.itchZip, vars, renderName)) {
     const rel = `${path.dirname(names.itchZip)}/${file}`;
     if (!/\{version\}/.test(config.names.itchZip) || nameV === version) {
@@ -82,7 +83,7 @@ async function checkVersions({ root, config, kit }) {
   for (const t of DESKTOP_TARGETS) {
     const tvars = nameVars({ slug: config.slug, version, title: config.title, os: t.os, arch: t.arch });
     for (const { file, version: nameV } of namesOfAnyVersion(electronDir, config.names.desktopZip, tvars, renderName)) {
-      const rel = `dist/electron/${file}`;
+      const rel = `${projectRelative(electronDir, root)}/${file}`;
       if (nameV !== version) { add(rel, nameV, 'the zip name'); continue; }
       const r = await asarVersion(path.join(electronDir, file), kit, root);
       add(rel, r.version ?? null, r.error ? `app.asar: ${r.error}` : 'app.asar package.json');

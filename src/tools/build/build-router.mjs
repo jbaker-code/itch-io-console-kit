@@ -10,7 +10,7 @@
  * USAGE
  *   <command> build all [--game <dir>] [--os mac|win|all]
  *                                      # the doctor first (exit 1 on errors), then icon, single, itch zip, images and listing,
- *                                      #   electron build (the host's OS; `all` adds the other, cross-built and not run), each
+ *                                      #   the ROM zip, electron build (the host's OS; `all` adds the other, cross-built and not run), each
  *                                      #   through its own verb. One line per stage, then every output path and size.
  *                                      #   The output of each goes to tmp/builds/build-<time>/build.log and a JSON pointer
  *                                      #   (build.json) beside it. Stops at the first failure; under 3 GB free it builds nothing.
@@ -20,6 +20,10 @@
  *   <command> build itch [--game <dir>]
  *                                      # itch zip, then images, then listing, in order, stopping at the first failure:
  *                                      #   dist/itch-io/<slug>-html5.zip, the images and itch-page.md (build the single file first)
+ *   <command> build rom [--game <dir>]
+ *                                      # the doctor first (exit 1 on errors), then dist/rom/<slug>-rom.zip: the raw ROM, HOW-TO-RUN.txt and
+ *                                      #   licenses/ (the kit's, the SDK's and the emulator's licences, the game's own); an older, different zip
+ *                                      #   moves to tmp/safe-to-delete/rom-zip/
  *   <command> build electron [--game <dir>] [--os mac|win] [--arch x64,arm64]
  *                                      # <command> electron build: the unsigned desktop apps, zipped into dist/electron/
  *   <command> build check [--dist <dir>]
@@ -37,6 +41,7 @@
  */
 
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { doctorReport } from '../../build/doctor.mjs';
@@ -47,13 +52,17 @@ import { listGameFolder } from '../../build/game-folder.mjs';
 import { configFor } from '../../build/config.mjs';
 import { planIcons, renderAll } from '../../build/icon.mjs';
 import { runBuildAll, itchVerbs, hostOs } from '../../build/build-all.mjs';
+import { planRomZip, writeRomZip, RomZipError } from '../../build/rom-zip.mjs';
+import { namesFor } from '../../build/names.mjs';
+import { ownOutputs } from '../../build/output-set.mjs';
+import { resolveRomSource, runRomBuild, RomSourceError } from '../../build/rom-source.mjs';
 import { moveAside as moveAsideTo } from '../../build/move-aside.mjs';
 import { importFromKit } from '../../kit/kit-require.mjs';
 import { routerKit } from '../lib/router-kit.mjs';
 
 const SUITE = "build";
 const DEFAULT_VERB = null;
-const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, spawnCli, paths: PATHS, resolved } = await routerKit();
 const { loadConfig } = configFor(kit);
 
 // build all: the doctor first (its report is printed in full, errors stop here with exit 1), then every stage in
@@ -62,6 +71,9 @@ async function buildAll(args) {
   const { opts, error } = parseOpts(args, ['game', 'os']);
   if (error) { process.stderr.write(`${command} ${SUITE} all: ${error}\nusage:\n${ALL_USAGE}\n`); return 2; }
   if (opts.os && !['mac', 'win', 'all'].includes(opts.os)) { process.stderr.write(`${command} ${SUITE} all: --os is mac, win or all, not ${opts.os}\n`); return 2; }
+  // M12: romBuild (a shell command) and an out-of-folder `rom` run BEFORE the doctor, because the doctor needs the ROM to be in the game folder
+  const romCode = prepareRom();
+  if (romCode !== 0) return romCode;
   const report = await doctorReport({ kit, root: KIT_ROOT, projectRoot: PROJECT_ROOT, cwd: process.cwd(), game: opts.game ?? null });
   process.stdout.write(report.text);
   if (report.code !== 0) {
@@ -69,7 +81,8 @@ async function buildAll(args) {
     return report.code;
   }
   const { code } = runBuildAll({
-    root: PROJECT_ROOT, command, game: opts.game ?? null, os: opts.os ?? hostOs(), hasListing: gameHasListing(opts.game ?? null), doctorText: report.text,
+    isOwn: ownFilter(opts.game ?? null),
+    root: PROJECT_ROOT, distDir: PATHS.dist, command, game: opts.game ?? null, os: opts.os ?? hostOs(), hasListing: gameHasListing(opts.game ?? null), doctorText: report.text,
     freeBytes: () => pkgFree(os.tmpdir()),   // source-audit: allow (the free disk where scratch goes)
     spawn: (step, fd) => spawnCli(step.args, { stdio: ['ignore', fd, fd], cwd: process.cwd() }),
     out: (s) => process.stdout.write(`${s}\n`), err: (s) => process.stderr.write(`${command} ${SUITE} all: ${s}\n`),
@@ -77,9 +90,33 @@ async function buildAll(args) {
   return code;
 }
 
+// romBuild, then the ROM path copy: returns 0, or the exit code of the failing romBuild / 1 for a missing ROM file
+function prepareRom() {
+  const raw = resolved.raw;
+  const rb = runRomBuild({ command: raw.romBuild ?? null, cwd: PROJECT_ROOT, spawn: (c, cwd) => spawnSync(c, { cwd, shell: true, stdio: 'inherit' }) });
+  if (rb.ran) process.stdout.write(`rom build (${raw.romBuild}): ${rb.status === 0 ? 'ok' : `FAILED (exit ${rb.status})`}\n`);
+  if (rb.status !== 0) { process.stderr.write(`${command} ${SUITE} all: romBuild failed (exit ${rb.status}), nothing was built\n`); return rb.status || 1; }
+  try {
+    const r = resolveRomSource({ config: raw, paths: PATHS, projectRoot: PROJECT_ROOT });
+    if (r.copied) process.stdout.write(`rom ${path.relative(PROJECT_ROOT, r.source)} copied to ${path.relative(PROJECT_ROOT, r.dest)}\n`);
+  } catch (err) {
+    if (!(err instanceof RomSourceError)) throw err;
+    process.stderr.write(`${command} ${SUITE} all: ${err.message}\n`);
+    return 1;
+  }
+  return 0;
+}
+
+// the predicate `build all` lists outputs with: only this game's own files under paths.dist
+function ownFilter(game) {
+  const { dir } = resolveGameFolder({ cwd: process.cwd(), game, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS });
+  const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
+  return ownOutputs({ root: PROJECT_ROOT, config, kit, dist: PATHS.dist, hasListing: listGameFolder(dir, { kit }).itchListing != null }).isOwn;
+}
+
 // A game folder without itch-listing.md is only a doctor warning, so the build goes on without the itch page text.
 function gameHasListing(game) {
-  const { dir } = resolveGameFolder({ cwd: process.cwd(), game, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
+  const { dir } = resolveGameFolder({ cwd: process.cwd(), game, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS });
   return listGameFolder(dir, { kit }).itchListing != null;
 }
 
@@ -104,7 +141,7 @@ const moveAside = (file, bucket = 'single-file') => moveAsideTo(file, bucket, { 
 
 const pkgFree = (dir) => { const st = fs.statfsSync(dir); return st.bavail * st.bsize; };
 
-const ALL_USAGE = `  ${command} build all [--game <dir>] [--os mac|win|all]   # doctor, icon, single, itch zip + images + listing, electron build; a log under tmp/builds/`;
+const ALL_USAGE = `  ${command} build all [--game <dir>] [--os mac|win|all]   # doctor, icon, single, itch zip + images + listing, rom zip, electron build; a log under tmp/builds/`;
 
 const SINGLE_USAGE = `  ${command} build single [--game <dir>] [--out <dir>]   # doctor, then dist/single-file/<slug>.html (or <dir>/<slug>.html)`;
 
@@ -122,13 +159,13 @@ async function buildSingle(args) {
   process.stdout.write(`doctor: no errors${warnings ? `, ${warnings} warning${warnings === 1 ? '' : 's'} (${command} doctor shows them)` : ''}\n`);
   let built;
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS });
     built = buildSingleFile({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit });
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} single: ${err.message}\n`);
     return 1;
   }
-  const outFile = opts.out ? path.resolve(process.cwd(), opts.out, path.basename(built.outFile)) : path.join(PROJECT_ROOT, built.outFile);
+  const outFile = opts.out ? path.resolve(process.cwd(), opts.out, path.basename(built.outFile)) : path.resolve(PROJECT_ROOT, built.outFile);
   const shown = inProject(outFile) ? path.relative(PROJECT_ROOT, outFile) : outFile;
   const bytes = Buffer.from(built.html, 'utf8');
   if (fs.existsSync(outFile) && fs.readFileSync(outFile).equals(bytes)) {
@@ -149,7 +186,7 @@ const CHECK_USAGE = `  ${command} build check [--dist <dir>]   # rebuild each di
 function buildCheck(args) {
   const { opts, error } = parseOpts(args, ['dist']);
   if (error) { process.stderr.write(`${command} ${SUITE} check: ${error}\nusage:\n${CHECK_USAGE}\n`); return 2; }
-  const distDir = opts.dist ? path.resolve(process.cwd(), opts.dist) : path.join(PROJECT_ROOT, 'dist/single-file');
+  const distDir = opts.dist ? path.resolve(process.cwd(), opts.dist) : path.join(PATHS.dist, 'single-file');
   const results = checkSingleFiles({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, distDir, kit });
   const shownDir = inProject(distDir) ? path.relative(PROJECT_ROOT, distDir) : distDir;
   if (results.length === 0) {
@@ -176,10 +213,10 @@ async function buildIcon(args) {
   if (error) { process.stderr.write(`${command} ${SUITE} icon: ${error}\nusage:\n${ICON_USAGE}\n`); return 2; }
   let plan;
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS });
     const listing = listGameFolder(dir, { kit });
-    const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT });
-    plan = { ...planIcons({ root: KIT_ROOT, gameDir: dir, kit, listing, config }), dir };
+    const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
+    plan = { ...planIcons({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit, listing, config }), dir };
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} icon: ${err.message}\n`);
     return 1;
@@ -200,7 +237,7 @@ async function buildIcon(args) {
   }
   process.stdout.write(`icon source: ${inProject(plan.source.file) ? path.relative(PROJECT_ROOT, plan.source.file) : path.relative(KIT_ROOT, plan.source.file)} (${plan.source.kind === 'fallback' ? "the kit's fallback, the game has no icon" : plan.source.kind})\n`);
   for (const r of rendered) {
-    const out = path.join(PROJECT_ROOT, r.file);
+    const out = path.resolve(PROJECT_ROOT, r.file);
     if (fs.existsSync(out) && fs.readFileSync(out).equals(r.bytes)) {
       process.stdout.write(`unchanged ${r.file} (${r.size} x ${r.size}, ${r.bytes.length} bytes)\n`);
       continue;
@@ -231,6 +268,37 @@ function buildItch(args) {
   return 0;
 }
 
+const ROM_USAGE = `  ${command} build rom [--game <dir>]   # the doctor, then dist/rom/<slug>-rom.zip: the raw ROM, a how-to-run note and licenses/`;
+
+// build rom: the doctor (errors stop it, exit 1), then the ROM zip (the ROM, HOW-TO-RUN.txt, licenses/), an older different zip moved aside
+async function buildRom(args) {
+  const { opts, error } = parseOpts(args, ['game']);
+  if (error) { process.stderr.write(`${command} ${SUITE} rom: ${error}\nusage:\n${ROM_USAGE}\n`); return 2; }
+  const report = await doctorReport({ kit, root: KIT_ROOT, projectRoot: PROJECT_ROOT, cwd: process.cwd(), game: opts.game ?? null });
+  if (report.code !== 0) {
+    process.stdout.write(report.text);
+    process.stderr.write(`${command} ${SUITE} rom: the doctor found errors, nothing was built\n`);
+    return 1;
+  }
+  try {
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS });
+    const listing = listGameFolder(dir, { kit });
+    const { config } = loadConfig(dir, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
+    const plan = planRomZip({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit, listing, config });
+    const outDir = path.resolve(PROJECT_ROOT, path.dirname(namesFor(kit).outputNames(config, { projectRoot: PROJECT_ROOT }).romZip));
+    const r = writeRomZip({ root: PROJECT_ROOT, plan, outDir, moveAside: (f) => moveAside(f, 'rom-zip') });
+    const shown = inProject(r.zipFile) ? path.relative(PROJECT_ROOT, r.zipFile) : r.zipFile;
+    process.stdout.write(`${r.unchanged ? 'unchanged' : 'zip ->'} ${shown} ${r.bytes} bytes (${r.names.length} files)\n`);
+    for (const n of r.names) process.stdout.write(`  ${n}\n`);
+    if (r.aside) process.stdout.write(`the previous zip moved to ${inProject(r.aside) ? path.relative(PROJECT_ROOT, r.aside) : r.aside}\n`);
+    return 0;
+  } catch (err) {
+    if (!(err instanceof RomZipError)) throw err;
+    process.stderr.write(`${command} ${SUITE} rom: ${err.message}\n`);
+    return 1;
+  }
+}
+
 const ELECTRON_USAGE = `  ${command} build electron [--game <dir>] [--os mac|win] [--arch x64,arm64]   # ${command} electron build: the desktop zips into dist/electron/`;
 
 // build electron: <command> electron build through the dispatcher's own router (it stages, packages, zips and checks)
@@ -245,6 +313,7 @@ const VERBS = {
   "all"          : { summary: "doctor, icon, single, itch, electron, in that order, with a build log", usage: ALL_USAGE, run: buildAll },
   "single"       : { summary: "dist/single-file/<slug>.html (the doctor first)", usage: SINGLE_USAGE, run: buildSingle },
   "itch"         : { summary: "dist/itch-io/<slug>-html5.zip, the images and the listing (itch zip, images, listing)", usage: ITCH_USAGE, run: buildItch },
+  "rom"          : { summary: "dist/rom/<slug>-rom.zip: the raw ROM, a how-to-run note and the licences (the doctor first)", usage: ROM_USAGE, run: buildRom },
   "electron"     : { summary: `the desktop zips into dist/electron/ (${command} electron build) [--os mac|win]`, usage: ELECTRON_USAGE, run: buildElectron },
   "check"        : { summary: "rebuild in memory, byte-compare the committed outputs (staleness)", usage: CHECK_USAGE, run: buildCheck },
   "icon"         : { summary: "rasterise the icon source into every size", usage: ICON_USAGE, run: buildIcon },

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "task",
+  "id": "1003",
+  "state": "open",
+  "headline": "M3: Neutral rom-check / itch-verify defaults, nothing-after-Start is a warning (core + kit)",
+  "labels": [
+    "kit-polish",
+    "phase-a-sdk",
+    "phase-b-kits",
+    "core"
+  ],
+  "summary": "rom check presses buttons that walk our menus and itch verify waits 500 frames for our title screen then presses Start and fails if the picture does not change; a stranger ROM that ignores Start got the game does not play and exit 1 while running fine. Ship neutral defaults in core, allow per-game overrides in build-config.json, and make nothing-changed-after-Start a warning. Only a crash or a page error should fail a build.",
+  "context": "Source: itch-io-nes-kit/dev/2026-12-15-feedback/itch-kit-feedback.md section M3.",
+  "subtasks": [],
+  "timestamps": {
+    "createdAt": "2026-12-16T14:56:07-08:00",
+    "updatedAt": "2026-12-16T14:56:07-08:00",
+    "startedAt": null,
+    "endedAt": null,
+    "reopenedAt": null
+  },
+  "endAction": null,
+  "history": [
+    {
+      "at": "2026-12-16T14:56:07-08:00",
+      "op": "create"
+    }
+  ]
+}

@@ -54,7 +54,15 @@ File resolution separates the SDK, the console kit, and the user's game project 
 
 - **SDK root (`SDK_ROOT`):** SDK-owned assets (HTML template, base stylesheets, font, Electron wrapper, itch.io framing page, fallback cartridge icon) resolve relative to `SDK_ROOT = path.resolve(import.meta.dirname, '../..')` in `src/kit/sdk-paths.mjs`. The SDK never walks `node_modules`. **Observed:** In a scratch project depending on `"@jbaker-code/itch-io-console-kit": "file:<repo>"`, `npm install` (npm 11.20.0) created a symlink and both `sdkVersion()` and `SDK_ROOT` resolved to the repository's real path, so symlinks, registry installs, and local runs behave identically.
 - **Kit root (`kit.root`):** Kit-owned code and metadata (`src/shell/entry.mjs`, kit stylesheets, non-module assets, `src/vendor/`, `LICENSE`, `NOTICE`, `package.json`, `example/`) resolve from `kit.root`, supplied by the manifest.
-- **Project root (`projectRoot`):** The user's game workspace (`game/` or `--game <dir>`, `dist/`, `tmp/`, `releases/`, and scratch root naming via `scratchRoot(projectRoot)`). When developing inside a cloned kit repo, `projectRoot` equals `kit.root` and an empty `game/` falls back to `example/`. When a kit is installed as a dependency under `node_modules/` (either directly or through a `file:`-symlinked `node_modules/.bin/<command>`), `projectRoot` defaults to `process.cwd()` (or `--project <dir>` / `CONSOLE_KIT_PROJECT`), never writes inside `node_modules/`, and never silently falls back to the kit's `example/` when `game/` has no ROM.
+- **Project root (`projectRoot`):** The user's game workspace: the game folder (`paths.game`, `itch-io-kit/game/` by default, or `--game <dir>`), the outputs (`paths.dist`, `itch-io-kit/dist/`; `paths.releases`), `tmp/`, and scratch root naming via `scratchRoot(projectRoot)`. When developing inside a cloned kit repo, `projectRoot` equals `kit.root`. Neither case falls back to the kit's `example/` when the game folder has no ROM: the build says the ROM is missing. Building the example is its own command, `<command> sample`, which writes to `sample/dist/` and refuses to run from a consumer project, and a kit's own tests that want the example pass `--game example`. When a kit is installed as a dependency under `node_modules/` (either directly or through a `file:`-symlinked `node_modules/.bin/<command>`), `projectRoot` defaults to `process.cwd()` (or `--project <dir>` / `CONSOLE_KIT_PROJECT`) and nothing is written inside `node_modules/`.
+
+## Config stack and paths
+
+A game's settings are one layered JSON stack, resolved by `src/build/kit-config.mjs`, so a project sets only what it overrides and everything else falls through to the kit's defaults, then the SDK's. The five rungs, highest first, are the `ITCH_IO_KIT_*` environment variables, `<projectRoot>/itch-io-kit.cfg`, `<projectRoot>/itch-io-kit/itch-io-kit.cfg`, `~/.itch-io-kit/itch-io-kit.cfg`, and the defaults (the kit's `configDefaults` over `src/build/kit-config-defaults.json`). Objects merge key by key, scalars and arrays replace. The kit still owns the schema for its own keys (tier B, on purpose); the SDK adds only the console-neutral keys in `src/build/base-schema.mjs`. The old per-game `build-config.json` counts as rung 2 so a kit that has not moved still builds, and having both files is an error that names them. `<command> config get`, `set` and `where` read and write the stack. The full rules, the key list and the legacy handling are in [kit-contract.md](kit-contract.md) section 19.
+
+Everything a project owns hangs off `paths.root` (`./itch-io-kit`): `game/`, `dist/`, `releases/`. A fresh consumer gets one new folder and never a bare `game/` or `dist/` in their repo root, and the build owns only its own files under `dist/` (`src/build/output-set.mjs`): an unrelated file there is left alone, never recorded, moved or released. What does not move: the layout inside `dist/` (`single-file/`, `itch-io/`, `electron/`), the storage-key scheme, and scratch, which always goes to the OS temp dir.
+
+`<command> init` scaffolds a project and never overwrites anything (kit-contract section 20). It is a command you run with `npx`, not an install hook: nothing in this package or a kit runs on `npm install`, and `package.json` is left alone unless you pass `--with-scripts`.
 
 Build engines read SDK paths through `src/build/layout.mjs` so path definitions live in one place. Optional tooling (`@playwright/test`, `electron`, `electron-builder`, `@electron/asar`) resolves via `src/kit/kit-require.mjs` from `projectRoot` first (picking up npm-hoisted dependencies in external ROM repos), then `kit.root`, then `SDK_ROOT`.
 
@@ -74,6 +82,8 @@ Two additional environment variables control root resolution:
 - `CONSOLE_KIT_PROJECT` sets `projectRoot` explicitly. Passing `--project <dir>` to the CLI dispatcher sets `CONSOLE_KIT_PROJECT` and strips the flag before forwarding arguments to the suite router. When neither `CONSOLE_KIT_PROJECT` nor `CONSOLE_KIT_ROOT` is set and the kit lives under `node_modules/` (checked on both `kitFile` and `process.argv[1]`), the dispatcher sets `CONSOLE_KIT_PROJECT` to `process.cwd()`.
 
 Routers that invoke other CLI verbs (for example, `build all` runs `doctor`, `icon`, `single`, `itch`, and `electron`) call `spawnCli`, which runs `node <CONSOLE_KIT_BIN> ...` and preserves `CONSOLE_KIT_PROJECT` in the child environment. If `CONSOLE_KIT_BIN` is unset, `spawnCli` throws an explicit error rather than guessing a binary path.
+
+`build all` first runs `romBuild` (config key, a shell command, from the project root) when one is set, then copies an out-of-folder `rom` into `paths.game` (`src/build/rom-source.mjs`), then the doctor and the stages. A failing `romBuild` exits with its status and builds nothing. The build record (`tmp/builds/build-<time>/build.json`) lists only the files this game's build made under `paths.dist`, not every file there, and `release snapshot` copies only those recognised outputs (`src/build/output-set.mjs`): unknown files are ignored and named in the output, never copied.
 
 **Observed:** Running `--help` (exit 0), an unknown suite (exit 2 with `try <command> --help`), `doctor`, and `build single` through the fixture binary all matched the contract.
 
@@ -134,6 +144,10 @@ In both cases, `boot()` returns `Promise<void>` and never rejects; errors are wr
 
 **Observed (phase 05):** The Game Boy kit's async `createAdapter` boots in Chromium from `file://`, inside sandboxed and unsandboxed iframes, and in the packaged Electron app. Every Node CLI verb (`doctor`, `rom check`, `itch verify`, `verifyKit`) succeeded with the zero-argument async factory. The fixture and NES kit continue to pass their browser suites on the synchronous path.
 
+## Touch controls
+
+The shell draws an on-screen pad for phones and tablets: `src/shell/screens/touch-controls.mjs`, a pure factory (`createTouchControls({ root, pad, buttons, setButton, config, platform })`) that renders a d-pad and an action cluster into `#console-kit-touch` inside the stage and turns pointer events into `adapter.button(1, name, down)`, the same seam the keyboard uses. `boot.mjs` builds it unless the developer set `features.touchControls` to `false` (unset or true: the pad auto-shows on a touch device, decision D6), the page is a browser (no `window.ConsoleKitPlatform`, a user agent without `Electron/`, and an `http:`, `https:` or `file:` address: the desktop app has no preload, so the platform seam alone cannot tell it apart, and it serves from its own `<scheme>://app`) and `navigator.maxTouchPoints` is above zero. The controls overlay then offers a "Touch controls: on/off" button; the choice is stored as `ui.touch` in the `ui:v1` record (`false` = hidden, otherwise shown), so the pad is visible by default and the player can hide it and bring it back on that device. A developer-off build (`features.touchControls: false`) is fully off: no pad and no toggle, and the player cannot turn it on. The layout is the kit's `pad.touch`, or a generic one from `pad.readmeOrder` (kit-contract section 5). It uses only pointer events and `touch-action: none` (in `touch.css`), nothing that needs https, so it works on iOS Safari over plain http (**unverified** on a real iPhone: the suite runs Chromium with touch input; open the built page from a phone over the LAN to settle it). Each finger holds its own button; a pointer that ends, is cancelled or loses capture releases it, and blur, a hidden tab or a screen opening release every touch button along with the keys. Not built yet: sliding a finger from one d-pad direction to another without lifting, and size or left-handed placement (deferred N2).
+
 ## Start screen focus in sandboxed iframes
 
 itch.io embeds HTML5 games inside an iframe with a `sandbox` attribute. In a sandboxed iframe, Chromium blocks programmatic `focus()` prior to user activation and logs:
@@ -156,7 +170,7 @@ CLI commands never delete prior outputs. Overwriting an existing build artifact 
 
 Because Apache-2.0 SDK code is embedded in every built HTML file, the SDK automatically propagates its notice across all outputs:
 
-- `NOTICE.console-kit.txt` is added to every zip alongside the kit's `LICENSE.txt` and `NOTICE.txt`.
+- `NOTICE.console-kit.txt` is added to every zip alongside the kit's `LICENSE.txt` and `NOTICE.txt`. Every licence and notice file ships in a `licenses/` folder (the itch zip, the desktop zip's folder beside its README, the ROM zip), never loose in the root. `notices.mjs` gives each `licenceFiles` entry a `zipPath` of `licenses/<name>`, and the three packagers use it. The root-level sprawl was our own copying: `notices.mjs` listed the files and the packagers dropped them next to the README. electron-builder bundles no dependency licences (the app folder's `files` list holds five files and no `node_modules`; checked on the mac-arm64 zip, which has no licence file outside `licenses/`). The one thing electron-builder puts next to the exe on Windows is Electron's own `LICENSE.electron.txt` and `LICENSES.chromium.html`; the packager moves them into `<app folder>/licenses/` after the build (a move, nothing deleted). **(unverified)** the Windows layout is cross-built and never run here: `<command> electron build --os win`, then `unzip -l` the zip to confirm.
 - An `sdk` entry is added to the about screen's license list (ordered: kit, SDK, emulator, font).
 - The SDK's `NOTICE` text is included in the HTML license comment block.
 
@@ -164,6 +178,12 @@ Verification notes:
 
 - **Observed (fixture):** The itch zip contained `LICENSE.txt NOTICE.txt NOTICE.console-kit.txt LICENSE.fakecore.txt OFL.txt`. The about-screen entry and HTML comment were **read** in `shell-texts.mjs`.
 - **Observed (Game Boy kit, phase 05):** The itch zip contained `index.html README.txt LICENSE.txt NOTICE.txt NOTICE.console-kit.txt LICENSE.binjgb.txt OFL.txt privacy-policy.txt`, with `NOTICE.console-kit.txt` verified byte-identical to this repository's `NOTICE` via `cmp`. The macOS zip also includes `LICENSE.electron.txt` and `LICENSES.chromium.html`, and the embedded `console-kit-texts` block contains all four license entries (kit, `sdk`, `binjgb`, font). This behavior was added during implementation (deviation D10).
+
+The itch zip is flat except for `licenses/`: `checkLimits` and `itch verify` check 1 allow that one folder, and the zip is written with `zip -X -D` (no directory entries, so the bytes do not depend on a folder's own time).
+
+## ROM zip
+
+`<command> build rom` (a step of `build all`, after the itch zip) writes `<paths.dist>/rom/<slug>-rom.zip` through `src/build/rom-zip.mjs`: `HOW-TO-RUN.txt`, the game folder's ROM at its own name, and `licenses/` with `LICENSE.txt`, `NOTICE.txt`, `NOTICE.console-kit.txt`, the emulator's licence and the game's own licence (no `OFL.txt`: no font in this zip). The name is fixed, not a `names.*` template (the zip is one ROM and one version per folder). It is registered in `outputNames` (`romZip`) and `output-set.mjs`, so `build all` lists it, `release snapshot` copies it and the stranger suite scans it; a ROM zip of another slug under `rom/` is an output but not this game's. It is written by the same stage-and-zip function as the itch zip (`writeZipEntries`), minus itch's limits. The how-to-run text is neutral; a kit's optional `texts.romHowToRun` is appended (`docs/kit-contract.md` section 8).
 
 ## Dependencies and platform requirements
 
@@ -182,13 +202,21 @@ Verification notes:
 
 ## Minimal kit bootstrap and local development
 
-To install from GitHub in a downstream kit:
+To install from GitHub in a downstream kit, pin a tag:
 
 ```sh
-npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.git
+npm install --save-dev git+https://github.com/jbaker-code/itch-io-console-kit.git#vX.Y.Z
 ```
 
-When co-developing a kit against a local checkout of this repository, depend on it via a local path instead (`"@jbaker-code/itch-io-console-kit": "file:../itch-io-console-kit"` in `package.json`, then `npm install`). npm 11.20 creates a symlink, and the SDK resolves its own files from its real path so the symlink works cleanly.
+**Pin by tag.** A bare repo URL follows the default branch, so a kit's build changes when this package's `main` does, and the lockfile only holds the commit until the next `npm update`. A kit depends on `...console-kit.git#vX.Y.Z` and the three kits pin each other the same way. A tag is made by hand, and [CHANGELOG.md](../CHANGELOG.md) lists what each one changed and what a kit has to do about it (the "Breaking" part first). Bumping a kit to a new tag means reading that entry, running the kit's tests, and committing the new `package.json` and lockfile together.
+
+**Local linking.** When co-developing a kit against a local checkout of this repository, depend on it via a local path instead (`"@jbaker-code/itch-io-console-kit": "file:../itch-io-console-kit"` in `package.json`, then `npm install`). npm 11.20 creates a symlink, and the SDK resolves its own files from its real path so the symlink works cleanly. Three things to know:
+
+- npm links the folder only. The linked package's own dependencies are not installed, so the kit needs its own `npm install` and its own pins of `@playwright/test`, `electron` and `electron-builder`. **Observed (npm 11.20.0):** a project with only the `file:` dependency got `added 1 package`, and its `node_modules` held the symlink and nothing else.
+- `npm ls` may report the link as `invalid` or list missing peers, though the build works. The first consumer saw that; a bare scratch project did not reproduce it (**unverified** for a kit that declares the peers). Judge it by `<command> doctor`.
+- The symlink is one install seen from two places, but a kit that also has its own `node_modules/@playwright/test` ends up with two copies, and `itch images` and `itch verify` can load the wrong one. `npm ls @playwright/test` in the kit should show one.
+
+Do not commit a `file:` path to a kit's `package.json`; put the tag back first.
 
 The two minimal entry files every kit writes:
 
@@ -227,15 +255,20 @@ cp -R src/tests/fixtures/console /tmp/fixture-kit
 mkdir -p /tmp/fixture-kit/node_modules/@jbaker-code
 ln -s "$PWD" /tmp/fixture-kit/node_modules/@jbaker-code/itch-io-console-kit
 cd /tmp/fixture-kit
-node bin/fixture-itch --help          # the suite menu, exit 0
-node bin/fixture-itch doctor          # 29 ok, 0 warnings, 0 errors. All clear.
-node bin/fixture-itch build single    # wrote dist/single-file/fixture-demo.html (286606 bytes, 21 modules, ROM game.fix)
-node bin/fixture-itch build check     # fresh  dist/single-file/fixture-demo.html: matches a rebuild from example/
-node bin/fixture-itch itch zip        # dist/itch-io/fixture-demo-html5.zip: index.html, README.txt, the license files, privacy-policy.txt
-node bin/fixture-itch rom check       # boots game.fix headless, writes PNGs, "ran 240 frames with no emulator error"
+node bin/fixture-itch --help                      # the suite menu, exit 0
+node bin/fixture-itch doctor --game example       # 34 ok, 0 warnings, 0 errors. All clear.
+node bin/fixture-itch build single --game example # wrote itch-io-kit/dist/single-file/fixture-demo.html (301279 bytes, 23 modules, ROM game.fix)
+node bin/fixture-itch build check                 # fresh  itch-io-kit/dist/single-file/fixture-demo.html: matches a rebuild from example/
+node bin/fixture-itch itch zip --game example     # itch-io-kit/dist/itch-io/fixture-demo-html5.zip: index.html, README.txt, the license files, privacy-policy.txt
+node bin/fixture-itch rom check --game example    # boots game.fix headless, writes PNGs, "ran 240 frames with no emulator error"
+node bin/fixture-itch sample                      # the same example, built into sample/dist/ (single file, itch zip, images, listing)
 ```
 
-These commands were re-verified on 2026-12-02 after phase 05 changes. The byte count (`286606` bytes; previously `285811` before the phase 05 start-screen change) will vary if the fixture or shell changes. Output is deterministic: repeated builds produced identical sha256 hashes (`19ddf33f...02b0`). Passing an unknown suite exits with code `2` (`fixture-itch: unknown suite 'nope' (try fixture-itch --help)`).
+`--game example` is there because an empty game folder no longer builds the example by itself. These commands were re-run on 2026-12-16 after the kit-polish phases (the first line of each output above is what it printed). The byte count will vary if the fixture or shell changes. Output is deterministic: repeated builds produce identical sha256 hashes. Passing an unknown suite exits with code `2` (`fixture-itch: unknown suite 'nope' (try fixture-itch --help)`).
+
+### The stranger test
+
+`npm run test:stranger` is the same idea taken further: it packs this package and the fixture kit with `npm pack`, installs the kit tarball into an empty project under `<os.tmpdir()>/itch-io-console-kit/stranger/`, and runs what the first outside consumer ran, with nothing the author's own checkout was quietly supplying. It checks that `build all` with no ROM fails and writes nothing, that a neutral ROM then builds and passes `build check`, `itch verify` and `electron test`, that nothing in `dist/` (zips included) holds a leftover `<placeholder>` or the fixture example's own text, that an unrelated file in `dist/` is neither listed nor released, and that `init` changes nothing that was already in the folder. It is not in `npm test`: it takes a minute or two and half a gigabyte (details in [testing.md](testing.md)).
 
 ## Built with
 
@@ -244,3 +277,7 @@ These commands were re-verified on 2026-12-02 after phase 05 changes. The byte c
 - [Claude Code](https://claude.com/claude-code) for implementation and documentation
 - [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (SIL OFL)
 - Extracted from the original NES kit codebase
+
+## Per-game screenshots and verify
+
+The store screenshots after the start screen come from the game's own `itch.screenshots[]` (config), then the kit's `itch.scenes[slug]`, then a neutral Start-and-wait default; `src/build/itch-scenes.mjs` merges them and `itch-images.mjs`, `itch-listing.mjs` and `output-set.mjs` (the release snapshot) all read that one list. The SDK validates only the step shape; button names are checked against `kit.schema.BUTTONS`. `itch verify` check 3 presses Start at `verify.titleFrame` (config) else `kit.itch.titleFrame` else 64; a picture that does not change is a note on a passing check, and only boot, console, page or network errors fail it. `rom check` presses come from `--presses`, then `verify.romCheck.presses`, then the kit, then the SDK default. The corner Menu button is hidden in the gameplay screenshots.

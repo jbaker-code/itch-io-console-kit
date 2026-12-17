@@ -213,8 +213,8 @@ test('appPackage: package.json for main.js from the config; sizes are 3x and 2x 
 const ICON = () => { const f = path.join(scratch('icon'), 'icon.png'); fs.writeFileSync(f, Buffer.from('89504e470d0a1a0a00000000', 'hex')); return f; };
 
 // stageApp reads the built single file under dist/: build the fixture's once
-fs.mkdirSync(path.join(ROOT, 'dist/single-file'), { recursive: true });
-fs.writeFileSync(path.join(ROOT, 'dist/single-file/fixture-demo.html'), buildSingleFile({ root: ROOT, gameDir: EXAMPLE, kit }).html);
+fs.mkdirSync(path.join(ROOT, 'itch-io-kit/dist/single-file'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'itch-io-kit/dist/single-file/fixture-demo.html'), buildSingleFile({ root: ROOT, gameDir: EXAMPLE, kit }).html);
 
 test('stageApp: exactly the shell, the single file byte for byte, the icon and package.json; refuses a used or relative folder', () => {
   const dir = path.join(scratch('stage'), 'app');
@@ -225,7 +225,7 @@ test('stageApp: exactly the shell, the single file byte for byte, the icon and p
   assert.ok(APP_FILES.includes('icon.png'));
   const list = (d, pre = '') => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? list(path.join(d, e.name), `${pre}${e.name}/`) : [`${pre}${e.name}`])).sort();
   assert.deepEqual(list(dir), [...APP_FILES].sort());
-  assert.ok(fs.readFileSync(path.join(dir, 'app/index.html')).equals(fs.readFileSync(path.join(ROOT, 'dist/single-file/fixture-demo.html'))));
+  assert.ok(fs.readFileSync(path.join(dir, 'app/index.html')).equals(fs.readFileSync(path.join(ROOT, 'itch-io-kit/dist/single-file/fixture-demo.html'))));
   for (const f of ['main.js', 'window-state.js']) assert.ok(fs.readFileSync(path.join(dir, f)).equals(fs.readFileSync(path.join(SDK_ELECTRON, f))), `${f}, the SDK's`);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')), r.pkg);
   assert.throws(() => stageApp({ root: ROOT, gameDir: EXAMPLE, kit, dir, icon }), /not empty/);
@@ -330,8 +330,8 @@ test('electron zip --arch arm64 on a fake dist/electron with both mac zips moves
   const fake = await copyFixtureKit();   // a fake project root: a copy of the fixture kit with its own dist/
   const root = fake.dir;
   const { config } = loadConfig(path.join(root, 'example'), { harnessRoot: root });
-  fs.mkdirSync(path.join(root, 'dist/single-file'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'dist/single-file', `${config.slug}.html`), buildSingleFile({ root, gameDir: path.join(root, 'example'), kit: fake.kit }).html);
+  fs.mkdirSync(path.join(root, 'itch-io-kit/dist/single-file'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'itch-io-kit/dist/single-file', `${config.slug}.html`), buildSingleFile({ root, gameDir: path.join(root, 'example'), kit: fake.kit }).html);
   const zipName = (arch) => path.basename(outputNames(config, { os: 'mac', arch }).desktopZip);
   const base = path.join(scratchRoot(SDK_ROOT), 'electron');
   fs.mkdirSync(base, { recursive: true });
@@ -341,9 +341,9 @@ test('electron zip --arch arm64 on a fake dist/electron with both mac zips moves
     const built = arches.map((arch) => { const app = path.join(runDir, `app-${arch}`); fs.mkdirSync(app); return { os: 'mac', arch, app, distZip: null }; });
     fs.writeFileSync(path.join(runDir, 'run.json'), JSON.stringify({ built, skipped: [] }));
     const go = (...extra) => {
-      for (const a of arches) { fs.mkdirSync(path.join(root, 'dist/electron'), { recursive: true }); fs.writeFileSync(path.join(root, 'dist/electron', zipName(a)), `old ${a}`); }
+      for (const a of arches) { fs.mkdirSync(path.join(root, 'itch-io-kit/dist/electron'), { recursive: true }); fs.writeFileSync(path.join(root, 'itch-io-kit/dist/electron', zipName(a)), `old ${a}`); }
       const r = spawnSync(NODE, [path.join(root, 'bin/fixture-itch'), 'electron', 'zip', '--run', runDir, '--game', 'example', ...extra], { encoding: 'utf8', cwd: root });
-      const left = fs.readdirSync(path.join(root, 'dist/electron')).sort();
+      const left = fs.readdirSync(path.join(root, 'itch-io-kit/dist/electron')).sort();
       return { left, r };
     };
     const one = go('--os', 'mac', '--arch', 'arm64');
@@ -366,7 +366,7 @@ test('findElectronZip: the cache folder or one level down; null when absent', ()
 });
 
 test('olderZips: this game\'s desktop zips for one OS at any version and arch, nothing else', () => {
-  const dir = scratch('dist');
+  const dir = scratch('itch-io-kit/dist');
   const names = ['sq-1.0.0-mac-arm64.zip', 'sq-0.9.0-mac-x64.zip', 'sq-1.0.0-win-x64.zip', 'other-1.0.0-mac-x64.zip', 'sq-html5.zip', 'sq-1.0.0-mac-arm64.zip.partial', 'notes.txt'];
   for (const n of names) fs.writeFileSync(path.join(dir, n), '');
   const config = { slug: 'sq', title: 'Sq', version: '1.0.0', names: { desktopZip: '{slug}-{version}-{os}-{arch}.zip' } };
@@ -378,7 +378,7 @@ test('olderZips: this game\'s desktop zips for one OS at any version and arch, n
   assert.deepEqual(pkg.olderZips(path.join(dir, 'none'), config, 'win', undefined, kit), []);
 });
 
-test('planZip: README, the licences (Electron\'s beside the README on macOS, next to the exe on Windows), the privacy text', () => {
+test('planZip: README, the licences (all under licenses/: Electron\'s beside the README on macOS, in the app folder on Windows), the privacy text', () => {
   const { config, harnessVersion } = loadConfig(EXAMPLE, { harnessRoot: ROOT });
   const listing = listGameFolder(EXAMPLE, { kit });
   const mac = pkg.planZip({ root: ROOT, gameDir: EXAMPLE, kit, config, harnessVersion, listing, os: 'mac', arch: 'arm64' });
@@ -386,16 +386,16 @@ test('planZip: README, the licences (Electron\'s beside the README on macOS, nex
   assert.equal(mac.zipName, 'fixture-demo-1.0.0-mac-arm64.zip');
   assert.deepEqual(mac.expect, [
     `${F}/Fixture Demo.app/Contents/MacOS/Fixture Demo`, `${F}/Fixture Demo.app/Contents/Resources/app.asar`, `${F}/Fixture Demo.app/Contents/Info.plist`,
-    ...['README.txt', 'LICENSE.txt', 'NOTICE.txt', 'NOTICE.console-kit.txt', 'LICENSE.fakecore.txt', 'OFL.txt', 'LICENSE.electron.txt', 'LICENSES.chromium.html', 'privacy-policy.txt'].map((n) => `${F}/${n}`),
+    ...['README.txt', 'licenses/LICENSE.txt', 'licenses/NOTICE.txt', 'licenses/NOTICE.console-kit.txt', 'licenses/LICENSE.fakecore.txt', 'licenses/OFL.txt', 'licenses/LICENSE.electron.txt', 'licenses/LICENSES.chromium.html', 'privacy-policy.txt'].map((n) => `${F}/${n}`),
   ]);
   const win = pkg.planZip({ root: ROOT, gameDir: EXAMPLE, kit, config, harnessVersion, listing, os: 'win', arch: 'x64' });
   const W = 'Fixture Demo 1.0.0 (Windows x64)';
   assert.ok(win.expect.includes(`${W}/Fixture Demo/Fixture Demo.exe`));
-  assert.ok(win.expect.includes(`${W}/Fixture Demo/LICENSE.electron.txt`));
-  assert.ok(win.expect.includes(`${W}/Fixture Demo/LICENSES.chromium.html`));
+  assert.ok(win.expect.includes(`${W}/Fixture Demo/licenses/LICENSE.electron.txt`));
+  assert.ok(win.expect.includes(`${W}/Fixture Demo/licenses/LICENSES.chromium.html`));
   assert.ok(!win.expect.includes(`${W}/LICENSE.electron.txt`));
   assert.equal(win.readme, buildNotices({ root: ROOT, gameDir: EXAMPLE, listing, config, harnessVersion, target: 'electron', os: 'win', arch: 'x64', kit }).readme);
-  assert.match(win.readme, /inside the "Fixture Demo" folder next to the exe/);
+  assert.match(win.readme, /in the licenses folder inside\s+the\s+"Fixture Demo" folder,\s+next to the exe/);
   assert.match(mac.readme, /System Settings -> Privacy & Security[\s\S]*Open Anyway/);
   // the electron README names the app by desktop.appName, not the title
   const renamed = { ...config, desktop: { ...config.desktop, appName: 'Demo Desktop' } };
@@ -542,7 +542,8 @@ test('electron test: --game <dir> becomes CONSOLE_KIT_GAME (made absolute) and i
 
 test('the electron suite takes its game from CONSOLE_KIT_GAME, else the folder the build picks (game/ with a ROM, else example/)', () => {
   const spec = fs.readFileSync(path.join(SDK_ROOT, 'src/tests/electron/electron.spec.mjs'), 'utf8');
-  assert.match(spec, /resolveGameFolder\(\{ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process\.env\.CONSOLE_KIT_GAME \|\| null \}\)/);
+  assert.match(spec, /resolveGameFolder\(\{ cwd: PROJECT_ROOT, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, game: process\.env\.CONSOLE_KIT_GAME \|\| \(PROJECT_ROOT === KIT_ROOT \? OWN_EXAMPLE : null\) \}\)/);
+  assert.match(spec, /OWN_EXAMPLE = path\.resolve\(KIT_ROOT, 'example'\)/, 'in the kit\'s own repo (no silent fallback any more) the example game is named explicitly');
   assert.doesNotMatch(spec, /path\.join\((?:ROOT|KIT_ROOT|PROJECT_ROOT), 'example'\)/, 'the suite no longer hard-codes example/');
 });
 

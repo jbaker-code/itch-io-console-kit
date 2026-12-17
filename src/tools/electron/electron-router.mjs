@@ -54,7 +54,7 @@ import * as pkg from '../../build/electron-package.mjs';
 
 const SUITE = 'electron';
 const DEFAULT_VERB = null;
-const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, bin, spawnCli } = await routerKit();   // CONSOLE_KIT_ROOT aims it at a fake kit root, CONSOLE_KIT_PROJECT at a user project
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, bin, spawnCli, paths: PATHS } = await routerKit();   // CONSOLE_KIT_ROOT aims it at a fake kit root, CONSOLE_KIT_PROJECT at a user project
 const { loadConfig } = configFor(kit);
 const { outputNames } = namesFor(kit);
 const FLAGS = ['no-zip'];
@@ -93,10 +93,10 @@ function setup(verb, args, allowed) {
   const { opts, error } = parseOpts(args, allowed);
   if (error) { process.stderr.write(`${command} ${SUITE} ${verb}: ${error}\nusage:\n${VERBS[verb].usage}\n`); return { code: 2 }; }
   try {
-    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit });
+    const { dir } = resolveGameFolder({ cwd: process.cwd(), game: opts.game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS });
     const listing = listGameFolder(dir, { kit });
-    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: KIT_ROOT });
-    const single = path.join(PROJECT_ROOT, outputNames(config).singleFile);
+    const { config, harnessVersion } = loadConfig(dir, { harnessRoot: KIT_ROOT, projectRoot: PROJECT_ROOT });
+    const single = path.resolve(PROJECT_ROOT, outputNames(config, { projectRoot: PROJECT_ROOT }).singleFile);
     if (!fs.existsSync(single)) throw new Error(`${shown(single)} does not exist: build it first (${command} build single)`);
     if (!Buffer.from(buildSingleFile({ root: KIT_ROOT, projectRoot: PROJECT_ROOT, gameDir: dir, kit }).html, 'utf8').equals(fs.readFileSync(single))) {
       throw new Error(`${shown(single)} is out of date with the source: rebuild it first (${command} build single)`);
@@ -110,7 +110,7 @@ function setup(verb, args, allowed) {
 
 // the game's 1024 icon (the window's icon and the app's), rendered by `<command> build icon` when it is not there yet; null on failure
 function ensureIcon(s) {
-  const icon = path.join(PROJECT_ROOT, iconNames(s.config).electron.file);
+  const icon = path.resolve(PROJECT_ROOT, iconNames(s.config, { projectRoot: PROJECT_ROOT }).electron.file);
   if (!fs.existsSync(icon)) {
     out(`${shown(icon)} is missing: running ${command} build icon first`);
     const r = spawnCli(['build', 'icon', '--game', s.dir], { stdio: 'inherit' });
@@ -222,7 +222,7 @@ async function electronZip(args) {
 }
 
 async function zipRun({ s, runFolder, built }) {
-  const distDir = path.join(PROJECT_ROOT, 'dist/electron');
+  const distDir = path.join(PATHS.dist, 'electron');
   const done = [];
   for (const b of built) {
     const label = `${b.os} ${b.arch}`;
@@ -236,7 +236,7 @@ async function zipRun({ s, runFolder, built }) {
       pkg.zipFolder(b.os, folder, tmpZip);
       const problems = [...pkg.assertZipContains(tmpZip, plan.expect), ...await pkg.inspectAsar(tmpZip, plan.asar, { single: s.single, version: s.config.version, kit, projectRoot: PROJECT_ROOT })];
       if (problems.length) throw new Error(`${plan.zipName} is not right:\n  ${problems.join('\n  ')}`);
-      const dest = path.join(PROJECT_ROOT, plan.zipRel);
+      const dest = path.resolve(PROJECT_ROOT, plan.zipRel);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.copyFileSync(tmpZip, `${dest}.partial`);
       fs.renameSync(`${dest}.partial`, dest);
@@ -280,7 +280,7 @@ function electronTest(args) {
 const STAGE_USAGE = `  ${command} electron stage [--game <dir>] [--out <dir>]`;
 const BUILD_USAGE = `  ${command} electron build [--game <dir>] [--os mac|win] [--arch x64,arm64] [--no-zip]`;
 const ZIP_USAGE = `  ${command} electron zip --run <dir> [--game <dir>] [--os mac|win] [--arch x64,arm64]`;
-const TEST_USAGE = `  ${command} electron test [--game <dir>] [playwright args…]   # build the zips first (electron build --os mac); the game is game/ or example/, as for the build`;
+const TEST_USAGE = `  ${command} electron test [--game <dir>] [playwright args…]   # build the zips first (electron build --os mac); the game folder is paths.game, as for the build`;
 
 const VERBS = {
   build: { summary: 'electron-builder for each target, then the zips into dist/electron/', usage: BUILD_USAGE, run: electronBuild },

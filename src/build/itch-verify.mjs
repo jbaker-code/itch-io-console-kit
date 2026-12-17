@@ -10,7 +10,8 @@
  *        the pass-through files), flat, inside itch's limits, and index.html is byte-identical to dist/single-file/
  *     2  the extracted index.html boots to the start screen from file:// with the network blocked, no console or page error
  *     3  the same file served from one origin and framed by a page on another, storage throwing on every call, boots,
- *        starts from a real key press and plays (the picture changes after Start)
+ *        starts from a real key press and plays (the picture changes after Start; a picture that does not change is a note, not a FAIL:
+ *        only a boot failure, a console error or a page error fails the check). Presses at config.verify.titleFrame ?? kit.itch.titleFrame ?? 64
  *     4  at the embed size itch-page.md chooses and at a phone viewport with touch, nothing overflows and a key press
  *        starts the game
  *     5  every image itch-page.md names exists in imagesDir at the size the asset table gives
@@ -59,7 +60,7 @@ function check1({ zip, expected, singleFile, extracted, kit }) {
   const missing = want.filter((n) => !names.includes(n));
   for (const n of extra) lines.push(`unexpected file in the zip: ${n}`);
   for (const n of missing) lines.push(`missing from the zip: ${n}`);
-  for (const n of names) if (n.includes('/')) lines.push(`not flat: ${n}`);
+  for (const n of names) if (n.replace(/^licenses\//, '').includes('/')) lines.push(`not flat (only licenses/ is a folder): ${n}`);
   if (names.length !== new Set(names).size) lines.push('the zip lists a name twice');
   if (names.join('\n') !== want.join('\n') && !extra.length && !missing.length) lines.push(`order differs from the build's (${want.join(', ')})`);
   if (extracted) {
@@ -73,7 +74,7 @@ function check1({ zip, expected, singleFile, extracted, kit }) {
       if (!fs.readFileSync(f).equals(bytes)) lines.push(`${e.name} differs from what the build writes`);
     }
   }
-  return lines.length ? fail(lines) : pass([`${names.length} files, flat: ${names.join(', ')}`]);
+  return lines.length ? fail(lines) : pass([`${names.length} files, flat apart from licenses/: ${names.join(', ')}`]);
 }
 
 async function check2({ browser, indexFile }) {
@@ -142,7 +143,7 @@ async function check3({ browser, indexFile, flat = false, titleFrame = TITLE_FRA
     const after = await frame.evaluate(() => { window.__consoleKit.advanceFrame(54); return window.__consoleKit.frameHash(); });
     let note = null;
     if (after === title && flat) note = 'the ROM draws one flat colour (the doctor warns about it), so the picture cannot change after Start: it booted and started from a key press with no error, but "plays" is not proven';
-    else if (after === title) lines.push('the picture did not change after a Start press: the game does not play');
+    else if (after === title) note = `the picture did not change after a Start press at frame ${titleFrame}: the game booted and started from a key press with no error, but "plays" is not proven (a title that ignores Start this early, or a game that shows the same picture, looks like this; set verify.titleFrame in itch-io-kit.cfg to press later)`;
     lines.push(...problems);
     if (lines.length) return fail(lines);
     return pass([note ?? 'framed from another origin, localStorage throwing: booted, started from a key press and played; no console or page error']);
@@ -215,7 +216,7 @@ async function runVerify({ root, projectRoot = root, gameDir, kit, listing, conf
     if (needBrowser && indexFile && fs.existsSync(indexFile)) browser = await chromium.launch();
     const runBrowser = async (n, fn) => { if (!want(n)) return; record(n, browser ? await fn() : noIndex()); };
     await runBrowser(2, () => check2({ browser, indexFile }));
-    await runBrowser(3, async () => check3({ browser, indexFile, titleFrame: kit.itch.titleFrame ?? TITLE_FRAME, flat: want(3) && listing?.rom ? await romIsFlat({ gameDir, listing, kit }) : false }));
+    await runBrowser(3, async () => check3({ browser, indexFile, titleFrame: config?.verify?.titleFrame ?? kit.itch.titleFrame ?? TITLE_FRAME, flat: want(3) && listing?.rom ? await romIsFlat({ gameDir, listing, kit }) : false }));
     let embed = null;
     const pageFile = path.join(imagesDir, 'itch-page.md');
     // a game with no itch-listing.md has no page of its own: a dist/itch-io/itch-page.md in the folder is another game's,

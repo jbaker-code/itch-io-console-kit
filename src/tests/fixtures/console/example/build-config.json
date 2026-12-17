@@ -34,8 +34,7 @@
     "fullscreenButton": true,
     "runtimeRemap": false,
     "saveStates": false,
-    "gamepad": false,
-    "touchControls": false
+    "gamepad": false
   },
   "shell": {
     "theme": "fixture",

@@ -23,6 +23,6 @@ fs.cpSync(path.join(SDK_ROOT, 'src/tests/fixtures/console'), target, { recursive
 fs.mkdirSync(path.join(target, 'node_modules/@jbaker-code'), { recursive: true });
 const link = path.join(target, 'node_modules/@jbaker-code/itch-io-console-kit');
 if (!fs.existsSync(link)) fs.symlinkSync(SDK_ROOT, link, 'dir');
-const r = spawnSync(process.execPath, [path.join(target, 'bin/fixture-itch'), 'build', 'single'], { cwd: target, stdio: 'inherit' });
+const r = spawnSync(process.execPath, [path.join(target, 'bin/fixture-itch'), 'build', 'single', '--game', 'example'], { cwd: target, stdio: 'inherit' });
 if (r.status !== 0) process.exit(r.status ?? 1);
-process.stdout.write(`${path.join(target, 'dist/single-file/fixture-demo.html')}\n`);
+process.stdout.write(`${path.join(target, 'itch-io-kit/dist/single-file/fixture-demo.html')}\n`);

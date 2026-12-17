@@ -1,7 +1,7 @@
 /**
  * icon.mjs — choose the icon source and rasterise it into every size a target needs (conventions L12).
  *
- * planIcons({ root, gameDir, kit, listing, config }) → { source: { kind: 'svg' | 'png' | 'fallback', file }, outputs }
+ * planIcons({ root, projectRoot, gameDir, kit, listing, config }) → { source: { kind: 'svg' | 'png' | 'fallback', file }, outputs }
  *   source   the game's icon.svg or icon.png (listing.icon), else the kit's src/assets/icon/cartridge.svg.
  *            `file` is absolute. A PNG that is not 1024 × 1024 still works, it is scaled by the browser.
  *   outputs  [{ key: 'master' | 'favicon' | 'electron', file (relative to root, from names.mjs), size }]
@@ -23,14 +23,14 @@ import { readImage } from './image.mjs';
 
 export { planIcons, renderIcon, renderAll, withViewBox };
 
-function planIcons({ root, gameDir, kit, listing, config }) {
+function planIcons({ root, projectRoot = null, gameDir, kit, listing, config }) {
   let source;
   if (listing?.icon) {
     source = { kind: /\.svg$/i.test(listing.icon) ? 'svg' : 'png', file: path.join(gameDir, listing.icon) };
   } else {
     source = { kind: 'fallback', file: kit.shell.fallbackIcon ? path.join(root, kit.shell.fallbackIcon) : FALLBACK_ICON };
   }
-  const outputs = Object.entries(iconNames(config)).map(([key, v]) => ({ key, file: v.file, size: v.size }));
+  const outputs = Object.entries(iconNames(config, { projectRoot })).map(([key, v]) => ({ key, file: v.file, size: v.size }));
   return { source, outputs };
 }
 

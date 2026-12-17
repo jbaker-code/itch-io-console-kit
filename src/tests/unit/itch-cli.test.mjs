@@ -30,13 +30,13 @@ const kit = copy.kit;
 const ROOT = copy.dir;
 const CLI = path.join(ROOT, 'bin/fixture-itch');
 const ZIP_NAME = 'fixture-demo-html5.zip';
-const LICENCE_FILES = ['LICENSE.txt', 'NOTICE.txt', 'NOTICE.console-kit.txt', 'LICENSE.fakecore.txt', 'OFL.txt'];
+const LICENCE_FILES = ['LICENSE.txt', 'NOTICE.txt', 'NOTICE.console-kit.txt', 'LICENSE.fakecore.txt', 'OFL.txt'].map((f) => `licenses/${f}`);
 const base = path.join(scratchRoot(SDK_ROOT), 't3-02', `cli-${process.pid}`);
 const OUT = path.join(base, 'out');
 const GOOD = path.join(import.meta.dirname, '../fixtures/good');
 const FLAT_ROM = path.join(import.meta.dirname, '../fixtures/roms/flat.fix');
 const cli = (...args) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8', cwd: ROOT });
-const zip = (cwd, out, ...files) => { const r = spawnSync('zip', ['-q', '-X', '-j', out, ...files], { cwd, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
+const zip = (cwd, out, ...files) => { const r = spawnSync('zip', ['-q', '-X', out, ...files], { cwd, encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); };
 let n = 0;
 const scratch = () => { const d = path.join(base, `w${++n}`); fs.mkdirSync(d, { recursive: true }); return d; };
 const verify = (args) => cli('itch', 'verify', '--out', OUT, ...args);
@@ -57,7 +57,7 @@ function brokenZip(edit) {
   return out;
 }
 
-const SINGLE = path.join(ROOT, 'dist/single-file/fixture-demo.html');
+const SINGLE = path.join(ROOT, 'itch-io-kit/dist/single-file/fixture-demo.html');
 const SINGLE_FILE = SINGLE;
 before(() => {
   fs.mkdirSync(OUT, { recursive: true });
@@ -107,9 +107,9 @@ test('verify 1: an extra file in the zip, a missing licence file, a changed inde
   const without = path.join(dir, 'without.zip');
   const src = scratch();
   unzipTo(path.join(OUT, ZIP_NAME), src);
-  zip(src, without, 'index.html', 'README.txt', ...LICENCE_FILES.filter((f) => f !== 'OFL.txt'), 'privacy-policy.txt');
+  zip(src, without, 'index.html', 'README.txt', ...LICENCE_FILES.filter((f) => f !== 'licenses/OFL.txt'), 'privacy-policy.txt');
   out = failed(verify(['--zip', without, '--only', '1']), 1);
-  assert.match(out, /missing from the zip: OFL\.txt/);
+  assert.match(out, /missing from the zip: licenses\/OFL\.txt/);
   // a changed index.html is not the single file
   const changed = brokenZip((html) => `${html}\n<!-- changed -->`);
   assert.match(failed(verify(['--zip', changed, '--only', '1']), 1), /not byte-identical|differs/);
@@ -220,7 +220,7 @@ test('images --game <other> --out <dir> draws the favicon into scratch and never
   const slug = `q3-other-${process.pid}`;
   const cfgFile = path.join(game, 'build-config.json');
   fs.writeFileSync(cfgFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(cfgFile, 'utf8')), slug }));
-  const buildDir = path.join(ROOT, 'dist/electron/build');
+  const buildDir = path.join(ROOT, 'itch-io-kit/dist/electron/build');
   fs.mkdirSync(buildDir, { recursive: true });
   const before = fs.readdirSync(buildDir).sort().map((f) => [f, fs.readFileSync(path.join(buildDir, f)).toString('base64'), fs.statSync(path.join(buildDir, f)).mtimeMs]);
   const out = path.join(dir, 'out');
@@ -229,7 +229,7 @@ test('images --game <other> --out <dir> draws the favicon into scratch and never
   assert.match(r.stdout, /dist\/ is not touched \(--out\)/);
   assert.ok(fs.existsSync(path.join(out, 'favicon-512.png')), 'the favicon is in --out');
   const after = fs.readdirSync(buildDir).sort().map((f) => [f, fs.readFileSync(path.join(buildDir, f)).toString('base64'), fs.statSync(path.join(buildDir, f)).mtimeMs]);
-  assert.deepEqual(after, before, 'dist/electron/build/ (icon.png included) is byte-identical and nothing new is in it');
+  assert.deepEqual(after, before, 'itch-io-kit/dist/electron/build/ (icon.png included) is byte-identical and nothing new is in it');
   assert.ok(!fs.readdirSync(buildDir).some((f) => f.includes(slug)));
 });
 

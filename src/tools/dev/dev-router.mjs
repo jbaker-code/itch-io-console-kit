@@ -10,7 +10,7 @@
  * USAGE
  *   <command> dev serve [--game <dir>] [--port <n>]
  *       Serves src/shell/ unbundled (src/build/dev-server.mjs) with the game's ROM and config, on 127.0.0.1.
- *       Prints the URL; Ctrl-C stops it. Without --game: game/ if it holds a ROM, else example/. Port 8080 by
+ *       Prints the URL; Ctrl-C stops it. Without --game: the game folder (paths.game, itch-io-kit/game/ by default); there is no fallback to example/, pass --game <kit>/example in a kit's own repo. Port 8080 by
  *       default, 0 picks a free one.
  *   <command> dev shots [--game <dir>] [--out <dir>]
  *       Builds the single file in memory into os.tmpdir()/<project folder>/dev-shots/, opens it in Playwright's
@@ -39,7 +39,7 @@ import { routerKit } from '../lib/router-kit.mjs';
 
 const SUITE = "dev";
 const DEFAULT_VERB = null;
-const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT } = await routerKit();
+const { kit, command, root: KIT_ROOT, projectRoot: PROJECT_ROOT, paths: PATHS } = await routerKit();
 const SHOT_SIZE = { width: 960, height: 720 };
 const SHOT_NAMES = ['01-start.png', '02-game.png', '03-overlay.png', '04-about.png'];
 
@@ -63,7 +63,7 @@ function usageError(verb, message) {
 
 function gameFolder(verb, game) {
   try {
-    return resolveGameFolder({ cwd: process.cwd(), game: game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit }).dir;
+    return resolveGameFolder({ cwd: process.cwd(), game: game ?? null, root: KIT_ROOT, projectRoot: PROJECT_ROOT, kit, paths: PATHS }).dir;
   } catch (err) {
     process.stderr.write(`${command} ${SUITE} ${verb}: ${err.message}\n`);
     return null;

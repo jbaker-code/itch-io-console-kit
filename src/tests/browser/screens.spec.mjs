@@ -170,7 +170,7 @@ test('volume key: full → half → off, shown in the toast, applied to the gain
   await page.keyboard.press('KeyM');
   await expect(page.locator('#console-kit-toast')).toHaveText('Sound: off');
   expect((await screen(page)).volume).toBe(0);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('console-kit:fixture-demo:ui:v1')))).toEqual({ volume: 0 });
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('fixture-itch:fixture-demo:ui:v1')))).toEqual({ volume: 0 });
   await page.reload();
   await expect.poll(() => page.evaluate(() => typeof window.__consoleKit)).toBe('object');
   expect((await screen(page)).volume, 'remembered').toBe(0);

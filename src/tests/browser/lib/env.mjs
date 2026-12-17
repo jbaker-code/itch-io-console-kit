@@ -22,7 +22,7 @@ export { ROOT, FILE, FILE_URL, SLUG, scratch, cleanScratch };
 
 const ROOT = process.env.CONSOLE_KIT_ROOT ?? path.join(scratchRoot(SDK_ROOT), 'fixture-kit');
 const SLUG = process.env.CONSOLE_KIT_SLUG ?? 'fixture-demo';
-const FILE = process.env.CONSOLE_KIT_FILE ?? path.join(ROOT, 'dist/single-file', `${SLUG}.html`);
+const FILE = process.env.CONSOLE_KIT_FILE ?? path.join(ROOT, 'itch-io-kit/dist/single-file', `${SLUG}.html`);
 const FILE_URL = pathToFileURL(FILE).href;
 
 const BASE = path.join(scratchRoot(SDK_ROOT), 'browser-tests', `run-${process.pid}`);

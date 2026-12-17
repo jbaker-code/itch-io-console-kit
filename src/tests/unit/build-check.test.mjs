@@ -27,7 +27,7 @@ const project = await copyFixtureKit();          // the kit under test: a scratc
 const ROOT = project.dir;
 const CLI = path.join(ROOT, 'bin/fixture-itch');
 const NAME = 'fixture-demo.html';
-const COMMITTED = path.join(ROOT, 'dist/single-file', NAME);   // built once below: the stand-in for a committed single file
+const COMMITTED = path.join(ROOT, 'itch-io-kit/dist/single-file', NAME);   // built once below: the stand-in for a committed single file
 const built = spawnSync(process.execPath, [CLI, 'build', 'single', '--game', 'example'], { cwd: ROOT, encoding: 'utf8' });
 assert.equal(built.status, 0, built.stderr);
 
@@ -47,7 +47,7 @@ const nes = (...args) => {
 test('build check: the built single file is fresh', () => {
   const r = nes('build', 'check');
   assert.equal(r.code, 0, r.err);
-  assert.match(r.out, /^fresh  dist\/single-file\/fixture-demo\.html: matches a rebuild from example\/$/m);
+  assert.match(r.out, /^fresh  itch-io-kit\/dist\/single-file\/fixture-demo\.html: matches a rebuild from example\/$/m);
 });
 
 test('build check: one flipped byte in a copy is stale, exit 1, naming the file and the byte', () => {

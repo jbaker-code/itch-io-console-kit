@@ -2,10 +2,10 @@
  * release.mjs — `<command> release snapshot`: copy a finished build into releases/<version>/ and list it.
  *
  * planSnapshot({ root, config, kit, hasListing }) → { version, dir, files: [{ rel, source, bytes }] }
- *   dir is <root>/releases/<config.version>/ (names.releaseDir); files are everything under <root>/dist/ (the single file,
- *   the itch zip and page kit, the desktop zips) except dist/electron/build/ (the icon sizes), at the same relative path.
- *   Only this game's single file, itch zip and desktop zips (by name: slug, version) go in; the same kinds of file left in dist/ by
- *   another game or another version are listed in `otherGames` and not copied.
+ *   dir is <root>/releases/<config.version>/ (names.releaseDir); files are only this game's recognised build outputs under dist/ (the single file,
+ *   the itch zip and page kit, the desktop zips, by name: slug, version; never dist/electron/build/), at the same relative path. `include` names
+ *   extra dist-relative files a game wants shipped. The same kinds of file left by another game or version are `otherGames`; any unknown
+ *   file is `ignored`. Neither is copied (a stranger's file never lands in a release).
  * writeSnapshot({ root, plan, now, game }) → { dir, manifest, entries }
  *   Refuses (ReleaseError, naming the folder) when releases/<version>/ exists: a release is never overwritten. Copies into
  *   releases/<version>.partial first (a leftover one is moved aside through move-aside.mjs), writes MANIFEST.txt there
@@ -14,33 +14,36 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { namesFor, DESKTOP_TARGETS } from './names.mjs';
+import { namesFor } from './names.mjs';
 import { listOutputs } from './build-all.mjs';
 import { moveAside } from './move-aside.mjs';
-import { sceneNames } from './itch-scenes.mjs';
+import { ownOutputs } from './output-set.mjs';
+import { resolvePaths } from './kit-config.mjs';
 
 export { planSnapshot, writeSnapshot, ReleaseError, MANIFEST };
 
 const MANIFEST = 'MANIFEST.txt';
 class ReleaseError extends Error {}
 
-// dist/ keeps the outputs of every game built in this folder. A release is one game's: the single file, the itch zip and the desktop
-// zips that are not this game's names (another slug, another version) are left out. The page kit has no slug in its names, so the
-// files it is made of are known by name (the images `itch images` writes for this slug, and itch-page.md when the game has an
-// itch-listing.md); any other file in dist/itch-io/ is another game's.
-function planSnapshot({ root, config, kit, hasListing = true }) {
+// dist/ keeps the outputs of every game built in this folder, and may hold files the build never made. A release is one game's and only
+// recognised build outputs go in (output-set.mjs): this game's single file, itch zip and desktop zips by name, and the page kit (the
+// images `itch images` writes for this slug, itch-page.md when the game has an itch-listing.md). A recognised kind of file that is not this
+// game's (another slug or version) is listed in otherGames; any other file (a trailer, a prototype ROM) is listed in `ignored`. Neither is
+// copied. A file a game wants in its release that the build does not make is named in `include` (dist-relative paths): it is copied, and
+// only when it exists.
+function planSnapshot({ root, config, kit, hasListing = true, include = [] }) {
   const { outputNames } = namesFor(kit);
-  const names = outputNames(config);
-  const dir = path.join(root, names.releaseDir);
-  const dist = path.join(root, 'dist');
-  const own = new Set([names.singleFile, names.itchZip, ...DESKTOP_TARGETS.map((t) => outputNames(config, t).desktopZip)].map((f) => f.replace(/^dist\//, '')));
-  // the page kit's names for this game: itch images writes exactly these, itch listing writes itch-page.md from the game's own itch-listing.md
-  const pageKit = new Set(['cover.png', 'screenshot-1-start.png', ...sceneNames(config.slug, { scenes: kit.itch.scenes }), 'promo-social-1200x630.png', 'favicon-512.png', ...(hasListing ? ['itch-page.md'] : [])]);
-  const isOutput = (rel) => /^single-file\/.+\.html$/.test(rel) || /^(itch-io|electron)\/[^/]+\.zip$/.test(rel) || (/^itch-io\/[^/]+$/.test(rel) && !pageKit.has(rel.slice('itch-io/'.length)));
+  const names = outputNames(config, { projectRoot: root });
+  const dir = path.resolve(root, names.releaseDir);
+  const { dist } = resolvePaths({ projectRoot: root, raw: config });   // paths.dist: where the builds are, wherever the project put it
+  const { isOutput, isOwn } = ownOutputs({ root, config, kit, dist, hasListing });
+  const wanted = new Set(include.map((f) => f.split(path.sep).join('/').replace(/^\.\//, '')));
   const all = listOutputs(dist).filter((o) => !o.file.startsWith('electron/build/'));
-  const files = all.filter((o) => !isOutput(o.file) || own.has(o.file)).map((o) => ({ rel: o.file, source: path.join(dist, o.file), bytes: o.bytes }));
-  const otherGames = all.filter((o) => isOutput(o.file) && !own.has(o.file)).map((o) => o.file);
-  return { version: config.version, dir, files, otherGames };
+  const picked = (o) => isOwn(o.file) || wanted.has(o.file);
+  const files = all.filter(picked).map((o) => ({ rel: o.file, source: path.join(dist, o.file), bytes: o.bytes }));
+  const otherGames = all.filter((o) => !picked(o) && isOutput(o.file)).map((o) => o.file);
+  const ignored = all.filter((o) => !picked(o) && !isOutput(o.file)).map((o) => o.file);
+  return { version: config.version, dir, files, otherGames, ignored };
 }
 
 const sha256Of = (file) => {
@@ -53,7 +56,7 @@ const sha256Of = (file) => {
 
 function writeSnapshot({ root, plan, now = () => new Date(), game = null }) {
   if (fs.existsSync(plan.dir)) throw new ReleaseError(`${path.relative(root, plan.dir) || plan.dir} already exists: a release is never overwritten (bump the version in build-config.json, or move that folder aside)`);
-  if (plan.files.length === 0) throw new ReleaseError('dist/ holds nothing to release; build first (npm run build)');
+  if (plan.files.length === 0) throw new ReleaseError('the dist folder holds nothing to release; build first (npm run build)');
   const partial = `${plan.dir.replace(/[\\/]$/, '')}.partial`;
   if (fs.existsSync(partial)) moveAside(partial, 'releases', { root });
   fs.mkdirSync(partial, { recursive: true });
@@ -68,7 +71,7 @@ function writeSnapshot({ root, plan, now = () => new Date(), game = null }) {
     entries.push({ rel: f.rel, bytes, sha256: sha });
   }
   const manifest = [
-    `release ${plan.version}${game ? ` of ${game}` : ''}, snapshot of dist/ at ${now().toISOString()}`,
+    `release ${plan.version}${game ? ` of ${game}` : ''}, snapshot of the dist folder at ${now().toISOString()}`,
     'sha256  bytes  file',
     ...entries.map((e) => `${e.sha256}  ${e.bytes}  ${e.rel}`),
     '',

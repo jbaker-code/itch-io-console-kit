@@ -232,7 +232,7 @@ const KEYS = Object.freeze([
   k('features.runtimeRemap', 'features', 'boolean', false, vBool, 'Let the player remap keys in the game, saved in localStorage (v1.1).'),
   k('features.saveStates', 'features', 'boolean', false, vBool, 'Save and load states with an export code (v1.1).'),
   k('features.gamepad', 'features', 'boolean', false, vBool, 'Gamepads through the browser Gamepad API (v1.1).'),
-  k('features.touchControls', 'features', 'boolean', false, vBool, 'On-screen touch controls for phones (v1.1).'),
+  k('features.touchControls', 'features', 'boolean', true, vBool, 'On-screen touch controls, shown by default on phones and tablets (browser only). Set false to turn them off.'),
   // shell: look and sound
   k('shell.theme', 'shell', 'enum', 'fixture', vEnum('fixture'),
     'The look of the start screen, overlay and about screen. "fixture" (blues on dark) is the only theme.'),
